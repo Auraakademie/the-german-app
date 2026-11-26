@@ -1398,6 +1398,7 @@
         <span class="rm">&#128197;</span>
         <span style="flex:1"><span class="tt" data-t="amH"></span><span class="mt" data-t="amTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
+      <div id="rs-import" hidden style="margin-top:10px"></div>
       <div id="rs-list" style="margin-top:10px"></div>
       <p class="lverr" id="rs-foot" style="margin-top:14px;opacity:.75"></p>
     </section>
@@ -1983,8 +1984,25 @@ const T={
   ckPresent:"Present today", ckStuck:"Not done", ckBday:"Birthday this week", ckRev:"Today's revenue", ckRevMonth:"This month's revenue",
   ckRoster:"On duty today", ckAway:"Leave / sick today",
   awH:"Leave and sick today", awNone:"Nobody is on leave or sick today.", awRoster:"roster", awApp:"reported in the app", awSick:"Sick", awLeave:"Leave", awReq:"requested, not yet approved", awOffline:"No connection. Try again when you are online.",
-  shToday:"Your shift today", shMor:"Morning", shEve:"Evening", shLeave:"Leave", shSick:"Sick", shSwitch:"Switch", shOff:"Day off",
-  rsH:"Roster", rsTileS:"Who works when, this week and next", rsToday:"This week", rsOff:"off", rsNone:"No roster for this week yet. Hendra fills the Excel in Drive, the app reads it every night.",
+  shToday:"Your shift today", shMor:"Morning", shDay:"Day", shEve:"Evening", shLeave:"Leave", shSick:"Sick", shSwitch:"Switch", shOff:"Day off",
+  rsH:"Roster", rsTileS:"Who works when, this week and next", rsToday:"This week", rsOff:"off", rsNone:"No roster for this week yet. Hendra fills the roster file in Drive, the app reads it every night.",
+  rsImpBad:"The app could not read the roster file", rsImpOld:"A month is not in the app yet", rsImpWarn:"Please check the roster file", rsImpOk:"The app read the roster file", rsImpNone:"no shifts read",
+  rsImpUnk:"Not understood (counts as day off)", rsImpNote:"Note", rsImpRows:"entries",
+  rsImpHow:"What to do", rsImpRetry:"Read the file again now", rsImpRetrying:"Reading the file \u2026 (up to 1 minute)",
+  rsImpRetryOk:"Done. The app read the roster again.", rsImpRetryNote:"Done. Please look at the notes above.", rsImpRetryBad:"Still a problem. Check the steps above again.", rsImpRetryFail:"No connection to the server. Try again in a minute.",
+  rsImpAsk:"Still not working? Send this to Dennis", rsImpCopied:"Copied. Paste it in WhatsApp to Dennis.",
+  rsImpStepsBad:["Open the roster folder in Google Drive. The file must be called exactly \u201cEmployee Roster\u201d and must be in this folder, not in a sub folder.",
+    "Open the file. There must be a tab for this month and next month, named exactly like \u201cSchedule 2026-12\u201d (year, dash, month with 2 digits). Hidden tabs are fine.",
+    "Sharing: \u201cShare\u201d \u2192 General access must be \u201cAnyone with the link\u201d, Viewer.",
+    "Layout: row \u201cDate\u201d with the day numbers, names in column A, roles in column B, shifts from column C. The legend with the times stays under the names.",
+    "Then tap \u201cRead the file again now\u201d below."],
+  rsImpStepsUnk:["Shifts must be written like this: Mor, Day, Eve, Leave, Sick, Switch. Empty means day off.",
+    "A name that is not understood: the person must be in the app with the same first name (Team & PINs \u2192 Staff). New person? Add them there first.",
+    "A row with \u201c?\u201d or #N/A: the name or the role is missing. Write the name in column A, and add the person in the tab \u201cRole Setup\u201d.",
+    "Month not taken over yet: the tab still looks like an old copy (people missing or unknown entries). Fill in the month for everyone. Someone stopped working here? Keep their name in the tab and leave their shifts empty.",
+    "Weekend times missing: under the legend, add a block \u201cWeekends schedule\u201d with Morning and Evening times.",
+    "More than one roster file in the folder: keep only \u201cEmployee Roster\u201d there. Move copies to another folder.",
+    "Then tap \u201cRead the file again now\u201d below."],
   rsSource:"From Hendra's roster file, last read", rsOffline:"No connection. Try again when you are online.",
   rsErr:"The server did not answer (code {code}). This is not your WiFi, please tell Dennis.",
   rsFail:"Last import on {wann} FAILED ({grund}). This plan may be old.", rsUnknown:"Names in the Excel the app does not know:", rsNote:"Note:",
@@ -2353,8 +2371,25 @@ const T={
   ckPresent:"Hadir hari ini", ckStuck:"Belum selesai", ckBday:"Ulang tahun minggu ini", ckRev:"Omzet hari ini", ckRevMonth:"Omzet bulan ini",
   ckRoster:"Bertugas hari ini", ckAway:"Cuti / sakit hari ini",
   awH:"Cuti dan sakit hari ini", awNone:"Tidak ada yang cuti atau sakit hari ini.", awRoster:"jadwal", awApp:"dilaporkan di aplikasi", awSick:"Sakit", awLeave:"Cuti", awReq:"diajukan, belum disetujui", awOffline:"Tidak ada koneksi. Coba lagi saat online.",
-  shToday:"Shift kamu hari ini", shMor:"Pagi", shEve:"Sore", shLeave:"Cuti", shSick:"Sakit", shSwitch:"Tukar", shOff:"Libur",
-  rsH:"Jadwal kerja", rsTileS:"Siapa bertugas kapan, minggu ini dan depan", rsToday:"Minggu ini", rsOff:"libur", rsNone:"Belum ada jadwal untuk minggu ini. Hendra mengisi Excel di Drive, aplikasi membacanya setiap malam.",
+  shToday:"Shift kamu hari ini", shMor:"Pagi", shDay:"Siang", shEve:"Sore", shLeave:"Cuti", shSick:"Sakit", shSwitch:"Tukar", shOff:"Libur",
+  rsH:"Jadwal kerja", rsTileS:"Siapa bertugas kapan, minggu ini dan depan", rsToday:"Minggu ini", rsOff:"libur", rsNone:"Belum ada jadwal untuk minggu ini. Hendra mengisi file jadwal di Drive, aplikasi membacanya setiap malam.",
+  rsImpBad:"Aplikasi tidak bisa membaca file jadwal", rsImpOld:"Ada bulan yang belum masuk ke aplikasi", rsImpWarn:"Mohon periksa file jadwal", rsImpOk:"File jadwal terbaca", rsImpNone:"tidak ada shift yang terbaca",
+  rsImpUnk:"Tidak dikenali (dihitung libur)", rsImpNote:"Catatan", rsImpRows:"entri",
+  rsImpHow:"Apa yang harus dilakukan", rsImpRetry:"Baca file lagi sekarang", rsImpRetrying:"Membaca file \u2026 (paling lama 1 menit)",
+  rsImpRetryOk:"Selesai. Jadwal sudah dibaca lagi.", rsImpRetryNote:"Selesai. Mohon lihat catatan di atas.", rsImpRetryBad:"Masih ada masalah. Periksa lagi langkah di atas.", rsImpRetryFail:"Tidak ada koneksi ke server. Tunggu 1 menit, lalu coba lagi.",
+  rsImpAsk:"Masih tidak berhasil? Kirim ini ke Dennis", rsImpCopied:"Sudah disalin. Tempel di WhatsApp ke Dennis.",
+  rsImpStepsBad:["Buka folder jadwal di Google Drive. Nama file harus persis \u201cEmployee Roster\u201d dan file harus ada di folder ini, bukan di subfolder.",
+    "Buka file. Harus ada tab untuk bulan ini dan bulan depan, dengan nama persis seperti \u201cSchedule 2026-12\u201d (tahun, tanda hubung, bulan 2 angka). Tab yang disembunyikan tidak apa-apa.",
+    "Berbagi: \u201cBagikan\u201d (Share) \u2192 Akses umum harus \u201cSiapa saja yang memiliki link\u201d (Anyone with the link), Pelihat (Viewer).",
+    "Susunan: baris \u201cDate\u201d dengan nomor hari, nama di kolom A, peran di kolom B, shift mulai kolom C. Keterangan jam tetap di bawah nama.",
+    "Lalu ketuk \u201cBaca file lagi sekarang\u201d di bawah."],
+  rsImpStepsUnk:["Shift harus ditulis seperti ini: Mor, Day, Eve, Leave, Sick, Switch. Kosong berarti libur.",
+    "Nama yang tidak dikenali: orang itu harus ada di aplikasi dengan nama depan yang sama (Tim & PIN \u2192 Staf). Orang baru? Tambahkan dulu di sana.",
+    "Baris dengan \u201c?\u201d atau #N/A: nama atau perannya tidak ada. Tulis nama di kolom A, dan tambahkan orang itu di tab \u201cRole Setup\u201d.",
+    "Bulan belum masuk ke aplikasi: tab itu masih terlihat seperti salinan lama (ada nama yang hilang atau entri tidak dikenali). Isi bulan itu untuk semua orang. Ada yang berhenti bekerja? Tetap tulis namanya di tab, tapi kosongkan shiftnya.",
+    "Jam akhir pekan tidak ada: di bawah keterangan, tambahkan bagian \u201cWeekends schedule\u201d dengan jam Morning dan Evening.",
+    "Ada lebih dari satu file jadwal di folder: simpan hanya \u201cEmployee Roster\u201d di sana. Pindahkan salinan ke folder lain.",
+    "Lalu ketuk \u201cBaca file lagi sekarang\u201d di bawah."],
   rsSource:"Dari file jadwal Hendra, terakhir dibaca", rsOffline:"Tidak ada koneksi. Coba lagi saat online.",
   rsErr:"Server tidak menjawab (kode {code}). Bukan WiFi kamu, tolong beri tahu Dennis.",
   rsFail:"Impor terakhir {wann} GAGAL ({grund}). Jadwal ini mungkin sudah lama.", rsUnknown:"Nama di Excel yang tidak dikenal aplikasi:", rsNote:"Catatan:",
@@ -2818,7 +2853,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-11-21e";
+const APP_VERSION = "2026-11-26a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -3047,8 +3082,9 @@ const mineTask=t=>{
   if(sh){
     if(sh.code==="off"||sh.code==="Leave"||sh.code==="Sick") return false;
     if(!wochenende(heuteISO())){
-      if(t.g===1 && sh.code==="Eve") return false;
-      if(t.g===3 && sh.code==="Mor") return false;
+      /* "Day" (10-19 Uhr, Hendras Sheet 26.11.2026): weder Oeffnen noch Schliessen */
+      if(t.g===1 && (sh.code==="Eve"||sh.code==="Day")) return false;
+      if(t.g===3 && (sh.code==="Mor"||sh.code==="Day")) return false;
     }
   }
   return true;
@@ -3469,7 +3505,7 @@ async function anwesenheitLoeschen(pid, name, tag){
    Woche: rpc/schicht_woche (nur Leitung + Hendra). Beides nur lesen. */
 function schichtText(r){
   const t=L(); if(!r) return null;
-  const lbl={Mor:t.shMor,Eve:t.shEve,Leave:t.shLeave,Sick:t.shSick,Switch:t.shSwitch,off:t.shOff}[r.code]||r.code;
+  const lbl={Mor:t.shMor,Day:t.shDay,Eve:t.shEve,Leave:t.shLeave,Sick:t.shSick,Switch:t.shSwitch,off:t.shOff}[r.code]||r.code;
   const z=(r.starts_at&&r.ends_at)?" "+r.starts_at.slice(0,5)+"\u2013"+r.ends_at.slice(0,5):"";
   return lbl+z;
 }
@@ -3502,8 +3538,76 @@ function montagVon(iso){
 }
 function tagPlus(iso,n){ const d=new Date(iso+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
 function tagText(iso,opt){ return new Date(iso+"T00:00:00Z").toLocaleDateString(S.lang==="id"?"id-ID":"en-GB", Object.assign({timeZone:"UTC"},opt)); }
+/* Waechter 185 (Dennis 26.11.2026: "das darf in zukunft nicht passieren"): Leitung und Manager sehen hier,
+   ob der naechtliche Import Hendras Datei lesen konnte. Fehler stehen rot oben, nie still. */
+function rsImpRetryBinden(t, heuteM, tag){
+  const knopf=$("#rs-imp-retry"); if(!knopf) return;
+  knopf.onclick=async()=>{
+      const b=$("#rs-imp-retry"), msg=$("#rs-imp-msg"); b.disabled=true; msg.className="lverr"; msg.textContent=t.rsImpRetrying;
+      try{
+        if(!tokenGueltig()) await erneuereSitzung();
+        let r=await mitZeitlimit(fetch(SB.url+"/functions/v1/roster_import",{method:"POST",headers:Object.assign({apikey:SB.key},S.token?{Authorization:"Bearer "+S.token}:{})}),45000);
+        if(r.status===401 && await erneuereSitzung()) r=await mitZeitlimit(fetch(SB.url+"/functions/v1/roster_import",{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+S.token}}),45000);
+        if(r.status===502){ msg.className="lverr bad"; msg.textContent=t.rsImpRetryBad; setTimeout(()=>{ ladeRoster(); },4000); return; }   /* Ordner nicht lesbar: steht im Log (Bruno R2 N4) */
+        if(!r.ok) throw new Error(String(r.status));
+        const d=await r.json(); const erg=(d&&d.ergebnis)||[];
+        const gut=erg.length && erg.every(x=>x.zeilen>0 || (x.monat!==heuteM && tag<20)) && !erg.some(x=>x.ok===false || x.fehler || (x.monat===heuteM && ((x.unbekannt||[]).length || (x.hinweise||[]).some(h=>/unknown entries/.test(h)))));
+        const notiz=gut && erg.some(x=>(x.hinweise||[]).some(h=>!/^not in the file anymore/.test(h)));
+        msg.className="lverr "+(gut?"good":"bad"); msg.textContent=gut?(notiz?t.rsImpRetryNote:t.rsImpRetryOk):t.rsImpRetryBad;
+        setTimeout(()=>{ ladeRoster(); },gut?1500:4000);
+      }catch(e){ msg.className="lverr bad"; msg.textContent=t.rsImpRetryFail; }
+      finally{ b.disabled=false; }
+    };
+}
+async function ladeImportStand(){
+  const el=$("#rs-import"); if(!el) return; el.hidden=true; el.innerHTML="";
+  if(!istLeitung()) return;
+  const t=L(); let rows; try{ rows=await sbGet("rpc/dienstplan_import_stand"); }catch(e){ return; }
+  if(!Array.isArray(rows)||!rows.length) return;
+  const heuteM=heuteISO().slice(0,7), tag=Number(heuteISO().slice(8,10));
+  const zeile=r=>{
+    const mon=tagText(r.monat+"-01",{month:"long",year:"numeric"});
+    const zeit=r.gemacht_am?new Date(r.gemacht_am).toLocaleString(S.lang==="id"?"id-ID":"en-GB",{timeZone:"Asia/Makassar",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+    const unk=[r.unbekannt, (/(unknown entries|unbekannte Eintraege)[^;]*/.exec(r.fehler||"")||[""])[0].replace(/^(unknown entries counted as day off|unbekannte Eintraege als frei gewertet):\s*/,"")].filter(Boolean).join(", ");
+    /* Hinweise aus dem Import, ohne die reinen Erfolgsmeldungen */
+    const notiz=(r.fehler||"").split(/;\s*/).filter(h=>h && !/^unknown entries|^not in the file anymore|^unbekannte Eintraege|^aus der Excel verschwunden/.test(h)).join(" \u00b7 ");
+    return {mon,zeit,unk,notiz,leer:!r.zeilen, wichtig:(r.monat===heuteM)||tag>=20||/not taken over/.test(r.fehler||"")};
+  };
+  const z=rows.map(r=>Object.assign(zeile(r),{r}));
+  const schlecht=z.filter(x=>x.leer&&x.wichtig), warn=z.filter(x=>!x.leer&&(x.unk||x.notiz));
+  const li=x=>`<li>${escHtml(x.mon)}: ${x.leer?t.rsImpNone:(x.r.zeilen+" "+t.rsImpRows)}${x.zeit?" \u00b7 "+escHtml(x.zeit):""}${x.unk?"<br><small>"+t.rsImpUnk+": "+escHtml(x.unk.slice(0,160))+"</small>":""}${x.notiz?"<br><small>"+t.rsImpNote+": "+escHtml(x.notiz.slice(0,240))+"</small>":""}</li>`;
+  if(schlecht.length||warn.length){
+    /* Bruno R3 M1: abgewiesener Monat ("not taken over") braucht die Vorlagen-Anleitung, nicht Freigabe/Dateiname */
+    const alt=schlecht.length && schlecht.every(x=>/not taken over/.test(x.r.fehler||""));
+    const steps=alt?[t.rsImpStepsUnk[3], t.rsImpStepsUnk[1], t.rsImpStepsUnk[t.rsImpStepsUnk.length-1]]:(schlecht.length?t.rsImpStepsBad:t.rsImpStepsUnk);
+    /* Rot nur, wenn wirklich etwas fehlt. Hinweise (Wochenendzeiten, Rolle, zweite Datei) sind gelb (Bruno R2 M4). */
+    const farbe=schlecht.length?"#C4553B":"#B7791F";
+    el.innerHTML=`<div class="lverr" style="padding:10px 12px;border-radius:12px;border:1px solid ${farbe};color:${farbe}"><b>${alt?t.rsImpOld:(schlecht.length?t.rsImpBad:t.rsImpWarn)}</b>
+      <ul style="margin:6px 0 6px 18px;padding:0">${z.map(li).join("")}</ul>
+      <details open style="margin-top:6px;color:var(--ink)"><summary style="font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center">${t.rsImpHow}</summary>
+        <ol style="margin:4px 0 8px 18px;padding:0;line-height:1.45">${steps.map(x=>`<li style="margin-bottom:6px">${escHtml(x)}</li>`).join("")}</ol></details>
+      <button class="glass" id="rs-imp-retry" style="width:100%;min-height:48px;margin-top:4px">${t.rsImpRetry}</button>
+      <p class="lverr" id="rs-imp-msg" role="status" style="margin:6px 0 0"></p>
+      <button class="ghost" id="rs-imp-ask" style="width:100%;min-height:44px;margin-top:4px">${t.rsImpAsk}</button></div>`;
+    const bericht="Roster import problem (THE GERMAN app)\n"+z.map(x=>`${x.mon}: ${x.leer?"not found":x.r.zeilen+" entries"}${x.zeit?" ("+x.zeit+")":""}${x.r.datei?" \u00b7 "+x.r.datei:""}${x.r.fehler?" \u00b7 "+x.r.fehler:""}${x.r.unbekannt?" \u00b7 unknown: "+x.r.unbekannt:""}`).join("\n");
+    $("#rs-imp-ask").onclick=async()=>{
+      const msg=$("#rs-imp-msg");
+      try{ if(navigator.share){ await navigator.share({title:"Roster import problem",text:bericht}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+      try{ await navigator.clipboard.writeText(bericht); msg.className="lverr good"; msg.textContent=t.rsImpCopied; }
+      catch(e){ msg.className="lverr"; msg.textContent=bericht; }
+    };
+  }else{
+    /* Gruen: kurze Zeile, der Knopf bleibt da (Rosa R2: Hendra traegt Sick nach und will es sofort sehen) */
+    el.innerHTML=`<p class="lverr" style="opacity:.7;margin:0">${t.rsImpOk}: ${z.map(x=>escHtml(x.mon)+" "+x.r.zeilen+" "+t.rsImpRows).join(" \u00b7 ")}</p>
+      <button class="ghost" id="rs-imp-retry" style="width:100%;min-height:44px;margin-top:6px">${t.rsImpRetry}</button>
+      <p class="lverr" id="rs-imp-msg" role="status" style="margin:6px 0 0"></p>`;
+  }
+  rsImpRetryBinden(t, heuteM, tag);
+  el.hidden=false;
+}
 async function ladeRoster(){
   const t=L(); const box=$("#rs-list"), rg=$("#rs-range"), ft=$("#rs-foot"); if(!box) return;
+  ladeImportStand();
   if(!rsVon) rsVon=montagVon(heuteISO());
   const von=rsVon;   // Bruno 22f, Fund 3: nach dem await pruefen, ob noch diese Woche gemeint ist
   if(rg) rg.textContent = tagText(von,{day:"numeric",month:"short"})+" \u2013 "+tagText(tagPlus(von,6),{day:"numeric",month:"short"});
@@ -3521,13 +3625,13 @@ async function ladeRoster(){
   else{
     const heute=heuteISO(); const proTag={};
     rows.forEach(r=>{ (proTag[r.on_day]=proTag[r.on_day]||[]).push(r); });
-    const ord={Mor:0,Eve:1,Switch:2,Leave:3,Sick:4,off:9};
+    const ord={Mor:0,Day:1,Eve:2,Switch:3,Leave:4,Sick:5,off:9};
     box.innerHTML = Object.keys(proTag).sort().map(tag=>{
       const list=proTag[tag].slice().sort((a,b)=>((a.code in ord)?ord[a.code]:5)-((b.code in ord)?ord[b.code]:5)||String(a.name).localeCompare(b.name));
       const dienst=list.filter(r=>r.code!=="off"), frei=list.filter(r=>r.code==="off");
       return `<p class="eyebrow" style="margin-top:14px${tag===heute?";color:var(--gold-ink)":""}">${tagText(tag,{weekday:"short",day:"numeric",month:"short"})}</p>`
         + dienst.map(r=>`<div class="lvitem"><div class="d"><b>${escHtml(r.name)}</b><small>${escHtml(r.role_en||"")}</small></div>
-            <span class="lvst ${r.code==="Mor"||r.code==="Eve"?"requested":""}">${escHtml(schichtText(r))}</span></div>`).join("")
+            <span class="lvst ${r.code==="Mor"||r.code==="Day"||r.code==="Eve"?"requested":""}">${escHtml(schichtText(r))}</span></div>`).join("")
         + (frei.length?`<p class="lverr" style="margin:6px 0 0">${t.rsOff}: ${frei.map(r=>escHtml(r.name)).join(", ")}</p>`:"");
     }).join("");
   }
@@ -3747,7 +3851,7 @@ async function zeichneTagesbericht(){
      nur noch schreibt, was zaehlt. */
   let auto=[];
   try{ const rows=await sbGet("rpc/schicht_woche?p_von="+heute); const h=(rows||[]).filter(r=>r.on_day===heute);
-    const dienst=h.filter(r=>r.code==="Mor"||r.code==="Eve").length, weg=h.filter(r=>r.code==="Leave"||r.code==="Sick").map(r=>r.name);
+    const dienst=h.filter(r=>r.code==="Mor"||r.code==="Day"||r.code==="Eve").length, weg=h.filter(r=>r.code==="Leave"||r.code==="Sick").map(r=>r.name);
     if(h.length) auto.push(t.tbAutoDuty.replace("{n}",dienst)+(weg.length?" \u00b7 "+t.tbAutoAway+" "+weg.join(", "):""));
   }catch(e){}
   try{ const a=await sbGet("rpc/anwesenheit_tag?p_tag="+heute); const da=(a||[]).filter(r=>r.kam).length; auto.push(t.tbAutoIn.replace("{n}",da)); }catch(e){}
@@ -3809,7 +3913,7 @@ async function zaehleSchichtHeute(){
   /* Kachel im Cockpit: wie viele sind laut Plan heute im Dienst. */
   const el=$("#kpi-roster"); if(!el) return; el.textContent="\u2014";
   try{ const heute=heuteISO(); const rows=await sbGet("rpc/schicht_woche?p_von="+heute);
-    const n=(rows||[]).filter(r=>r.on_day===heute&&(r.code==="Mor"||r.code==="Eve")).length;
+    const n=(rows||[]).filter(r=>r.on_day===heute&&(r.code==="Mor"||r.code==="Day"||r.code==="Eve")).length;
     el.textContent = rows&&rows.length ? n : "\u2014";
   }catch(e){}
 }
