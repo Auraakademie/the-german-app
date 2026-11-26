@@ -478,6 +478,9 @@
     font-family:"TG Text",system-ui,sans-serif;color:var(--ink-2)}
   .lverr.bad{color:#C4553B}
   .lverr.good{color:var(--ok)}
+  .tkgrp{margin:20px 0 6px;padding-left:10px;border-left:3px solid var(--gold-ink);font-weight:700;font-size:16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .tkgrp small{font-weight:500;font-size:13px;opacity:.75}
+  .tkgrp-spaet{color:#C4553B;opacity:1}
   .lvsecn{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:#C4553B;color:#fff;font-size:12px;line-height:20px;text-align:center}
   /* Vom Scan geschaetzter Betrag: sichtbar anders, bis jemand ihn anfasst. */
   .lvin.blguess{background:#FFF4D6;border-color:#E6C200}
@@ -2034,7 +2037,7 @@ const T={
   tkOnce:"Once", tkHours:"A few hours", tkToday:"Today", tkWeek:"This week", tkDaily:"Every day", tkWeekly:"Every week", tkModeWeekly:"every week", tkWdLabel:"Which day of the week?",
   tkSend:"Send task", tkSent:"Sent", tkErr:"Could not send. Fill text and pick a person.",
   tkMicHint:"Voice is not available here. Use the microphone on your keyboard.",
-  tkNone:"No open tasks.", tkDoneBy:"done by", tkOpenLbl:"waiting", tkDelete:"remove", tkOverAsk:"Mark this task as done? This cannot be undone.\n\nFor {who}: {text}", tkOverLaterW:"This task is for a later day this week. It cannot be marked as done here before that day.", tkOverLaterM:"Monthly tasks cannot be marked as done here. The person who does the task marks it in \"Tasks for you\".",
+  tkNone:"No open tasks.", tkDoneBy:"done by", tkOpenLbl:"waiting", tkDelete:"remove", tkGrpOpen:"{n} open of {m}", tkOverAsk:"Mark this task as done? This cannot be undone.\n\nFor {who}: {text}", tkOverLaterW:"This task is for a later day this week. It cannot be marked as done here before that day.", tkOverLaterM:"Monthly tasks cannot be marked as done here. The person who does the task marks it in \"Tasks for you\".",
   tkDoneOlder:"Done",
   tkExpired:"expired, not done", tkOffline:"Offline. Showing last known list.", tkOfflineNone:"Offline. Cannot load tasks now.",
   tkTileT:"Tasks", tkTileS:"done and open today",
@@ -2435,7 +2438,7 @@ const T={
   tkOnce:"Sekali", tkHours:"Beberapa jam", tkToday:"Hari ini", tkWeek:"Minggu ini", tkDaily:"Setiap hari", tkWeekly:"Setiap minggu", tkModeWeekly:"setiap minggu", tkWdLabel:"Hari apa tiap minggu?",
   tkSend:"Kirim tugas", tkSent:"Terkirim", tkErr:"Gagal mengirim. Isi teks dan pilih orang.",
   tkMicHint:"Suara tidak tersedia di sini. Pakai mikrofon pada keyboard.",
-  tkNone:"Tidak ada tugas terbuka.", tkDoneBy:"selesai oleh", tkOpenLbl:"menunggu", tkDelete:"hapus", tkOverAsk:"Tandai tugas ini selesai? Tidak bisa dibatalkan.\n\nUntuk {who}: {text}", tkOverLaterW:"Tugas ini untuk hari lain di minggu ini. Belum bisa ditandai selesai di sini sebelum hari itu.", tkOverLaterM:"Tugas bulanan tidak bisa ditandai selesai di sini. Orang yang ditugaskan menandainya di \"Tugas untuk Anda\".",
+  tkNone:"Tidak ada tugas terbuka.", tkDoneBy:"selesai oleh", tkOpenLbl:"menunggu", tkDelete:"hapus", tkGrpOpen:"{n} terbuka dari {m}", tkOverAsk:"Tandai tugas ini selesai? Tidak bisa dibatalkan.\n\nUntuk {who}: {text}", tkOverLaterW:"Tugas ini untuk hari lain di minggu ini. Belum bisa ditandai selesai di sini sebelum hari itu.", tkOverLaterM:"Tugas bulanan tidak bisa ditandai selesai di sini. Orang yang ditugaskan menandainya di \"Tugas untuk Anda\".",
   tkDoneOlder:"Selesai",
   tkExpired:"lewat waktu, belum selesai", tkOffline:"Offline. Menampilkan daftar terakhir.", tkOfflineNone:"Offline. Tidak bisa memuat tugas sekarang.",
   tkTileT:"Tugas", tkTileS:"selesai dan terbuka hari ini",
@@ -2938,7 +2941,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-11-26f";
+const APP_VERSION = "2026-11-26h";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -6844,8 +6847,10 @@ async function ladeMeineAufgaben(){
 /* Status-Satz zu einer Aufgabe (Hendra 23.10.: "kommentieren, so dass Nina
    und Micha es sehen"). Direkt zum Server, nicht ueber den Postausgang:
    ein Kommentar ohne Netz ist eine Frage, keine Tat. */
-async function aufgabeKommentieren(id){
-  const t=L(); const inp=document.querySelector(`[data-tknotetext="${id}"]`); if(!inp) return;
+async function aufgabeKommentieren(id, knopf){
+  /* 26h: eine Aufgabe kann in der Leitungs-Liste bei mehreren Personen stehen, also das Feld neben dem Knopf nehmen */
+  const t=L(); const zeile=knopf&&knopf.closest(".lvitem");
+  const inp=(zeile&&zeile.querySelector(`[data-tknotetext="${id}"]`))||document.querySelector(`[data-tknotetext="${id}"]`); if(!inp) return;
   if(!inp.value.trim()) return;
   try{ await sbSend("rpc/aufgabe_kommentieren", {p_task:id, p_text:inp.value}); }
   catch(e){ try{ alert(t.lvSaveFail) }catch(_){} return; }
@@ -6941,7 +6946,30 @@ async function ladeAufgabenUebersicht(){
                     : a.mode==="weekly" ? (a.weekday!=null && heuteWd >= ((Number(a.weekday)+6)%7))
                     : true;
   tkOverMap={}; liste.forEach(a=>{ tkOverMap[a.id]={text:a.text, wer:a.wer, mode:a.mode, hakbar:hakbar(a)}; });
-  const zeilen = frisch.map(zeile).join("");
+  /* Nina 26.11.2026: "wenn ich durch die Aufgaben scrolle, ist alles bunt gemischt. Kann man das nach Leuten
+     sortieren?" Gruppiert nach der Person (oder Gruppe), an die die Aufgabe ging, Namen alphabetisch.
+     In jeder Gruppe zuerst ueberfaellig, dann offen, dann erledigt (wiederkehrende). */
+  /* Bruno 26g: Eine Aufgabe an mehrere Personen ("Ayu, Dilla") steht bei JEDER dieser Personen (sonst zeigt
+     Ayus Block zu wenig offene). Gruppen wie "All dentists"/"Everyone" bleiben eigene Bloecke, am Ende.
+     Bloecke mit Ueberfaelligem zuerst, sonst alphabetisch. Map statt {} (Namen wie "constructor"). */
+  const gruppen=new Map(), anzeige=new Map();
+  const istGruppe=n=>/^(all |everyone|semua)/i.test(n);
+  frisch.forEach(a=>{
+    const roh=String(a.wer||"\u2014").trim();
+    const teile = istGruppe(roh) ? [roh] : roh.split(/\s*,\s*/).filter(Boolean);
+    (teile.length?teile:["\u2014"]).forEach(n=>{ const k=n.toLowerCase();
+      if(!anzeige.has(k)) anzeige.set(k,n); if(!gruppen.has(k)) gruppen.set(k,[]); gruppen.get(k).push(a); });
+  });
+  const rang=a=> a.abgelaufen&&!a.erledigt ? 0 : !a.erledigt ? 1 : 2;
+  const spaet=k=>gruppen.get(k).filter(a=>a.abgelaufen&&!a.erledigt).length;
+  const namen=[...gruppen.keys()].sort((x,y)=>
+    (istGruppe(anzeige.get(x))?1:0)-(istGruppe(anzeige.get(y))?1:0) || (spaet(y)>0)-(spaet(x)>0) ||
+    anzeige.get(x).localeCompare(anzeige.get(y), undefined, {sensitivity:"base"}));
+  const zeilen = namen.map(k=>{
+    const g=gruppen.get(k).slice().sort((x,y)=>rang(x)-rang(y));
+    const offen=g.filter(a=>!a.erledigt).length, sp=spaet(k);
+    return `<p class="tkgrp">${escHtml(anzeige.get(k))}<small>${t.tkGrpOpen.replace("{n}",offen).replace("{m}",g.length)}${sp?` <b class="tkgrp-spaet">! ${sp}</b>`:""}</small></p>`+g.map(zeile).join("");
+  }).join("");
   /* Neueste zuerst im Ordner, damit Nina sofort sieht, was gerade erledigt wurde. */
   alt.sort((x,y)=>String(y.erledigt_am||"").localeCompare(String(x.erledigt_am||"")));
   const alteBlock = alt.length ? `
@@ -10436,8 +10464,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#sk-cert-btn")){ const i=$("#sk-cert-input"); if(i) i.click(); return }
   if(e.target.closest("[data-cert-view]")){ const b=e.target.closest("[data-cert-view]"); zeigeKrankschein(b.dataset.certView, b.dataset.certTyp); return }
   if(e.target.closest("#viewer-close") || (e.target.id==="viewer")){ const v=$("#viewer"); if(v){ v.hidden=true; const im=$("#viewer-img"), fr=$("#viewer-frame"); if(im){ im.removeAttribute("src"); } if(fr){ fr.removeAttribute("src"); } pdfLeeren(); } return }
-  if(e.target.closest("[data-tknote]")){ const b=e.target.closest("[data-tknote]"); const ed=$("#tknote-"+b.dataset.tknote); if(ed) ed.hidden=!ed.hidden; return }
-  if(e.target.closest("[data-tknotesave]")){ aufgabeKommentieren(e.target.closest("[data-tknotesave]").dataset.tknotesave); return }
+  if(e.target.closest("[data-tknote]")){ const b=e.target.closest("[data-tknote]"); const z=b.closest(".lvitem"); const ed=(z&&z.querySelector(`[id="tknote-${b.dataset.tknote}"]`))||$("#tknote-"+b.dataset.tknote); if(ed) ed.hidden=!ed.hidden; return }
+  if(e.target.closest("[data-tknotesave]")){ const b=e.target.closest("[data-tknotesave]"); aufgabeKommentieren(b.dataset.tknotesave, b); return }
   if(e.target.closest("#lv-page")){ urlaubAlsSeite(); return }
   if(e.target.closest("#tb-save")){ tagesberichtSpeichern(); return }
   if(e.target.closest("#ho-send")){ uebergabeSpeichern(); return }
