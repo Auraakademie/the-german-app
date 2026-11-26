@@ -478,6 +478,7 @@
     font-family:"TG Text",system-ui,sans-serif;color:var(--ink-2)}
   .lverr.bad{color:#C4553B}
   .lverr.good{color:var(--ok)}
+  .lvsecn{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:#C4553B;color:#fff;font-size:12px;line-height:20px;text-align:center}
   /* Vom Scan geschaetzter Betrag: sichtbar anders, bis jemand ihn anfasst. */
   .lvin.blguess{background:#FFF4D6;border-color:#E6C200}
   .pinrst{background:none;border:1px solid rgba(0,0,0,.18);border-radius:8px;
@@ -1046,6 +1047,12 @@
         <span style="flex:1"><span class="tt" data-t="lvH"></span>
           <span class="mt" data-t="lvLeft"></span></span>
         <span class="chev">&rsaquo;</span></button>
+      <!-- 186 (Nina 26.11.2026): Unterlagen. Sichtbar fuer Leitung/Manager immer, sonst nur, wenn es etwas gibt. -->
+      <button class="glass next" id="dk-open" data-go="s-docs" hidden style="margin-top:12px">
+        <span class="rm" id="dk-badge">&#128196;</span>
+        <span style="flex:1"><span class="tt" data-t="dkTile"></span>
+          <span class="mt" data-t="dkTileS"></span></span>
+        <span class="chev">&rsaquo;</span></button>
       <!-- 161 (Dennis 19.11.2026): Hilfe in der App statt PDF, waechst mit jeder Neuerung. -->
       <button class="glass next" id="hilfe-open" data-go="s-hilfe" style="margin-top:12px">
         <span class="rm">?</span>
@@ -1181,6 +1188,15 @@
            Hendra zuerst sein eigener Mitarbeiter ist und dann erst der,
            der entscheidet. -->
       <div id="lv-chef" hidden>
+        <!-- Nina 26.11.2026: "wenn ich auf die Kachel druecke, muss ich erstmal alles durchscrollen ... Haette gerne,
+             dass nur das angezeigt wird, was ich auswaehle." Vier Bereiche, einer sichtbar. Die Wahl bleibt auf dem Geraet. -->
+        <div class="lvrow" id="lv-tabs" role="tablist" style="flex-wrap:wrap;gap:8px;margin-bottom:16px">
+          <button class="dep" role="tab" data-lvsec="req"><span data-t="lvSecReq"></span><b class="lvsecn" id="lv-sec-n" hidden></b></button>
+          <button class="dep" role="tab" data-lvsec="sick"><span data-t="lvSecSick"></span></button>
+          <button class="dep" role="tab" data-lvsec="team"><span data-t="lvSecTeam"></span></button>
+          <button class="dep" role="tab" data-lvsec="sheet"><span data-t="lvSecSheet"></span></button>
+        </div>
+        <div data-lvsecbox="team">
         <!-- 157 (Dennis 19.11.2026): Nina, Micha und Hendra legen neue Leute selbst an
              und nehmen Leute raus, die gehen. Eigener Bildschirm, damit "Remove" nicht
              neben "Reset PIN" liegt und niemand aus Versehen jemanden aussperrt. -->
@@ -1189,6 +1205,10 @@
           <span style="flex:1"><span class="tt" data-t="tmTile"></span>
             <span class="mt" data-t="tmTileS"></span></span>
           <span class="chev">&rsaquo;</span></button>
+        <p class="lverr" id="lv-tab-msg"></p>
+        <div id="lv-tabelle"></div>
+        </div><!-- /team -->
+        <div data-lvsecbox="req" hidden>
         <!-- 167 (Nina 20.11.2026): "jemanden auf sick leave oder leave stellen". Eka liegt im
              Krankenhaus und kann sich nicht selbst melden. Zugeklappt, damit die Liste
              "To decide" oben bleibt (Nina 26.10.: nicht erst scrollen muessen). -->
@@ -1237,6 +1257,8 @@
              wahrscheinlich die mit dem besten Verhaeltnis. -->
         <p class="eyebrow" data-t="lvNews"></p>
         <div id="lv-news"></div>
+        </div><!-- /req -->
+        <div data-lvsecbox="sick" hidden>
 
         <!-- Krankmeldungen als Jahresuebersicht je Person, mit Krankschein
              (Nina 02.11.2026: "alles bei uns anzeigen, also Arztnachweis
@@ -1251,6 +1273,8 @@
         </div>
         <p class="sub" data-t="lvKrankRule" style="margin-top:4px"></p>
         <div id="lv-krank"></div>
+        </div><!-- /sick -->
+        <div data-lvsecbox="sheet" hidden>
 
         <p class="eyebrow" data-t="lvSheet"></p>
         <div class="glass" style="padding:16px">
@@ -1277,10 +1301,9 @@
                -webkit-user-select:text;background:rgba(0,0,0,.18);padding:10px;
                border-radius:10px"></pre>
         </div>
-        <!-- Eigener Hinweis fuer die Tabelle: sie kann veraltet sein, ohne dass
-             der Abzug betroffen ist (Bruno-Fund 5). -->
-        <p class="lverr" id="lv-tab-msg"></p>
-        <div id="lv-tabelle"></div>
+        </div><!-- /sheet -->
+        <!-- Die Tabelle "Everyone" (mit Reset PIN) und ihr eigener Hinweis stehen jetzt im Bereich "Team & PINs"
+             (Bruno-Fund 5: der Hinweis bleibt getrennt vom Abzug). -->
       </div>
     </section>
 
@@ -1319,9 +1342,11 @@
     <!-- Bild-Fenster fuer den Krankschein: in der App, kein Link, kein Tab,
          kein Teilen. Schliessen mit X oder Tipp daneben. -->
     <div id="viewer" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99;display:flex;align-items:center;justify-content:center;padding:14px">
-      <button id="viewer-close" class="pinrst" style="position:absolute;top:14px;right:14px;z-index:2">&#10005;</button>
+      <button id="viewer-close" aria-label="Close" style="position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:calc(env(safe-area-inset-right) + 14px);z-index:3;width:52px;height:52px;border-radius:26px;border:0;background:#fff;color:#111;font-size:24px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.5);cursor:pointer">&#10005;</button>
       <img id="viewer-img" alt="" style="max-width:100%;max-height:92vh;border-radius:12px;display:none">
       <iframe id="viewer-frame" title="document" style="width:100%;height:92vh;border:0;border-radius:12px;background:#fff;display:none"></iframe>
+      <!-- 186 (Bruno M3): PDFs der Unterlagen werden hier Seite fuer Seite gezeichnet (pdf.js), kein Download, kein Link. -->
+      <div id="viewer-pages" style="display:none;width:100%;height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);margin-top:env(safe-area-inset-top);overflow:auto;-webkit-overflow-scrolling:touch;padding-top:60px"></div>
     </div>
 
     <section class="screen" id="s-away">
@@ -1329,7 +1354,7 @@
       <h1 data-t="awH"></h1>
       <p class="sub" id="aw-datum"></p>
       <div id="aw-list" style="margin-top:10px"></div>
-      <button class="pinrst" data-go="s-leave" data-t="awAll" style="margin-top:14px"></button>
+      <button class="pinrst" data-go="s-leave" data-lvsecgo="sick" data-t="awAll" style="margin-top:14px"></button>
     </section>
 
     <!-- Tagesbericht schreiben (Hendra, auch Nina/Micha) -->
@@ -1762,10 +1787,33 @@
     <!-- 172 Statistik (Dennis 21.11.2026). NUR Micha und Nina (darf_umsatz auf dem Server,
          darfUmsatzSehen in der App). Alles aus umsatz_tage: Summe + Anzahl pro Tag bis gestern. -->
     <!-- 181 Challenge of the month: Rangliste, eigene Tage, Planen fuer die Leitung. -->
+    <!-- 186 Unterlagen (Nina 26.11.2026). Oeffnen nur angemeldet in der App, nie als Link (Elke 4). -->
+    <section class="screen" id="s-docs">
+      <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
+      <h1 data-t="dkH"></h1>
+      <p class="sub" data-t="dkS"></p>
+      <div id="dk-list" style="margin-top:12px"></div>
+      <details class="glass" id="dk-neu" hidden style="padding:14px 16px;margin-top:18px">
+        <summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center" data-t="dkNewH"></summary>
+        <p class="lverr" data-t="dkRule" style="margin:10px 0"></p>
+        <label class="lvlab" for="dk-titel" data-t="dkTitle"></label>
+        <input class="lvin" id="dk-titel" maxlength="80" autocomplete="off">
+        <button class="reason" id="dk-file-btn" style="margin-top:12px;width:100%">&#128206; <span data-t="dkFile"></span></button>
+        <input type="file" id="dk-file" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none">
+        <p class="lverr" id="dk-file-name" style="margin:6px 0 0"></p>
+        <p class="eyebrow" data-t="dkForH" style="margin-top:16px"></p>
+        <div id="dk-fuer" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        <p class="lverr" id="dk-count" style="margin:8px 0 0"></p>
+        <button class="bigcheck" id="dk-save" style="margin-top:14px"><span class="bx"></span><span data-t="dkSave"></span></button>
+        <p class="lverr" id="dk-msg" role="status"></p>
+      </details>
+    </section>
+
     <section class="screen" id="s-chal">
       <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
       <h1 data-t="cgTile"></h1>
       <div id="cg-inhalt"></div>
+      <div id="cg-anhang"></div>
       <p class="lverr" id="cg-msg"></p>
       <details class="glass" id="cg-plan" hidden style="padding:14px 16px;margin-top:18px">
         <summary style="cursor:pointer;font-weight:600" data-t="cgPlanH"></summary>
@@ -1780,6 +1828,15 @@
         <button class="cta" id="cg-p-save" style="margin-top:10px" data-t="cgSave"></button>
         <button class="ghost" id="cg-p-del" hidden style="margin-top:10px" data-t="cgDel"></button>
         <p class="lverr" id="cg-p-msg"></p>
+        <!-- 186 (Nina 26.11.2026): Fitnessplan oder andere Datei an die Challenge haengen. -->
+        <div id="cg-p-file-wrap" style="margin-top:14px">
+          <p class="eyebrow" data-t="cgFileH"></p>
+          <p class="lverr" data-t="dkRule" style="margin:6px 0"></p>
+          <button class="reason" id="cg-p-file-btn" style="width:100%">&#128206; <span data-t="cgFileAdd"></span></button>
+          <input type="file" id="cg-p-file" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none">
+          <button class="ghost" id="cg-p-file-del" hidden style="margin-top:8px" data-t="cgFileDel"></button>
+          <p class="lverr" id="cg-p-file-msg" role="status" style="margin:6px 0 0"></p>
+        </div>
       </details>
     </section>
 
@@ -2257,7 +2314,21 @@ const T={
   lvClash:"also away:",
   lvNews:"Decided by Hendra", lvNewsNone:"Nothing in the last two weeks.",
   st_sick:"Sick",
-  lvToDecide:"To decide", lvNoneOpen:"Nothing waiting.",
+  dkTile:"Documents", dkTileS:"guides and plans from the clinic",
+  dkH:"Documents", dkS:"Guides and plans from Nina, Dr. Michael and Hendra. You can open them only in this app.",
+  dkNone:"No documents for you yet.", dkOpen:"Open", dkNewH:"Add a document",
+  dkRule:"Only general guides and plans. Do not upload: photos of colleagues, weight or health details, doctor's letters, patient papers, revenue. Black out passwords and QR codes first.",
+  dkTitle:"Title", dkFile:"Choose a file (PDF or picture, max 15 MB)", dkForH:"Who can see it?",
+  dkAll:"Everyone", dkMgr:"Hendra (manager)", dkLead:"Only Nina and Dr. Michael",
+  dkCount:"{n} people can see it. Nina and Dr. Michael always see everything.",
+  dkSave:"Save document", dkUploading:"Uploading \u2026 please wait.", dkSaved:"Saved. The chosen people see it the next time they open the app.",
+  dkTitleLen:"Title: 3 to 80 letters.", dkErrRole:"Your account cannot do this. Ask Nina or Dr. Michael.", dkOffline:"Offline. Documents cannot load now.", dkNoOpen:"The file could not be opened. Check the internet and try again.", dkNoFile:"Please choose a file first.", dkNoFor:"Please choose who can see it.",
+  dkTooBig:"The file is too big (max 15 MB).", dkBadType:"This file type does not work. Use PDF, JPG or PNG.",
+  dkFail:"That did not work. Check the internet and try again.", dkDelAsk:"Remove this document for everyone?",
+  cgFileH:"File for this challenge (optional)", cgFileAdd:"Choose a file (PDF or picture)", cgFileHas:"A file is attached.",
+  cgFileNone:"No file attached.", cgFileFirst:"Save the challenge first, then add a file.", cgFileDel:"Remove the file",
+  cgFileOpen:"Open the plan", cgFileSaved:"File attached. The team can open it now on the challenge page.", cgFileSavedLater:"File attached. The team can open it from the first day of that month.", cgFileDelAsk:"Remove the file from this challenge?",
+  lvToDecide:"To decide", lvNoneOpen:"Nothing waiting.", lvSecReq:"Requests", lvSecSick:"Sick", lvSecTeam:"Team & PINs", lvSecSheet:"Download",
   lvKrankH:"Sick reports", lvKrankNone:"No sick reports in this year.", lvKrankReports:"reports", lvKrankReport:"report", lvKrankSickDays:"sick days", lvKrankRule:"A report counts in the year it starts. Letters are deleted automatically 60 days after the last sick day.", lvKrankSeenBy:"letter seen by", lvKrankNotedBy:"noted by", lvKrankDeleted:"doctor's letter deleted automatically (60 days)", awAll:"All sick reports",
   pinReset:"Reset PIN", pinDone:"reset",
   pinAsk:"Reset the PIN for %s? At the next sign-in, %s chooses a new PIN.",
@@ -2297,7 +2368,7 @@ const T={
   pinEnter:"Enter your PIN",pinNew:"Choose your own 6-digit PIN",
   pinAgain:"Enter it once more",pinWrong:"Not correct. Try again.",
   pinMismatch:"The two did not match. Start again.",
-  pinHelp:"Locked? Nina, Michael or Hendra can reset it in 20 seconds: Your leave, list Everyone, Reset PIN next to your name. After 5 wrong tries wait 10 minutes.",
+  pinHelp:"Locked? Nina, Michael or Hendra can reset it in 20 seconds: Your leave, button \u201cTeam & PINs\u201d, Reset PIN next to your name. After 5 wrong tries wait 10 minutes.",
   depDental:"Dental",depDerma:"Derma",
   roomsH:"Rooms",roomsS:"Tap a patient to see how the room must look.",
   roomsQ:"The list comes from the appointment book. Nobody types it in here.",
@@ -2644,7 +2715,21 @@ const T={
   lvClash:"juga tidak masuk:",
   lvNews:"Keputusan Hendra", lvNewsNone:"Tidak ada dalam dua minggu terakhir.",
   st_sick:"Sakit",
-  lvToDecide:"Perlu keputusan", lvNoneOpen:"Tidak ada yang menunggu.",
+  dkTile:"Dokumen", dkTileS:"panduan dan rencana dari klinik",
+  dkH:"Dokumen", dkS:"Panduan dan rencana dari Nina, Dr. Michael dan Hendra. Hanya bisa dibuka di aplikasi ini.",
+  dkNone:"Belum ada dokumen untuk Anda.", dkOpen:"Buka", dkNewH:"Tambah dokumen",
+  dkRule:"Hanya panduan dan rencana umum. Jangan unggah: foto rekan kerja, data berat badan atau kesehatan, surat dokter, dokumen pasien, omzet. Tutupi dulu kata sandi dan kode QR (coret hitam).",
+  dkTitle:"Judul", dkFile:"Pilih file (PDF atau gambar, maks. 15 MB)", dkForH:"Siapa yang boleh melihat?",
+  dkAll:"Semua orang", dkMgr:"Hendra (manajer)", dkLead:"Hanya Nina dan Dr. Michael",
+  dkCount:"{n} orang bisa melihatnya. Nina dan Dr. Michael selalu bisa melihat semuanya.",
+  dkSave:"Simpan dokumen", dkUploading:"Mengunggah \u2026 mohon tunggu.", dkSaved:"Tersimpan. Orang yang dipilih akan melihatnya saat membuka aplikasi lagi.",
+  dkTitleLen:"Judul: 3 sampai 80 huruf.", dkErrRole:"Akun Anda tidak bisa melakukan ini. Tanyakan Nina atau Dr. Michael.", dkOffline:"Offline. Dokumen tidak bisa dimuat sekarang.", dkNoOpen:"File tidak bisa dibuka. Periksa internet, lalu coba lagi.", dkNoFile:"Pilih file dulu.", dkNoFor:"Pilih siapa yang boleh melihat.",
+  dkTooBig:"File terlalu besar (maks. 15 MB).", dkBadType:"Jenis file ini tidak bisa dipakai. Pakai PDF, JPG, atau PNG.",
+  dkFail:"Tidak berhasil. Periksa internet, lalu coba lagi.", dkDelAsk:"Hapus dokumen ini untuk semua orang?",
+  cgFileH:"File untuk tantangan ini (opsional)", cgFileAdd:"Pilih file (PDF atau gambar)", cgFileHas:"Ada file terlampir.",
+  cgFileNone:"Belum ada file.", cgFileFirst:"Simpan tantangan dulu, lalu tambahkan file.", cgFileDel:"Hapus file",
+  cgFileOpen:"Buka rencana", cgFileSaved:"File terlampir. Tim sudah bisa membukanya di halaman tantangan.", cgFileSavedLater:"File terlampir. Tim bisa membukanya mulai tanggal 1 bulan itu.", cgFileDelAsk:"Hapus file dari tantangan ini?",
+  lvToDecide:"Perlu keputusan", lvNoneOpen:"Tidak ada yang menunggu.", lvSecReq:"Pengajuan", lvSecSick:"Sakit", lvSecTeam:"Tim & PIN", lvSecSheet:"Unduh",
   lvKrankH:"Laporan sakit", lvKrankNone:"Tidak ada laporan sakit di tahun ini.", lvKrankReports:"laporan", lvKrankReport:"laporan", lvKrankSickDays:"hari sakit", lvKrankRule:"Laporan dihitung di tahun saat mulai. Surat dokter dihapus otomatis 60 hari setelah hari sakit terakhir.", lvKrankSeenBy:"surat dilihat oleh", lvKrankNotedBy:"dicatat oleh", lvKrankDeleted:"surat dokter sudah dihapus otomatis (60 hari)", awAll:"Semua laporan sakit",
   pinReset:"Reset PIN", pinDone:"direset",
   pinAsk:"Reset PIN untuk %s? Saat masuk ke aplikasi berikutnya, %s memilih PIN baru.",
@@ -2684,7 +2769,7 @@ const T={
   pinEnter:"Masukkan PIN Anda",pinNew:"Pilih PIN 6 angka kamu sendiri",
   pinAgain:"Masukkan sekali lagi",pinWrong:"Belum benar. Coba lagi.",
   pinMismatch:"Keduanya tidak sama. Mulai lagi.",
-  pinHelp:"Terkunci? Nina, Michael atau Hendra bisa reset dalam 20 detik: Cuti Anda, daftar Semua orang, Reset PIN di samping nama Anda. Setelah 5 kali salah, tunggu 10 menit.",
+  pinHelp:"Terkunci? Nina, Michael atau Hendra bisa reset dalam 20 detik: Cuti Anda, tombol \u201cTim & PIN\u201d, Reset PIN di samping nama Anda. Setelah 5 kali salah, tunggu 10 menit.",
   depDental:"Gigi",depDerma:"Derma",
   roomsH:"Ruang",roomsS:"Ketuk nama pasien untuk melihat kondisi ruang yang benar.",
   roomsQ:"Daftar ini berasal dari buku janji temu. Tidak ada yang mengetiknya di sini.",
@@ -2853,7 +2938,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-11-26a";
+const APP_VERSION = "2026-11-26f";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -6142,6 +6227,7 @@ function cgPlanFuellen(neu){
     $("#cg-p-b").value=g?g.beschreibung||"":""; $("#cg-p-bid").value=g?g.beschreibung_id||"":"";
     $("#cg-p-t").disabled=$("#cg-p-tid").disabled=!!(g && g.hat_haken); tpl.disabled=!!(g && g.hat_haken);
     const del=$("#cg-p-del"); if(del) del.hidden=!(g && !g.hat_haken);
+    cgAnhangPlan(g).catch(()=>{});
   }
 }
 async function cgPlanSpeichern(){
@@ -7116,8 +7202,9 @@ async function profilfotoWeg(){
 /* Datei aus einem privaten Bucket holen; bei 401 einmal die Sitzung
    erneuern, wie sbGet es tut (Bruno 23a, Fund 5). */
 async function holeDatei(bucket, pfad){
-  let r=await fetch(SB.url+"/storage/v1/object/authenticated/"+bucket+"/"+pfad, {headers:{apikey:SB.key, Authorization:"Bearer "+S.token}});
-  if(r.status===401 && await erneuereSitzung()) r=await fetch(SB.url+"/storage/v1/object/authenticated/"+bucket+"/"+pfad, {headers:{apikey:SB.key, Authorization:"Bearer "+S.token}});
+  /* cache no-store (Elke 186/4): die Datei bleibt nicht im Browser-Cache, auch nicht am Tresen-Handy */
+  let r=await fetch(SB.url+"/storage/v1/object/authenticated/"+bucket+"/"+pfad, {cache:"no-store", headers:{apikey:SB.key, Authorization:"Bearer "+S.token}});
+  if(r.status===401 && await erneuereSitzung()) r=await fetch(SB.url+"/storage/v1/object/authenticated/"+bucket+"/"+pfad, {cache:"no-store", headers:{apikey:SB.key, Authorization:"Bearer "+S.token}});
   return r;
 }
 async function ladeFoto(pfad, img, bucket){
@@ -7133,16 +7220,21 @@ async function ladeFoto(pfad, img, bucket){
    kein Link). Die Datei kommt ueber den angemeldeten Abruf als Blob. */
 async function zeigeKrankschein(pfad, typ){
   const t=L(); const v=$("#viewer"), im=$("#viewer-img"), fr=$("#viewer-frame"); if(!v) return;
+  /* Bruno 186 M6: wie bei den Unterlagen Lauf und Person vor dem Laden merken (Arztbrief = Gesundheitsdatum). */
+  pdfLeerenNur(); const lauf=++pdfLauf, fuer=me()&&me().id;
+  const nochDa=()=>lauf===pdfLauf && !!me() && me().id===fuer;
   try{
     const r=await holeDatei("krankschein", pfad);
     if(!r.ok) throw new Error(r.status);
-    const blob=await r.blob(); const url=URL.createObjectURL(blob);
+    const blob=await r.blob();
+    if(!nochDa()) return;
+    const url=URL.createObjectURL(blob);
     const pdf = /pdf/i.test(typ||"") || /\.pdf$/i.test(pfad);
     if(im) im.style.display = pdf ? "none" : "block";
     if(fr) fr.style.display = pdf ? "block" : "none";
     if(pdf && fr) fr.src=url; else if(im) im.src=url;
     v.hidden=false;
-  }catch(e){ const code=parseInt(e&&e.message,10); try{ alert(code>=400 ? t.rsErr.replace("{code}",code) : t.blNoPdf) }catch(_){} }
+  }catch(e){ if(!nochDa()) return; const code=parseInt(e&&e.message,10); try{ alert(code>=400 ? t.rsErr.replace("{code}",code) : t.blNoPdf) }catch(_){} }
 }
 
 /* PDF aus dem privaten Bucket holen und im Browser oeffnen. Das Fenster wird
@@ -7155,6 +7247,246 @@ async function oeffneDatei(pfad, bucket){
     const url=URL.createObjectURL(await r.blob());
     if(w) w.location=url; else window.open(url, "_blank");
   }catch(e){ if(w) w.close(); const code=parseInt(e&&e.message,10); try{ alert(code>=400 ? t.rsErr.replace("{code}",code) : t.blNoPdf) }catch(_){} }
+}
+
+/* ================= 186 Unterlagen + Challenge-Datei (Nina 26.11.2026) =================
+   Hochladen nur Leitung/Manager (Server prueft). Bilder gehen durchs Canvas: GPS und andere Bilddaten fallen weg
+   (Elke 6). Pfad ohne Originalnamen (Elke 8). Oeffnen nur angemeldet: Bild im eigenen Fenster, PDF als Blob in
+   neuem Fenster (mehrseitig lesbar), nie als Link. */
+function unterlageVorbereiten(file){
+  return new Promise((ok,fail)=>{
+    if(!file) return fail(new Error("leer"));
+    if(file.size>15*1024*1024) return fail(new Error("gross"));
+    if(file.type==="application/pdf" || /\.pdf$/i.test(file.name||"")) return ok({blob:file, mime:"application/pdf", ext:"pdf"});
+    if(!/^image\//i.test(file.type||"") && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name||"")) return fail(new Error("typ"));
+    const rd=new FileReader(), img=new Image();
+    rd.onerror=()=>fail(new Error("bild")); img.onerror=()=>fail(new Error("bild"));
+    rd.onload=()=>{ img.onload=()=>{
+      const max=2400; let w=img.width, h=img.height; if(!w||!h) return fail(new Error("bild"));
+      if(w>max||h>max){ if(w>h){ h=Math.round(h*max/w); w=max; } else { w=Math.round(w*max/h); h=max; } }
+      const c=document.createElement("canvas"); c.width=w; c.height=h; const cx=c.getContext("2d");
+      cx.fillStyle="#ffffff"; cx.fillRect(0,0,w,h);   /* Bruno M2: durchsichtig wird weiss, nicht schwarz */
+      cx.drawImage(img,0,0,w,h);
+      c.toBlob(b=>b?ok({blob:b, mime:"image/jpeg", ext:"jpg"}):fail(new Error("bild")), "image/jpeg", 0.85);
+    }; img.src=rd.result; };
+    rd.readAsDataURL(file);
+  });
+}
+function neueUuid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const a=crypto.getRandomValues(new Uint8Array(16)); a[6]=(a[6]&15)|64; a[8]=(a[8]&63)|128;
+  const h=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");
+  return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+async function unterlageHochladen(pfad, w){
+  if(!tokenGueltig()) await erneuereSitzung();
+  const lade=()=>mitZeitlimit(fetch(SB.url+"/storage/v1/object/unterlagen/"+pfad, {method:"POST",
+    headers:{apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":w.mime, "x-upsert":"false"}, body:w.blob}), 120000);
+  let r=await lade(); if(r.status===401 && await erneuereSitzung()) r=await lade();
+  if(!r.ok){ let code=r.status; try{ const j=await r.json(); if(j && j.statusCode) code=j.statusCode; }catch(e){}   /* Bruno N9 */
+    throw new Error("upload "+code); }
+}
+/* pdf.js 3.11.174 liegt selbst ausgeliefert unter vendor/ (kein CDN). Erst beim ersten PDF geladen.
+   isEvalSupported:false schliesst die Schriften-Luecke CVE-2024-4367 dieser Fassung. */
+let pdfjsLaden=null, pdfLauf=0;
+function pdfjsHolen(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!pdfjsLaden) pdfjsLaden=new Promise((ok,fail)=>{
+    const sc=document.createElement("script"); sc.src="vendor/pdfjs-3.11.174/pdf.min.js";
+    sc.onload=()=>{ if(window.pdfjsLib){ pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdfjs-3.11.174/pdf.worker.min.js"; ok(window.pdfjsLib); } else { pdfjsLaden=null; fail(new Error("pdfjs")); } };
+    sc.onerror=()=>{ pdfjsLaden=null; sc.remove(); fail(new Error("pdfjs")); };
+    document.head.appendChild(sc);
+  });
+  return pdfjsLaden;
+}
+function pdfLeeren(){ pdfLauf++; pdfLeerenNur(); }
+let pdfBeobachter=[];
+function pdfLeerenNur(){ pdfBeobachter.forEach(o=>{ try{ o.disconnect(); }catch(e){} }); pdfBeobachter=[];
+  const pg=$("#viewer-pages"); if(pg){ pg.innerHTML=""; pg.style.display="none"; } }
+async function zeigePdfInApp(blob, lauf){
+  const v=$("#viewer"), im=$("#viewer-img"), fr=$("#viewer-frame"), pg=$("#viewer-pages"); if(!v || !pg) return;
+  pdfLeerenNur();
+  if(im) im.style.display="none"; if(fr) fr.style.display="none";
+  pg.innerHTML=`<p class="lverr" style="color:#fff;text-align:center">${L().tmLoading}</p>`; pg.style.display="block"; v.hidden=false;
+  const lib=await pdfjsHolen();
+  if(lauf!==pdfLauf){ return; }
+  const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()), isEvalSupported:false}).promise;
+  if(lauf!==pdfLauf){ doc.destroy(); return; }
+  pg.innerHTML="";
+  const breite=Math.min((pg.clientWidth||window.innerWidth)-4, 1000), dpr=Math.min(window.devicePixelRatio||1, 2);
+  /* Bruno N11: Platzhalter je Seite in richtiger Hoehe, gezeichnet wird erst kurz vor dem Hinscrollen.
+     Seiten weit ausserhalb werden wieder freigegeben (Speichergrenze aelterer iPhones). */
+  const erste=await doc.getPage(1); const vpE=erste.getViewport({scale:1}); const hoehe=Math.floor(breite*vpE.height/vpE.width);
+  const zeichnen=async(c)=>{
+    if(c.dataset.fertig==="1" || lauf!==pdfLauf) return; c.dataset.fertig="1";
+    try{ const page=await doc.getPage(Number(c.dataset.seite)); const vp1=page.getViewport({scale:1});
+      const vp=page.getViewport({scale:(breite/vp1.width)*dpr});
+      c.width=Math.floor(vp.width); c.height=Math.floor(vp.height); c.style.height=Math.floor(vp.height/dpr)+"px";
+      await page.render({canvasContext:c.getContext("2d"), viewport:vp}).promise;
+    }catch(e){ c.dataset.fertig="0"; }
+  };
+  const nah=new IntersectionObserver(es=>es.forEach(x=>{ if(x.isIntersecting) zeichnen(x.target); }), {root:pg, rootMargin:"1200px 0px"});
+  const fern=new IntersectionObserver(es=>es.forEach(x=>{ if(!x.isIntersecting && x.target.dataset.fertig==="1"){ x.target.width=1; x.target.height=1; x.target.dataset.fertig="0"; } }), {root:pg, rootMargin:"4000px 0px"});
+  pdfBeobachter=[nah, fern, {disconnect:()=>{ try{ doc.destroy(); }catch(e){} }}];
+  for(let i=1;i<=doc.numPages;i++){
+    const c=document.createElement("canvas"); c.width=1; c.height=1; c.dataset.seite=String(i);
+    c.style.cssText=`display:block;width:${breite}px;height:${hoehe}px;margin:0 auto 10px;background:#fff;border-radius:6px`;
+    pg.appendChild(c); nah.observe(c); fern.observe(c);
+  }
+  /* Die ersten zwei Seiten sofort, unabhaengig vom Beobachter (der braucht einen gezeichneten Bildschirm). */
+  const cs=pg.querySelectorAll("canvas"); for(let i=0;i<Math.min(2,cs.length);i++) await zeichnen(cs[i]);
+}
+async function zeigeUnterlage(pfad, mime){
+  const t=L(), v=$("#viewer"), im=$("#viewer-img"), fr=$("#viewer-frame"); if(!v) return;
+  const pdf = /pdf/i.test(mime||"") || /\.pdf$/i.test(pfad||"");
+  /* Bruno M4: Lauf und Person VOR dem Laden merken. Wechselt am Tresen-Handy die Person, waehrend die Datei
+     noch laedt, wird nichts angezeigt (pdfLeeren beim Personenwechsel erhoeht pdfLauf). */
+  pdfLeerenNur(); const lauf=++pdfLauf, fuer=me()&&me().id;
+  const nochDa=()=>lauf===pdfLauf && !!me() && me().id===fuer;
+  try{
+    const r=await holeDatei("unterlagen", pfad); if(!r.ok) throw new Error(r.status);
+    const blob=await r.blob();
+    if(!nochDa()) return;
+    if(pdf){ await zeigePdfInApp(blob, lauf); return; }
+    const url=URL.createObjectURL(blob);
+    if(fr) fr.style.display="none"; if(im){ im.src=url; im.style.display="block"; } v.hidden=false;
+  }catch(e){ if(!nochDa()) return; pdfLeeren(); v.hidden=true; const code=parseInt(e&&e.message,10); try{ alert(code>=400 ? t.rsErr.replace("{code}",code) : t.dkNoOpen) }catch(_){} }
+}
+function dkFehlerText(e){ const t=L(), m=String(e&&e.message||""); let code=""; try{ code=invServerText(e)||""; }catch(_){}
+  if(m==="gross" || /upload 413/.test(m)) return t.dkTooBig;
+  if(m==="typ" || m==="bild" || /upload 4(00|15)/.test(m) || code==="typ") return t.dkBadType;
+  if(code==="not_allowed" || /upload 403/.test(m)) return t.dkErrRole;
+  if(code==="fuer") return t.dkNoFor;
+  if(code==="titel") return t.dkTitleLen;
+  return t.dkFail; }
+
+let dkLauf=0, dkFuer=new Set(), dkDatei=null, dkSendet=false, dkGruppen=null, dkGeholtFuer=null, dkGeholtAm=0, dkZahlLauf=0;
+/* Bruno M1: Wer beim Start 0 Unterlagen hatte, soll die Kachel sehen, sobald etwas fuer ihn da ist, ohne Neustart. */
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ try{ dkKachel(); }catch(e){} } });
+function dkAnzahlMerken(n){ try{ if(me()) localStorage.setItem("tg-dk-"+me().id, String(n)); }catch(e){} }
+function dkKachel(){
+  const k=$("#dk-open"); if(!k) return; const m=me(); if(!m){ k.hidden=true; return; }
+  let n=0; try{ n=Number(localStorage.getItem("tg-dk-"+m.id))||0; }catch(e){}
+  k.hidden = TESTLAUF || !(istLeitung() || n>0);
+  const b=$("#dk-badge"); if(b) b.textContent = n ? String(n) : "\u{1F4C4}";
+  if((dkGeholtFuer!==m.id || Date.now()-dkGeholtAm>120000) && !demoAktiv() && S.token){
+    dkGeholtFuer=m.id; dkGeholtAm=Date.now();
+    sbGet("rpc/dokumente_meine").then(l=>{ if(me() && me().id===m.id && Array.isArray(l)){ dkAnzahlMerken(l.length); dkKachel(); } })
+      .catch(()=>{ dkGeholtFuer=null; });
+  }
+}
+function dkFuerText(fuer){
+  const t=L(); if(!istLeitung() || !Array.isArray(fuer)) return "";
+  return fuer.map(f=> f==="all"?t.dkAll : f==="mgr"?t.dkMgr : f==="lead"?t.dkLead :
+    ((dkGruppen||[]).find(g=>g.key===f)||{})[S.lang==="id"?"name_id":"name_en"] || f).join(", ");
+}
+async function ladeDokumente(){
+  const t=L(), box=$("#dk-list"), neu=$("#dk-neu"); if(!box) return;
+  const lauf=++dkLauf, fuer=me()&&me().id;
+  box.innerHTML=`<p class="lverr">${t.tmLoading}</p>`;
+  if(neu) neu.hidden = !istLeitung() || TESTLAUF;
+  if(istLeitung() && !dkGruppen){ try{ const g=await sbGet("rpc/dok_gruppen"); if(lauf===dkLauf) dkGruppen=g||[]; }catch(e){} }
+  let liste=[];
+  try{ liste=await sbGet("rpc/dokumente_meine"); }
+  catch(e){ if(lauf===dkLauf) box.innerHTML=`<p class="lverr bad">${t.dkOffline}</p>`; return; }
+  if(lauf!==dkLauf || !me() || me().id!==fuer) return;
+  dkAnzahlMerken(liste.length); dkKachel();
+  box.innerHTML = liste.length ? liste.map(d=>{
+    const wer=dkFuerText(d.fuer);
+    return `<div class="lvitem" style="flex-wrap:wrap"><div class="d"><b>${escHtml(d.titel)}</b>
+      <small>${tagText(String(d.erstellt_am).slice(0,10),{day:"numeric",month:"short",year:"numeric"})}${d.von?" \u00b7 "+escHtml(d.von):""}${wer?" \u00b7 "+escHtml(wer):""}</small>
+      <div class="rvfix" style="gap:8px;margin-top:10px;align-items:center"><button class="reason on" style="flex:1;min-height:48px" data-dkopen="${escHtml(d.pfad)}" data-dkmime="${escHtml(d.mime)}">${/pdf/.test(d.mime)?"&#128196;":"&#128444;"} ${t.dkOpen}</button>
+      ${d.darf_loeschen?`<button class="ghost" style="width:auto;min-height:44px;margin:0;padding:0 12px" data-dkdel="${escHtml(d.id)}">${t.tkDelete}</button>`:""}</div></div></div>`;
+  }).join("") : `<p class="lverr">${t.dkNone}</p>`;
+  if(istLeitung()) dkFormular();
+}
+function dkFormular(){
+  const t=L(), box=$("#dk-fuer"); if(!box) return;
+  const knopf=(k,txt)=>`<button class="reason${dkFuer.has(k)?" on":""}" data-dkfuer="${escHtml(k)}">${escHtml(txt)}</button>`;
+  box.innerHTML = knopf("all", t.dkAll)
+    + (dkGruppen||[]).filter(g=>g.anzahl>0 && g.key!=="management").map(g=>knopf(g.key, (S.lang==="id"?(g.name_id||g.name_en):g.name_en)+" ("+g.anzahl+")")).join("")
+    + knopf("mgr", t.dkMgr) + knopf("lead", t.dkLead);
+  dkZahl();
+}
+async function dkZahl(){
+  const t=L(), el=$("#dk-count"); if(!el) return;
+  if(!dkFuer.size){ el.textContent=""; return; }
+  const lauf=++dkZahlLauf;
+  try{ const n=await sbSend("rpc/dok_empfaenger", {p_fuer:[...dkFuer]}); if(lauf===dkZahlLauf && n!=null) el.textContent=t.dkCount.replace("{n}", n); }catch(e){}
+}
+function dkFuerTippen(k){
+  /* "Everyone" und "Only Nina and Dr. Michael" stehen allein (Rosa 3: "Only" neben Reception waere falsch). */
+  if(k==="all" || k==="lead"){ dkFuer = dkFuer.has(k) ? new Set() : new Set([k]); }
+  else { dkFuer.delete("all"); dkFuer.delete("lead"); if(dkFuer.has(k)) dkFuer.delete(k); else dkFuer.add(k); }
+  dkFormular();
+}
+async function dkSpeichern(){
+  const t=L(), msg=$("#dk-msg"), btn=$("#dk-save"); if(!msg || dkSendet || !istLeitung()) return;
+  if(TESTLAUF || demoAktiv()){ msg.className="lverr bad"; msg.textContent=t.lvGetDemo; return; }
+  const titel=($("#dk-titel").value||"").trim();
+  if(titel.length<3 || titel.length>80){ msg.className="lverr bad"; msg.textContent=t.dkTitleLen; return; }
+  if(!dkDatei){ msg.className="lverr bad"; msg.textContent=t.dkNoFile; return; }
+  if(!dkFuer.size){ msg.className="lverr bad"; msg.textContent=t.dkNoFor; return; }
+  dkSendet=true; if(btn) btn.disabled=true; msg.className="lverr"; msg.textContent=t.dkUploading;
+  const fuer=me().id, lauf=dkLauf;
+  try{
+    const w=await unterlageVorbereiten(dkDatei);
+    const pfad="dok/"+neueUuid()+"."+w.ext;
+    await unterlageHochladen(pfad, w);
+    await sbSend("rpc/dokument_anlegen", {p_titel:titel, p_pfad:pfad, p_mime:w.mime, p_groesse:w.blob.size, p_fuer:[...dkFuer]});
+    if(me() && me().id===fuer && lauf===dkLauf){
+      $("#dk-titel").value=""; dkDatei=null; dkFuer=new Set(); const fi=$("#dk-file"); if(fi) fi.value="";
+      const fn=$("#dk-file-name"); if(fn) fn.textContent="";
+      msg.className="lverr good"; msg.textContent=t.dkSaved; ladeDokumente();
+    }
+  }catch(e){ if(me() && me().id===fuer){ msg.className="lverr bad"; msg.textContent=dkFehlerText(e); } }
+  finally{ dkSendet=false; if(btn) btn.disabled=false; }
+}
+async function dkLoeschen(id){
+  const t=L(); if(!confirm(t.dkDelAsk)) return;
+  try{ await sbSend("rpc/dokument_loeschen", {p_id:id}); }catch(e){ try{ alert(t.dkFail) }catch(_){} }
+  ladeDokumente();
+}
+
+/* Challenge-Datei: im Planungsformular (Leitung/Manager) und auf der Challenge-Seite (alle). */
+let cgAnLauf=0, cgAnZLauf=0, cgAnSendet=false;
+async function cgAnhangPlan(g){
+  const t=L(), btn=$("#cg-p-file-btn"), del=$("#cg-p-file-del"), m=$("#cg-p-file-msg"); if(!btn || !m) return;
+  const lauf=++cgAnLauf; del.hidden=true; m.className="lverr";
+  if(!g){ btn.disabled=true; m.textContent=t.cgFileFirst; return; }
+  btn.disabled=false; m.textContent="";
+  try{ const a=await sbGet("rpc/challenge_anhang?p_monat="+cgPlanMonat()); if(lauf!==cgAnLauf) return;
+    if(a && a.pfad){ m.textContent=t.cgFileHas; del.hidden=false; } else m.textContent=t.cgFileNone;
+  }catch(e){}
+}
+async function cgAnhangGewaehlt(file){
+  const t=L(), m=$("#cg-p-file-msg"); if(!file || !m || cgAnSendet || !cgStand) return;
+  if(TESTLAUF || demoAktiv()){ m.className="lverr bad"; m.textContent=t.lvGetDemo; return; }
+  cgAnSendet=true; m.className="lverr"; m.textContent=t.dkUploading;
+  const fuer=me()&&me().id, monat=cgPlanMonat();
+  try{
+    const w=await unterlageVorbereiten(file);
+    const pfad="chal/"+monat.slice(0,7)+"/"+neueUuid()+"."+w.ext;
+    await unterlageHochladen(pfad, w);
+    await sbSend("rpc/challenge_anhang_setzen", {p_monat:monat, p_pfad:pfad, p_mime:w.mime});
+    if(me() && me().id===fuer){ m.className="lverr good"; m.textContent=(cgPlanPlus>0?t.cgFileSavedLater:t.cgFileSaved); const d=$("#cg-p-file-del"); if(d) d.hidden=false; cgAnhangZeigen(); }
+  }catch(e){ if(me() && me().id===fuer){ m.className="lverr bad"; m.textContent=dkFehlerText(e); } }
+  finally{ cgAnSendet=false; const fi=$("#cg-p-file"); if(fi) fi.value=""; }
+}
+async function cgAnhangWeg(){
+  const t=L(), m=$("#cg-p-file-msg"); if(!confirm(t.cgFileDelAsk)) return;
+  try{ await sbSend("rpc/challenge_anhang_setzen", {p_monat:cgPlanMonat(), p_pfad:null, p_mime:null});
+    if(m){ m.className="lverr"; m.textContent=t.cgFileNone; } const d=$("#cg-p-file-del"); if(d) d.hidden=true; cgAnhangZeigen();
+  }catch(e){ if(m){ m.className="lverr bad"; m.textContent=t.dkFail; } }
+}
+async function cgAnhangZeigen(){
+  const box=$("#cg-anhang"); if(!box) return;
+  const lauf=++cgAnZLauf, fuer=me()&&me().id; box.innerHTML="";
+  if(TESTLAUF || demoAktiv()) return;
+  try{ const a=await sbGet("rpc/challenge_anhang");
+    if(lauf!==cgAnZLauf || !me() || me().id!==fuer) return;
+    if(a && a.pfad) box.innerHTML=`<button class="cta" data-dkopen="${escHtml(a.pfad)}" data-dkmime="${escHtml(a.mime||"")}" style="margin-top:12px">${/pdf/.test(a.mime||"")?"&#128196;":"&#128444;"} ${L().cgFileOpen}</button>`;
+  }catch(e){}
 }
 
 /* ================= Belegkasten (Nina) ================= */
@@ -7709,6 +8041,17 @@ let lvStand=null, lvStaende=[], lvArt="holiday";
 /* Die Leitung sieht, was auf sie wartet. Bewusst kein eigener Bildschirm:
    Ein Reiter, den man suchen muss, wird nicht benutzt. Er haengt dort, wo
    Hendra ohnehin hinschaut, wenn es um Urlaub geht. */
+/* Nina 26.11.2026: ein Bereich auf einmal. Gemerkt je Geraet (nur Bequemlichkeit, nie Pflicht). */
+function lvSektion(k, merken){
+  const erlaubt=["req","sick","team","sheet"]; if(!erlaubt.includes(k)) k="req";
+  document.querySelectorAll("[data-lvsecbox]").forEach(b=>{ b.hidden = b.dataset.lvsecbox!==k; });
+  document.querySelectorAll("[data-lvsec]").forEach(b=>{ const an=b.dataset.lvsec===k; b.classList.toggle("on",an); b.setAttribute("aria-selected",an?"true":"false"); });
+  if(merken){ try{ localStorage.setItem("tg-lvsec",k); }catch(e){} }
+}
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-lvsec]"); if(b){ lvSektion(b.dataset.lvsec,true); } });
+/* Bruno 26b M1: ein Knopf, der auf einen bestimmten Bereich fuehrt ("All sick reports" -> Sick). Laeuft vor go(). */
+let lvSecNaechste=null;
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-lvsecgo]"); if(b) lvSecNaechste=b.dataset.lvsecgo; }, true);
 async function ladeOffene(){
   const kasten=$("#lv-chef"); if(!kasten) return;
   if(!istLeitung()){ kasten.hidden=true; return }
@@ -7724,6 +8067,7 @@ async function ladeOffene(){
      Beides steht da als HINWEIS, nicht als Sperre. Seine Regeln sind
      Faustregeln, keine Gesetze. Eine App, die ablehnt, was er genehmigt
      haette, wird umgangen. */
+  { const n=$("#lv-sec-n"); if(n){ n.hidden=!liste.length; n.textContent=liste.length||""; } }
   $("#lv-offen").innerHTML = liste.length ? liste.map(r=>`
     <div class="lvitem" data-antrag="${r.id}" style="flex-wrap:wrap">
       <div class="d">
@@ -7779,7 +8123,7 @@ async function ladeNeuigkeiten(){
       <span class="lvst ${r.status}">${t["st_"+r.status]||r.status}</span>
     </div>`).join("")
     : `<p class="lverr">${t.lvNewsNone}</p>`;
-  krankJahr=null;   /* Bildschirm neu geoeffnet: laufendes Jahr (Bruno 126, Fund 3) */
+  /* Bruno 26b M3: das Jahr wird nur beim Oeffnen der Seite zurueckgesetzt (go-Hook), nicht beim 30-Sekunden-Takt */
   ladeKrank();
 }
 
@@ -9163,6 +9507,12 @@ function sitzungZuruecksetzen(){
        for(const k of ["#tm-deps","#tm-jobs","#tm-alle","#tm-weg","#tm-pin"]){ const el=$(k); if(el) el.innerHTML=""; }
        const tp=$("#tm-pin"), tw=$("#tm-weg-wrap"), tm=$("#tm-msg"), tt=$("#tm-tile");
        if(tp) tp.hidden=true; if(tw) tw.hidden=true; if(tm) tm.textContent=""; if(tt) tt.hidden=true; }catch(e){}
+  try{ dkLauf++; cgAnLauf++; cgAnZLauf++; dkDatei=null; dkFuer=new Set(); dkGruppen=null; dkGeholtFuer=null;
+       for(const k of ["#dk-list","#dk-fuer","#cg-anhang"]){ const el=$(k); if(el) el.innerHTML=""; }
+       for(const k of ["#dk-msg","#dk-count","#dk-file-name","#cg-p-file-msg"]){ const el=$(k); if(el) el.textContent=""; }
+       const dt=$("#dk-titel"); if(dt) dt.value=""; const df=$("#dk-file"); if(df) df.value="";
+       const v=$("#viewer"); if(v && !v.hidden){ v.hidden=true; const im=$("#viewer-img"); if(im) im.removeAttribute("src"); const fr=$("#viewer-frame"); if(fr) fr.removeAttribute("src"); } pdfLeeren(); }catch(e){}
+  try{ const ln=$("#lv-sec-n"); if(ln){ ln.hidden=true; ln.textContent=""; } }catch(e){}   /* Bruno 26b N2 */
   S.done=[]; S.blocked={}; S.steps={}; S.nope={};
   for(const k in LAUF) delete LAUF[k];
   /* Die Urlaubsliste der ganzen Klinik lag nach dem Abmelden weiter im
@@ -9332,6 +9682,7 @@ function renderRooms(){
      PIN-Reset. Deshalb heisst er fuer sie "Team & PINs" statt "Your leave"
      (Dennis 01./02.10.). Wichtig: haette man den Reiter ganz versteckt, kaeme
      die Leitung nicht mehr an den PIN-Reset. */
+  dkKachel();
   const lvo=$("#lv-open");
   if(lvo){
     lvo.hidden = TESTLAUF;
@@ -9675,6 +10026,14 @@ function go(id, push){
         if(me() && me().mgr){ if(lc.nextElementSibling!==lpers) lpers.parentNode.insertBefore(lc, lpers); }
         else { if(lpers.nextElementSibling!==lc) lc.parentNode.insertBefore(lpers, lc); }
       } }
+    /* Bruno 26b N4: reine Leitung (Kachel "Team & PINs") startet beim ersten Mal im Bereich Team & PINs. */
+    { const reinLeit = !!(me() && me().lead && !me().mgr);
+      let k = reinLeit ? "team" : "req"; try{ k=localStorage.getItem("tg-lvsec")||k; }catch(e){}
+      if(lvSecNaechste){ k=lvSecNaechste; lvSecNaechste=null; }
+      lvSektion(k,false);
+      /* Ueberschrift passend zur Kachel; ueber data-t, damit der Sprachwechsel sie nicht zurueckdreht (Bruno N1). */
+      const h=document.querySelector("#s-leave h1"); if(h){ h.dataset.t = reinLeit ? "lvAdminT" : "lvH"; h.textContent = L()[h.dataset.t]; } }
+    krankJahr=null;   /* Bildschirm neu geoeffnet: laufendes Jahr (Bruno 126, Fund 3; 26b M3) */
     ladeUrlaub().catch(()=>{}); ladeOffene().catch(()=>{}); ladeTeamUrlaub().catch(()=>{}); krankscheineNachreichen().catch(()=>{});
     /* 167: Eintragen fuer jemanden frisch, sonst steht am geteilten Handy die Auswahl
        der letzten Person da. Waehrend ein Eintrag unterwegs ist, nichts wegwerfen. */
@@ -9736,7 +10095,8 @@ function go(id, push){
   if(id==="s-umsatz"){ ladeUmsatz().catch(()=>{}); }
   if(id==="s-inv"){ ladeInventur().catch(()=>{}); const d=$("#inv-ausw"); if(d) d.open=false; }
   invWach(id==="s-inv");   /* Walter 21.11.: beim Zaehlen geht der Bildschirm nicht aus (Wake Lock, Android + iOS 18.4+) */
-  if(id==="s-chal"){ cgZeichnen(); zeigeChallenge().catch(()=>{}); }
+  if(id==="s-chal"){ cgZeichnen(); zeigeChallenge().catch(()=>{}); cgAnhangZeigen().catch(()=>{}); }
+  if(id==="s-docs"){ ladeDokumente().catch(()=>{}); }
   if(id==="s-mood"){ cgMoodFrage(); if(cgStand && !cgFrisch()) zeigeChallenge().catch(()=>{}); }
   if(id==="s-weneu"){ zeichneWeNeu(); }
   showBack();
@@ -9749,6 +10109,10 @@ function go(id, push){
 /* Foto ausgewaehlt/aufgenommen (Datei-Feld). */
 document.addEventListener("change",e=>{
   /* 181 Challenge planen: Monat waehlen fuellt die Felder, eine Idee fuellt Titel und Satz. */
+  if(e.target && e.target.id==="dk-file"){ const f=e.target.files && e.target.files[0]; dkDatei=f||null;
+    const fn=$("#dk-file-name"); if(fn) fn.textContent = f ? (f.type==="application/pdf"||/\.pdf$/i.test(f.name)?"PDF":L().dkTitle==="Judul"?"Gambar":"Picture")+" \u00b7 "+Math.max(1,Math.round(f.size/1024))+" KB" : "";
+    return; }
+  if(e.target && e.target.id==="cg-p-file"){ const f=e.target.files && e.target.files[0]; if(f) cgAnhangGewaehlt(f); return; }
   if(e.target && e.target.id==="cg-p-monat"){ cgPlanPlus=parseInt(e.target.value,10)||0; cgPlanFuellen(true); const m=$("#cg-p-msg"); if(m) m.textContent=""; return; }
   if(e.target && e.target.id==="cg-p-tpl"){ const x=CG_IDEEN[parseInt(e.target.value,10)]; if(x){ $("#cg-p-t").value=x.en; $("#cg-p-tid").value=x.id; $("#cg-p-b").value=x.ben; $("#cg-p-bid").value=x.bid; } return; }
   if(e.target && e.target.id==="tk-photo-input"){
@@ -9910,6 +10274,14 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#bl-scan")){ belegScan(); return; }
   if(e.target.closest("#bl-save")){ belegSpeichern(); return; }
   const bld=e.target.closest("[data-bldel]"); if(bld){ belegLoeschen(bld.dataset.bldel); return; }
+  /* 186 Unterlagen */
+  const dko=e.target.closest("[data-dkopen]"); if(dko){ zeigeUnterlage(dko.dataset.dkopen, dko.dataset.dkmime); return; }
+  const dkd=e.target.closest("[data-dkdel]"); if(dkd){ dkLoeschen(dkd.dataset.dkdel); return; }
+  const dkf=e.target.closest("[data-dkfuer]"); if(dkf){ dkFuerTippen(dkf.dataset.dkfuer); return; }
+  if(e.target.closest("#dk-file-btn")){ const fi=$("#dk-file"); if(fi) fi.click(); return; }
+  if(e.target.closest("#dk-save")){ dkSpeichern(); return; }
+  if(e.target.closest("#cg-p-file-btn")){ const fi=$("#cg-p-file"); if(fi && !e.target.closest("#cg-p-file-btn").disabled) fi.click(); return; }
+  if(e.target.closest("#cg-p-file-del")){ cgAnhangWeg(); return; }
   /* Offene Chats */
   if(e.target.closest("#ch-save")){ chatSpeichern(); return; }
   const chd=e.target.closest("[data-chdone]"); if(chd){ chatErledigt(chd.dataset.chdone); return; }
@@ -10063,7 +10435,7 @@ document.addEventListener("click",e=>{
   const bk=e.target.closest(".back"); if(bk){back();return}
   if(e.target.closest("#sk-cert-btn")){ const i=$("#sk-cert-input"); if(i) i.click(); return }
   if(e.target.closest("[data-cert-view]")){ const b=e.target.closest("[data-cert-view]"); zeigeKrankschein(b.dataset.certView, b.dataset.certTyp); return }
-  if(e.target.closest("#viewer-close") || (e.target.id==="viewer")){ const v=$("#viewer"); if(v){ v.hidden=true; const im=$("#viewer-img"), fr=$("#viewer-frame"); if(im){ im.removeAttribute("src"); } if(fr){ fr.removeAttribute("src"); } } return }
+  if(e.target.closest("#viewer-close") || (e.target.id==="viewer")){ const v=$("#viewer"); if(v){ v.hidden=true; const im=$("#viewer-img"), fr=$("#viewer-frame"); if(im){ im.removeAttribute("src"); } if(fr){ fr.removeAttribute("src"); } pdfLeeren(); } return }
   if(e.target.closest("[data-tknote]")){ const b=e.target.closest("[data-tknote]"); const ed=$("#tknote-"+b.dataset.tknote); if(ed) ed.hidden=!ed.hidden; return }
   if(e.target.closest("[data-tknotesave]")){ aufgabeKommentieren(e.target.closest("[data-tknotesave]").dataset.tknotesave); return }
   if(e.target.closest("#lv-page")){ urlaubAlsSeite(); return }
