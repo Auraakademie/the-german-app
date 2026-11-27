@@ -647,6 +647,76 @@
   #cg-mood-q{margin:0 0 10px;font-size:15px;line-height:1.35;color:var(--ink-2);font-weight:500}
   #cg-mood-q b{display:block;font-size:17px;color:var(--ink);margin-top:2px;font-weight:700}
 
+  /* ===== 27a Startseite (Konrad, Paket A). Nur Aussehen und Anordnung. ===== */
+  /* Zweitknopf fuer kleine Handlungen. Ersetzt dort .pinrst, das im Dunkeln 2,4 zu 1
+     und 26 px hoch war. 48 Mindestmass (Material), Schrift in --ink. */
+  .zk{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;min-width:48px;
+      padding:0 16px;margin:0;border-radius:12px;border:1px solid var(--hair);background:var(--tint-b);
+      color:var(--ink);font:600 15px/1.2 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .zk:active{transform:scale(.97)}
+  .zk[disabled]{opacity:.5;cursor:default}
+  .zk[hidden]{display:none}
+  /* A1 Tasks for you: Text ueber die volle Breite, darunter links Kommentar, rechts Done.
+     Done ist die haeufigste Handlung dieser Zeile: 52 hoch, kraeftiger Rand, Haken plus Wort.
+     Der Abstand zum Kommentar ergibt sich aus margin-left:auto, nie unter 16 px. */
+  #mytasks .lvitem{gap:12px 16px}
+  #mytasks .lvitem .d{flex:1 1 100%}
+  #mytasks .zk.tknote{width:52px;min-height:52px;padding:0;font-size:19px}
+  #mytasks .zk.tkdone{margin-left:auto;min-height:52px;min-width:128px;padding:0 20px;
+                      border:2px solid var(--gold-ink);font-size:16px;font-weight:700}
+  /* A10 Neuigkeiten: Show me und OK als echte Knoepfe, mit Luft dazwischen */
+  #neu-box .zkreihe{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0 22px}
+  #neu-box .zk[data-neugo]{border-color:var(--gold-ink)}
+  /* A10 Wochen- und Tagespfeile (Dienstplan, Anwesenheit) */
+  .zk.pfeil{min-width:56px;padding:0 0 3px;font-size:26px;font-weight:400;color:var(--gold-ink)}
+  /* A6 Uebergabe schreiben: zugeklappt wie eine Kachel, aufgeklappt Feld plus Umriss-Knopf */
+  .hozu{margin-top:12px;border-color:var(--hair-gold)}
+  .hozu>summary{list-style:none;display:flex;align-items:center;gap:13px;padding:15px;min-height:56px;
+                cursor:pointer;color:var(--ink);font-family:var(--sans)}
+  .hozu>summary::-webkit-details-marker{display:none}
+  .hozu>summary .rm{flex:none;border-radius:999px;padding:0 13px;min-height:44px;display:grid;place-items:center;
+                    border:1px solid var(--hair-gold);color:var(--gold-ink);font:700 13px/1 var(--sans);background:var(--glow)}
+  .hozu>summary .tt{flex:1;font-size:17px;font-weight:600;line-height:1.3}
+  .hozu>summary .chev{transition:transform .15s}
+  .hozu[open]>summary .chev{transform:rotate(90deg)}
+  .hozu-in{padding:0 15px 15px}
+  /* A2 Foto: klein und ganz unten, durch eine Haarlinie von der Arbeit getrennt */
+  .fotozone{margin-top:30px;padding-top:18px;border-top:1px solid var(--hair)}
+  .fotozone .lverr:empty{display:none}
+  /* A7 "Not me": leiser Ausweg wie .cgstop, weit weg von "End of shift", gleiche Tippflaeche */
+  .ghost.leise{margin-top:40px;background:none;border-color:transparent;color:var(--ink-2);
+               text-decoration:underline;text-underline-offset:4px}
+  /* Hilde C1: Bei 360 bis 407 px passen Zurueck-Pfeil, Wortmarke und Bedienung nicht in eine
+     Zeile (der ID-Knopf ragte 24 px aus dem Bild). Ist der Pfeil da, bleibt nur der Gold-Kasten
+     der Marke stehen. Auf der Anmeldung (ohne Pfeil) steht die volle Wortmarke. */
+  @media (max-width:407px){
+    .phone:not(:has(#s-brief.on #nichtich2:not([hidden]))) #navback:not([hidden]) + .brand .wd{display:none}
+  }
+  /* Hilde A5, nur der sichere Teil: Wer auf der Startseite "Not me" hat, braucht dort keinen
+     Zurueck-Pfeil (er fuehrte zu "Start my day"). Wer kein "Not me" hat (alle mit PIN), behaelt
+     ihn, denn er ist dort der einzige Weg zur Namensliste. */
+  .phone:has(#s-brief.on #nichtich2:not([hidden])) #navback{display:none}
+
+  /* ===== 27a Paket A, Verhalten (Gustav) ===== */
+  /* Vorfrage Mitteilungen */
+  .pvcard{margin-bottom:14px}
+  .pvcard b{display:block;font-size:17px;color:var(--ink);margin-bottom:6px}
+  .pvcard p{margin:0 0 14px;color:var(--ink-2);line-height:1.45}
+  .pvreihe{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .pvreihe .pvja{flex:1 1 160px;margin:0}
+  /* Done mit Rueckgaengig: die Zeile wird leiser, der Knopf wird "Undo" */
+  #mytasks .lvitem.tkweg .d{opacity:.45;text-decoration:line-through}
+  #mytasks .zk.tkundo{margin-left:auto;min-height:52px;min-width:128px;padding:0 20px;font-size:16px;font-weight:700}
+  #mytasks .tkwegtxt{flex:1 1 auto;align-self:center;color:var(--ok);font-weight:700}
+  /* Hendras Team-heute-Karte */
+  .thcard{display:block;width:100%;text-align:left;padding:15px;margin-bottom:14px;cursor:pointer;color:var(--ink);font-family:var(--sans)}
+  .thcard .eyebrow{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+  .thcard .thzahl{font-size:20px;font-weight:700;line-height:1.3}
+  .thcard .thzeile{margin-top:6px;font-size:15px;line-height:1.4;color:var(--ink-2)}
+  .thcard .thzeile.rot{color:#C4553B;font-weight:600}
+  /* Ninas Zahl: nur wenn etwas wartet, dann ueber die volle Breite */
+  .kpi.kpiwide{grid-column:1/-1}
+
 </style>
 
 <svg width="0" height="0" style="position:absolute">
@@ -801,26 +871,31 @@
       <h1 data-t="briefH"></h1>
       <p class="sub"><span id="c-name2"></span> &middot; <span data-t="briefT"></span></p>
       <p class="sub" id="b-shift" hidden style="color:var(--gold-ink);font-weight:600"></p>
-      <!-- Eigenes Foto, selbst wechselbar (134, Nina 07.11.2026). Vorher
-           steckten die Fotos fest in dieser Datei, Wechsel nur ueber Dennis. -->
-      <div class="row" id="foto-zeile" style="gap:12px;margin:6px 0 4px;flex-wrap:wrap">
-        <div class="avatar" id="me-face"></div>
-        <button class="pinrst" id="btn-foto" style="margin:0">&#128247; <span data-t="fotoChange"></span></button>
-        <button class="pinrst" id="btn-foto-weg" style="margin:0" hidden data-t="fotoRemove"></button>
-        <span class="lverr" id="foto-msg" style="margin:0"></span>
-      </div>
-      <!-- Elke 07.11.2026: Wer hochlaedt, muss wissen, wer es sieht, und es
-           jederzeit wieder wegnehmen koennen. -->
-      <p class="sub" data-t="fotoHint" style="margin:0 0 14px;font-size:13px"></p>
-      <input type="file" id="foto-input" accept="image/*" style="display:none">
+      <!-- 27a (Konrad A2): Die Foto-Zeile stand hier bei allen 20 Personen an Platz 1.
+           Sie ist eine Handlung fuer einmal im Jahr und steht jetzt ganz unten. -->
       <!-- Vorfuehr-Umschalter, nur fuer Dennis. Leer fuer alle anderen. -->
       <div id="demoswitch"></div>
+
+      <!-- 27a (Paket A, Hendra): "Team today" ganz oben. Wer ist da, wer fehlt, welche Listen
+           sind nicht angefangen. Ein Tipp fuehrt zur Ampel. Nur fuer Hendra (mgr). -->
+      <button class="glass thcard" id="th-card" data-go="s-review" hidden></button>
 
       <!-- Wer ueber "Just have a look" hereinkam (Billy, 04.11.2026), sieht
            das hier, bis gestempelt ist. Leitung und Hendra nie. -->
       <div class="glass note" id="start-leiste" hidden style="margin-bottom:14px">
         <div data-t="briefNotStarted" style="margin-bottom:12px"></div>
         <button class="cta" id="btn-clock-brief" data-t="clockIn"></button>
+      </div>
+
+      <!-- 27a (Paket A): Vorfrage zu den Mitteilungen nach "Start my day". Erst unsere Frage,
+           dann die des Handys. Wer "Not now" sagt, wird drei Tage nicht wieder gefragt. -->
+      <div class="glass note pvcard" id="push-vor" hidden role="region" aria-labelledby="pv-t">
+        <b id="pv-t" data-t="pvT"></b>
+        <p id="pv-s"></p>
+        <div class="pvreihe">
+          <button class="cta pvja" id="pv-ja" data-t="pvYes"></button>
+          <button class="zk" id="pv-nein" data-t="pvNo"></button>
+        </div>
       </div>
 
       <!-- 158 (Dennis 19.11.2026): "Neu in der App". Kommt mit einem Push, ein Tipp fuehrt hin. -->
@@ -836,18 +911,10 @@
         <span style="flex:1"><span class="tt" data-t="hbOpenTile"></span>
           <span class="mt" data-t="hbOpenTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
-      <!-- 177 (Nina 21.11.2026): Inventur nach Izas Liste. Nur Leitung/Manager und darf_inventur (zuerst Iza). -->
-      <button class="glass next" id="inv-open" data-go="s-inv" hidden style="margin-bottom:12px">
-        <span class="rm" id="inv-badge">&mdash;</span>
-        <span style="flex:1"><span class="tt" data-t="invTile"></span>
-          <span class="mt" id="inv-tile-s"></span></span>
-        <span class="chev">&rsaquo;</span></button>
-      <!-- 165 (Micha 19.11.2026): Dillas Tagescheck. Ersetzt bei Dilla die Kachel "Report to Hendra" (Hilde T3). -->
-      <button class="glass next" id="tc-open" data-go="s-tc" hidden style="margin-bottom:12px">
-        <span class="rm" id="tc-badge">&mdash;</span>
-        <span style="flex:1"><span class="tt" data-t="tcTile"></span>
-          <span class="mt" id="tc-tile-s"></span></span>
-        <span class="chev">&rsaquo;</span></button>
+      <!-- 27a (Konrad A4): Hier ist der Platz von Inventur und Tagescheck fuer Leitung
+           und Hendra (unveraendert). Beim Personal stehen beide unter den Tageslisten.
+           startAnordnen() setzt die zwei Kacheln je Rolle an eine der beiden Marken. -->
+      <span id="anker-oben" hidden></span>
       <!-- 156 (Nina 16.11.2026): Zwischenfaelle. Hendra meldet, nur Nina und Micha lesen.
            Ganz oben, "direkt am Eingang". -->
       <button class="glass next" id="zf-send" data-go="s-zfneu" hidden style="margin-bottom:12px">
@@ -869,6 +936,11 @@
              mit leave / sick leave, dann sehe ich schnell wer im Urlaub oder
              krank ist und kann denjenigen schreiben." Quelle: Dienstplan
              (Hendras Excel) plus Krank- und Urlaubsmeldungen aus der App. -->
+        <!-- 27a (Paket A, Dennis 27.11.): Urlaubs- und Krankmeldungen, die auf eine Entscheidung
+             warten. Nur sichtbar, wenn etwas wartet, dann ueber die volle Breite. -->
+        <button class="glass kpi kpiwide" id="kpi-lv-tile" data-go="s-leave" data-lvsecgo="req" hidden style="text-align:left">
+          <div class="k" id="kpi-lv">&mdash;</div>
+          <div class="lbl" data-t="ckLeave"></div></button>
         <button class="glass kpi" data-go="s-away" style="text-align:left">
           <div class="k" id="kpi-away" style="font-size:17px">&mdash;</div>
           <div class="lbl" data-t="ckAway"></div></button>
@@ -924,14 +996,9 @@
            kommen. Ein leerer Platz ist ehrlicher als ein erfundener. -->
       <p class="eyebrow" id="ho-titel" data-t="handover" hidden></p>
       <div class="glass ho" id="ho-box" hidden><div id="ho-liste"></div></div>
-      <!-- 154 (Micha und Nina 14.11.): Uebergabe wie eine WhatsApp-Nachricht.
-           Empfang schreibt, die naechste Schicht liest oben auf der Startseite. -->
-      <div class="glass ho" id="ho-neu" hidden>
-        <p class="eyebrow" style="margin:0 0 8px" data-t="hoWrite"></p>
-        <textarea class="lvin" id="ho-text" rows="4" maxlength="1500" style="width:100%;resize:vertical"></textarea>
-        <button class="cta" id="ho-send" style="margin-top:8px" data-t="hoSave"></button>
-        <p class="lverr" id="ho-msg" hidden></p>
-      </div>
+      <!-- 27a (Konrad A6): Das Schreibfeld fuer die Uebergabe stand hier, mit einem
+           dritten Gold-Knopf vor der ersten Liste. Es steht jetzt zugeklappt unter
+           den Listen. Lesen der Vorschicht bleibt oben. -->
 
       <!-- Steht bewusst UEBER den Aufgaben. Der naechste Patient wartet nicht,
            die Bestandsliste schon. -->
@@ -945,10 +1012,32 @@
 
       <div id="groups"></div>
 
+      <!-- 27a (Konrad A3): direkt unter den Tageslisten, ueber "Look up any time".
+           Eine Aufgabe mit Patient wartet, ein Nachschlage-Ablauf nicht. -->
       <!-- Aufgaben von der Leitung (Nina/Hendra). Spontane Dinge, die nicht
            in den festen Ablaeufen stehen. Versteckt, wenn es keine gibt. -->
       <p class="eyebrow" id="mt-title" data-t="myTasks" hidden></p>
       <div id="mytasks"></div>
+
+      <!-- 27a (Konrad A4): Personal sieht Inventur und Tagescheck hier, unter der Arbeit von heute.
+           Die Monatszaehlung stand bei Iza vor dem ersten Handgriff des Tages. -->
+      <!-- 177 (Nina 21.11.2026): Inventur nach Izas Liste. Nur Leitung/Manager und darf_inventur (zuerst Iza). -->
+      <button class="glass next" id="inv-open" data-go="s-inv" hidden style="margin-top:12px;margin-bottom:12px">
+        <span class="rm" id="inv-badge">&mdash;</span>
+        <span style="flex:1"><span class="tt" data-t="invTile"></span>
+          <span class="mt" id="inv-tile-s"></span></span>
+        <span class="chev">&rsaquo;</span></button>
+      <!-- 165 (Micha 19.11.2026): Dillas Tagescheck. Ersetzt bei Dilla die Kachel "Report to Hendra" (Hilde T3). -->
+      <button class="glass next" id="tc-open" data-go="s-tc" hidden style="margin-top:12px;margin-bottom:12px">
+        <span class="rm" id="tc-badge">&mdash;</span>
+        <span style="flex:1"><span class="tt" data-t="tcTile"></span>
+          <span class="mt" id="tc-tile-s"></span></span>
+        <span class="chev">&rsaquo;</span></button>
+      <span id="anker-unten" hidden></span>
+
+      <!-- 27a (Konrad A3/A8): "Look up any time" in einem eigenen Kasten, damit "Tasks for you"
+           davor stehen kann. Die Ueberschrift kommt nur, wenn darunter etwas steht. -->
+      <div id="guides"></div>
 
       <!-- Aufgabe verteilen: fuer alle, die Empfaenger haben duerfen (Aerzte an
            ihre Assistenten, Dilla, Leitung). Versteckt fuer den Rest. -->
@@ -982,14 +1071,22 @@
           <span class="mt" data-t="weTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
 
+      <!-- 154 (Micha und Nina 14.11.): Uebergabe wie eine WhatsApp-Nachricht.
+           Empfang schreibt, die naechste Schicht liest oben auf der Startseite.
+           27a (Konrad A6): zugeklappt unter den Listen, Knopf als Umriss statt Gold.
+           Der gefuellte Gold-Knopf gehoert auf der Startseite der Jetzt-Karte. -->
+      <details class="glass hozu" id="ho-neu" hidden>
+        <summary><span class="rm">&#9998;</span><span class="tt" data-t="hoWrite"></span><span class="chev">&rsaquo;</span></summary>
+        <div class="hozu-in">
+          <textarea class="lvin" id="ho-text" rows="4" maxlength="1500" style="width:100%;resize:vertical"></textarea>
+          <button class="cg2 go" id="ho-send" data-t="hoSave"></button>
+          <p class="lverr" id="ho-msg" hidden></p>
+        </div>
+      </details>
+
       <!-- 181 Challenge of the month (Nina). Hilde 21.11.: unter der Arbeit, gross bis heute abgehakt, danach eine
            schmale Zeile. Inhalt baut zeigeChallenge(). -->
       <div id="cg-box" hidden style="margin-top:12px"></div>
-
-      <!-- Wer sich vertippt hat oder ein fremdes Handy in der Hand haelt,
-           kommt hier zurueck zur Namensliste. Auf der Uebersicht sichtbar,
-           weil hier die meisten landen (Dennis, 04.09.2026). -->
-      <button class="ghost" id="nichtich2" data-t="notMe" style="margin-top:26px"></button>
 
       <!-- Der Weg zum eigenen Urlaub. Steht ganz unten, weil er selten
            gebraucht wird: Zuerst die Arbeit von heute, dann alles andere.
@@ -1016,14 +1113,6 @@
           <span class="mt" data-t="tkTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
 
-      <!-- Dienstplan-Woche fuer Hendra (Manager, kein Cockpit). Nina und
-           Micha kommen ueber die Kachel oben hin. -->
-      <button class="glass next" id="roster-open" data-go="s-roster" hidden style="margin-top:12px">
-        <span class="rm">&#128197;</span>
-        <span style="flex:1"><span class="tt" data-t="rsH"></span>
-          <span class="mt" data-t="rsTileS"></span></span>
-        <span class="chev">&rsaquo;</span></button>
-
       <!-- Mitteilungen aufs Handy (23.10.2026), seit 05.11.2026 fuer alle
            (Dennis), nur auf Tipp (iPhone verlangt eine Nutzerhandlung).
            Versteckt, wenn das Handy es nicht kann, es schon an ist oder das
@@ -1045,26 +1134,81 @@
           <span class="mt" data-t="blTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
 
-      <button class="glass next" id="lv-open" data-go="s-leave" style="margin-top:22px">
+      <!-- 27a (Konrad A9): Zone "More" mit fester Reihenfolge Roster, Leave, Documents, Help.
+           Leave und Help sind immer sichtbar, die Ueberschrift steht also nie leer. -->
+      <p class="eyebrow" id="zone-mehr" data-t="zoneMore" style="margin-top:30px"></p>
+
+      <!-- 27a: Roster steht jetzt fuer alle in "More", als Erstes. -->
+      <!-- Dienstplan-Woche fuer Hendra (Manager, kein Cockpit). Nina und
+           Micha kommen ueber die Kachel oben hin. -->
+      <button class="glass next" id="roster-open" data-go="s-roster" hidden style="margin-top:12px">
+        <span class="rm">&#128197;</span>
+        <span style="flex:1"><span class="tt" data-t="rsH"></span>
+          <span class="mt" data-t="rsTileS"></span></span>
+        <span class="chev">&rsaquo;</span></button>
+
+      <button class="glass next" id="lv-open" data-go="s-leave" style="margin-top:12px">
         <span class="rm" id="lv-badge">&mdash;</span>
         <span style="flex:1"><span class="tt" data-t="lvH"></span>
           <span class="mt" data-t="lvLeft"></span></span>
         <span class="chev">&rsaquo;</span></button>
+
       <!-- 186 (Nina 26.11.2026): Unterlagen. Sichtbar fuer Leitung/Manager immer, sonst nur, wenn es etwas gibt. -->
       <button class="glass next" id="dk-open" data-go="s-docs" hidden style="margin-top:12px">
         <span class="rm" id="dk-badge">&#128196;</span>
         <span style="flex:1"><span class="tt" data-t="dkTile"></span>
           <span class="mt" data-t="dkTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
+
       <!-- 161 (Dennis 19.11.2026): Hilfe in der App statt PDF, waechst mit jeder Neuerung. -->
       <button class="glass next" id="hilfe-open" data-go="s-hilfe" style="margin-top:12px">
         <span class="rm">?</span>
         <span style="flex:1"><span class="tt" data-t="hiTile"></span>
           <span class="mt" data-t="hiTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
-      <button class="ghost" id="btn-endday" data-t="endDay"></button>
+
+      <button class="ghost" id="btn-endday" data-t="endDay" style="margin-top:26px"></button>
+
+      <!-- Eigenes Foto, selbst wechselbar (134, Nina 07.11.2026). Vorher
+           steckten die Fotos fest in dieser Datei, Wechsel nur ueber Dennis.
+           27a (Konrad A2): von Platz 1 nach ganz unten. Einmal im Jahr, nicht jeden Morgen. -->
+      <div class="fotozone">
+      <div class="row" id="foto-zeile" style="gap:12px;margin:0 0 10px;align-items:flex-start">
+        <div class="avatar" id="me-face"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;min-width:0">
+          <button class="zk" id="btn-foto">&#128247; <span data-t="fotoChange"></span></button>
+          <button class="zk" id="btn-foto-weg" hidden data-t="fotoRemove"></button>
+          <span class="lverr" id="foto-msg" style="margin:0;flex-basis:100%"></span>
+        </div>
+      </div>
+      <!-- Elke 07.11.2026: Wer hochlaedt, muss wissen, wer es sieht, und es
+           jederzeit wieder wegnehmen koennen. -->
+      <p class="sub" data-t="fotoHint" style="margin:0;font-size:13px"></p>
+      <input type="file" id="foto-input" accept="image/*" style="display:none">
+      </div>
+
+      <!-- Wer sich vertippt hat oder ein fremdes Handy in der Hand haelt,
+           kommt hier zurueck zur Namensliste. Auf der Uebersicht sichtbar,
+           weil hier die meisten landen (Dennis, 04.09.2026). -->
+      <!-- 27a (Konrad A7, Hilde): ganz am Ende und weit weg von "End of shift". Am Tresen sahen beide
+           gleich aus und standen nah beieinander; wer nur uebergeben wollte, stempelte sich aus. -->
+      <button class="ghost leise" id="nichtich2" data-t="notMe"></button>
     </section>
 
+
+    <!-- ================= 27a Schichtende am Empfang (Paket A) =================
+         Die Uebergabe-Notiz wird beim Schichtende gefragt, nicht morgens. Ein Feld,
+         zwei Wege: speichern und gehen, oder ohne Notiz gehen. Kommt nur, wenn heute
+         noch keine Notiz von dieser Person da ist. -->
+    <section class="screen" id="s-hoende">
+      <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
+      <h1 data-t="hoeT"></h1>
+      <p class="sub" data-t="hoeS"></p>
+      <textarea class="lvin" id="hoe-text" rows="5" maxlength="1500" style="width:100%;resize:vertical;margin-top:12px"></textarea>
+      <button class="cta" id="hoe-save" data-t="hoeSave" style="margin-top:14px"></button>
+      <p class="lverr" id="hoe-msg" role="status" hidden></p>
+      <button class="ghost" id="hoe-skip" data-t="hoeSkip" style="margin-top:12px"></button>
+    </section>
 
     <!-- ================= Anwesenheit heute (nur Leitung) =================
          Ersetzt Hendras Handzettel: wer hat wann ein- und ausgecheckt.
@@ -1073,9 +1217,9 @@
       <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
       <h1 data-t="attTitle"></h1>
       <div class="rvfix" style="align-items:center;gap:8px;margin-top:6px">
-        <button class="pinrst" id="att-prev" style="min-width:44px">&#8249;</button>
+        <button class="zk pfeil" id="att-prev" aria-label="previous day">&#8249;</button>
         <b id="att-datum" style="flex:1;text-align:center"></b>
-        <button class="pinrst" id="att-next" style="min-width:44px">&#8250;</button>
+        <button class="zk pfeil" id="att-next" aria-label="next day">&#8250;</button>
       </div>
       <button class="ghost" id="att-today" data-t="attToday" style="margin-top:4px;font-size:13px"></button>
       <button class="pinrst" data-go="s-attmonth" data-t="amH" style="margin-top:6px"></button>
@@ -1417,9 +1561,9 @@
       <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
       <h1 data-t="rsH"></h1>
       <div class="rvfix" style="align-items:center;gap:8px;margin-top:6px">
-        <button class="pinrst" id="rs-prev" style="min-width:44px">&#8249;</button>
+        <button class="zk pfeil" id="rs-prev" aria-label="previous week">&#8249;</button>
         <b id="rs-range" style="flex:1;text-align:center"></b>
-        <button class="pinrst" id="rs-next" style="min-width:44px">&#8250;</button>
+        <button class="zk pfeil" id="rs-next" aria-label="next week">&#8250;</button>
       </div>
       <button class="ghost" id="rs-today" data-t="rsToday" style="margin-top:4px;font-size:13px"></button>
       <button class="glass next" id="am-open" data-go="s-attmonth" hidden style="margin-top:10px">
@@ -1995,7 +2139,7 @@ const T={
   moodQ:"How was your day?", moodGut:"Good", moodOkay:"Okay", moodSchwer:"Not good", moodSkip:"Skip",
   ckMood:"Team mood: good · okay · not good", ckMoodFew:"answers: {n}",
   mdH:"Team mood", md7:"Last 7 days", mdToday:"Today", mdAns1:"1 answer", mdAnsN:"{n} answers", mdNone:"No answers yet.", mdOffline:"Offline. Try again later.", mdOhne:"Without name: {n}",
-  guides:"Look up any time",
+  guides:"Look up any time", zoneMore:"More",
   sopVer:"Version 1.0",sopDone:"Mark as done",sopNeed:"Tick every step first",
   shDoneBy:"Done by {name} at {time}",
   sopUndo:"Not done after all",sopBlock:"I cannot do this today",nopeBtn:"Not possible",nopeH:"Why not?",nope_person:"Person not here or late",nope_broken:"Broken or missing",nope_no_time:"No time",nope_other:"Other",nopeOtherPh:"What happened? No health or sick details.",nopeSave:"Save",nopeIs:"Not possible:",
@@ -2028,7 +2172,7 @@ const T={
   beDay:"Day", beMonth:"Month", beSave:"Save", beClear:"Clear",
   beSaved:"Saved", beErr:"Could not save. Check the date.", beNone:"not set",
   beExtH:"Without app account", beExtS:"People who are not in the app, for example drivers or helpers. Name, day, month.", beExtName:"Name", beExtAdd:"Add", beExtNone:"Nobody added yet.",
-  myTasks:"Tasks for you", tkFrom:"from", tkTick:"Done",
+  myTasks:"Tasks for you", tkFrom:"from", tkTick:"Done", tkUndo:"Undo", tkJustDone:"Done \u2713",
   tkH:"Tasks", tkNew:"+ New task",
   tkNewH:"New task", tkNewS:"Write or speak it, choose who does it.",
   tkText:"What needs to be done?", tkWho:"Who does it?", tkHow:"How long?",
@@ -2298,6 +2442,10 @@ const T={
   amDay:"day", amDays:"days", amLate:"late", amFlex:"Flexible time: only the total hours count", amOnTime:"always on time", amOver:"overtime", amNoStampDay:"day without check-in", amNoStamp:"days without check-in", amNoOutDay:"day without check-out", amNoOut:"days without check-out",
   amNoPlanDay:"day without roster", amNoPlan:"days without roster", amNoPlanInfo:"no roster for these days, nothing to compare", amNotCounted:"not counted (before shift)", amNone:"No check-ins in this month yet.", lvSaveFail:"NOT saved. No connection or the server said no. Please try again.",
   lvChangeOverlap:"These dates overlap another request of this person.", blTooBig:"The file is too big (max 10 MB).", lvCertPending:"A doctor's letter is still waiting to be uploaded. It will go out as soon as there is a connection.",
+  pvT:"Get notifications on this phone?", pvS:"Your phone tells you when you get a new task, or when management answers your message. Nothing else.", pvSLead:"Your phone tells you about new sick reports, leave requests and other reports from the team.", pvYes:"Turn on", pvNo:"Not now",
+  hoeT:"Anything for the next shift?", hoeS:"Write it here. The next shift sees it on the home screen. Do not write about a colleague's health.", hoeSave:"Save note and end shift", hoeSkip:"No note. End shift", hoeFail:"NOT saved. No internet. Your text is still here. Tap Save again, or tell the next shift in person.",
+  thH:"Team today", thOn:"{n} on shift", thAway:"{n} on leave or sick", thNot:"{n} lists not started", thNot1:"1 list not started", thBlocked:"{n} lists cannot be done", thBlocked1:"1 list cannot be done", thAllOk:"All lists are started", thNoRoster:"No roster for today",
+  ckLeave:"Leave and sick reports waiting for you",
   pushOn:"Turn on notifications on this phone", pushOk:"Notifications are on. You will hear about new sick reports, leave requests and reports.", pushOkStaff:"Notifications are on. You will hear about new tasks for you and when management has handled your message.",
   pushNo:"Notifications were not allowed. You can change that in the phone settings.", pushFail:"Could not turn on notifications. Try again later.",
   pushIos:"To get notifications on iPhone: Share \u2192 Add to Home Screen, then open the app from there.",
@@ -2396,7 +2544,7 @@ const T={
   moodQ:"Bagaimana hari ini?", moodGut:"Baik", moodOkay:"Biasa saja", moodSchwer:"Kurang baik", moodSkip:"Lewati",
   ckMood:"Suasana tim: baik · biasa · kurang baik", ckMoodFew:"jawaban: {n}",
   mdH:"Suasana tim", md7:"7 hari terakhir", mdToday:"Hari ini", mdAns1:"1 jawaban", mdAnsN:"{n} jawaban", mdNone:"Belum ada jawaban.", mdOffline:"Offline. Coba lagi nanti.", mdOhne:"Tanpa nama: {n}",
-  guides:"Bisa dilihat kapan saja",
+  guides:"Bisa dilihat kapan saja", zoneMore:"Lainnya",
   sopVer:"Versi 1.0",sopDone:"Tandai selesai",sopNeed:"Centang semua langkah dulu",
   shDoneBy:"Sudah dikerjakan {name} pukul {time}",
   sopUndo:"Ternyata belum selesai",sopBlock:"Hari ini tidak bisa dikerjakan",nopeBtn:"Tidak bisa",nopeH:"Kenapa?",nope_person:"Orangnya tidak ada atau terlambat",nope_broken:"Rusak atau tidak ada",nope_no_time:"Tidak sempat",nope_other:"Lainnya",nopeOtherPh:"Apa yang terjadi? Tanpa info sakit atau kesehatan.",nopeSave:"Simpan",nopeIs:"Tidak bisa:",
@@ -2429,7 +2577,7 @@ const T={
   beDay:"Tanggal", beMonth:"Bulan", beSave:"Simpan", beClear:"Hapus",
   beSaved:"Tersimpan", beErr:"Gagal menyimpan. Periksa tanggalnya.", beNone:"belum diisi",
   beExtH:"Tanpa akun aplikasi", beExtS:"Orang yang tidak ada di aplikasi, misalnya sopir atau pembantu. Nama, tanggal, bulan.", beExtName:"Nama", beExtAdd:"Tambah", beExtNone:"Belum ada yang ditambahkan.",
-  myTasks:"Tugas untuk Anda", tkFrom:"dari", tkTick:"Selesai",
+  myTasks:"Tugas untuk Anda", tkFrom:"dari", tkTick:"Selesai", tkUndo:"Urungkan", tkJustDone:"Selesai \u2713",
   tkH:"Tugas", tkNew:"+ Tugas baru",
   tkNewH:"Tugas baru", tkNewS:"Tulis atau ucapkan, pilih siapa yang mengerjakan.",
   tkText:"Apa yang harus dikerjakan?", tkWho:"Siapa yang mengerjakan?", tkHow:"Berapa lama?",
@@ -2699,7 +2847,11 @@ const T={
   amDay:"hari", amDays:"hari", amLate:"terlambat", amFlex:"Jam kerja fleksibel: hanya total jam yang dihitung", amOnTime:"selalu tepat waktu", amOver:"lembur", amNoStampDay:"hari tanpa absen masuk", amNoStamp:"hari tanpa absen masuk", amNoOutDay:"hari tanpa absen keluar", amNoOut:"hari tanpa absen keluar",
   amNoPlanDay:"hari tanpa jadwal", amNoPlan:"hari tanpa jadwal", amNoPlanInfo:"tidak ada jadwal untuk hari-hari ini, tidak bisa dibandingkan", amNotCounted:"tidak dihitung (sebelum shift)", amNone:"Belum ada absen di bulan ini.", lvSaveFail:"BELUM tersimpan. Tidak ada koneksi atau server menolak. Coba lagi.",
   lvChangeOverlap:"Tanggal ini bertabrakan dengan pengajuan lain orang ini.", blTooBig:"File terlalu besar (maks 10 MB).", lvCertPending:"Surat dokter masih menunggu diunggah. Akan terkirim begitu ada koneksi.",
-  pushOn:"Nyalakan notifikasi di HP ini", pushOk:"Notifikasi aktif. Kamu akan tahu laporan sakit, cuti dan laporan baru.", pushOkStaff:"Notifikasi aktif. Kamu akan tahu tugas baru untukmu dan saat pesanmu sudah ditangani manajemen.",
+  pvT:"Terima notifikasi di HP ini?", pvS:"HP Anda memberi tahu saat ada tugas baru untuk Anda, atau saat manajemen menjawab pesan Anda. Hanya itu.", pvSLead:"HP Anda memberi tahu saat ada laporan sakit, permintaan cuti, atau laporan lain dari tim.", pvYes:"Nyalakan", pvNo:"Nanti saja",
+  hoeT:"Ada yang perlu diketahui shift berikutnya?", hoeS:"Tulis di sini. Shift berikutnya melihatnya di beranda. Mohon jangan menulis tentang kesehatan rekan kerja.", hoeSave:"Simpan dan akhiri shift", hoeSkip:"Tanpa catatan. Akhiri shift", hoeFail:"BELUM tersimpan. Tidak ada internet. Teks Anda masih di sini. Ketuk Simpan lagi, atau sampaikan langsung ke shift berikutnya.",
+  thH:"Tim hari ini", thOn:"{n} bertugas", thAway:"{n} tidak masuk", thNot:"{n} daftar belum dimulai", thBlocked:"{n} daftar tidak bisa dikerjakan", thAllOk:"Semua daftar sudah dimulai", thNoRoster:"Belum ada jadwal untuk hari ini",
+  ckLeave:"Cuti dan laporan sakit menunggu keputusan Anda",
+  pushOn:"Nyalakan notifikasi di HP ini", pushOk:"Notifikasi aktif. Anda akan tahu laporan sakit, cuti, dan laporan lain dari tim.", pushOkStaff:"Notifikasi aktif. Anda akan tahu tugas baru untuk Anda dan saat pesan Anda sudah ditangani manajemen.",
   pushNo:"Notifikasi tidak diizinkan. Bisa diubah di pengaturan HP.", pushFail:"Notifikasi belum bisa dinyalakan. Coba lagi nanti.",
   pushIos:"Untuk notifikasi di iPhone: Bagikan \u2192 Tambah ke Layar Utama, lalu buka aplikasi dari sana.",
   lvSickDel:"Hapus (salah input)", lvSickDelAsk:"Hapus laporan sakit ini? Hanya jika salah input, misalnya seharusnya cuti.",
@@ -2941,7 +3093,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-11-26h";
+const APP_VERSION = "2026-11-27b";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -3251,8 +3403,12 @@ function renderGroups(){
            <span class="pill">${t.steps.length} ${L().steps}</span></span>
        </span><span class="chev">&rsaquo;</span></button>`}).join("");
   });
-  out+=`<p class="eyebrow">${L().guides}</p>`;
-  out+=GUIDES.map((t,i)=>({t,i})).filter(x=>mineGuide(x.t)).map(({t,i})=>`
+  /* 27a (Konrad A3/A8): "Look up any time" steht in eigenem Kasten #guides, unter
+     "Tasks for you". Die Ueberschrift nur, wenn darunter ein Ablauf steht
+     (bei Hendra stand sie leer). */
+  const nachschlagen = GUIDES.map((t,i)=>({t,i})).filter(x=>mineGuide(x.t));
+  let gout = nachschlagen.length ? `<p class="eyebrow">${L().guides}</p>` : "";
+  gout+=nachschlagen.map(({t,i})=>`
     <button class="glass guide" data-g="${i}">
       <span class="gi">i</span>
       <span style="flex:1"><span class="tt">${t.t[S.lang]}</span></span>
@@ -3262,10 +3418,11 @@ function renderGroups(){
      ABER: Bei der Leitung ist der leere Bildschirm kein Mangel, sondern die
      Regel. Diese Zeile hat meinen Leitungstext ueberschrieben und daraus
      wieder einen Fehler gemacht, den es nicht gibt. */
-  if(!istLeitung() && !meine.length && !GUIDES.filter(mineGuide).length
+  if(!istLeitung() && !meine.length && !nachschlagen.length
      && !(shh && (shh.code==="off"||shh.code==="Leave"||shh.code==="Sick")))
     out=`<p class="quelle">${L().noSops}</p>`;
   $("#groups").innerHTML=out;
+  { const gd=$("#guides"); if(gd) gd.innerHTML=gout; }
   zeichneDemoUmschalter();
 
   /* Ohne Aufgaben gibt es keinen Fortschritt. Ein Ring auf null bei jemandem,
@@ -3777,6 +3934,59 @@ async function ladeAbwesend(bildschirm){
       : `<p class="lverr">${t.awNone}</p>`;
   }
 }
+/* 27a (Paket A, Dennis 27.11.): Ninas Zahl "Leave and sick reports waiting for you".
+   Dieselbe Quelle wie die Liste in Leave (app_leave_open). Nur sichtbar, wenn etwas wartet;
+   faellt der Aufruf aus, bleibt die Kachel weg statt "0" zu luegen. */
+let lvOffenLauf=0;
+async function zaehleUrlaubOffen(){
+  const tile=$("#kpi-lv-tile"), k=$("#kpi-lv"); if(!tile||!k) return;
+  const lauf=++lvOffenLauf, wer=me()&&me().id;
+  let n=null; try{ const r=await sbGet("app_leave_open?select=id"); n=Array.isArray(r)?r.length:null; }catch(e){ n=null; }
+  if(lauf!==lvOffenLauf || !(me() && me().id===wer && me().lead && !me().mgr)) return;
+  if(n===null || n===0){ tile.hidden=true; return; }
+  k.textContent=String(n); tile.hidden=false;
+}
+/* 27a (Paket A): Hendras Karte "Team today". Drei Zeilen: wer hat Dienst, wer fehlt (mit Namen),
+   welche Listen nicht angefangen sind. Ein Tipp oeffnet die Ampel. Faellt eine Quelle aus,
+   fehlt nur ihre Zeile; fallen alle aus, bleibt die Karte weg. */
+let thLauf=0;
+async function teamHeute(){
+  const k=$("#th-card"); if(!k) return;
+  const m=me();
+  if(!(m && m.mgr) || demoAktiv()){ ++thLauf; k.hidden=true; k.innerHTML=""; return; }
+  const lauf=++thLauf, wer=m.id, t=L(), heute=heuteISO();
+  const [rA, rB, rC] = await Promise.allSettled([
+    sbGet("rpc/schicht_woche?p_von="+heute),
+    sbGet("leave_request?select=person_id,kind,from_day,to_day,status&from_day=lte."+heute+"&to_day=gte."+heute),
+    ampelHolen()
+  ]);
+  if(lauf!==thLauf || !(me() && me().id===wer)) return;
+  const weg={};   /* person_id -> {name, art} */
+  const plan = rA.status==="fulfilled" ? (rA.value||[]).filter(r=>r.on_day===heute) : null;
+  if(plan) plan.filter(r=>r.code==="Leave"||r.code==="Sick").forEach(r=>{ weg[r.person_id]={name:r.name, art:r.code}; });
+  if(rB.status==="fulfilled") (rB.value||[]).forEach(r=>{
+    if(r.status==="rejected"||r.status==="withdrawn"||r.status==="cancelled") return;
+    if(r.kind!=="sick" && r.status!=="approved") return;   /* offener Antrag heisst nicht weg */
+    const pp=PEOPLE.find(x=>x.id===r.person_id); if(!pp) return;
+    weg[r.person_id]={name:pp.n, art:r.kind==="sick"?"Sick":"Leave"};
+  });
+  const dienst = plan ? plan.filter(r=>["Mor","Day","Eve","Switch"].includes(r.code) && !weg[r.person_id]).length : null;
+  const wegL = Object.values(weg).sort((a,b)=>a.name.localeCompare(b.name));
+  const amp = rC.status==="fulfilled" ? rC.value : null;
+  if(plan===null && rB.status!=="fulfilled" && !amp){ k.hidden=true; return; }
+  const zeilen=[];
+  if(plan!==null) zeilen.push(`<div class="thzahl">${plan.length ? t.thOn.replace("{n}",dienst) : escHtml(t.thNoRoster)}${wegL.length?` &middot; ${t.thAway.replace("{n}",wegL.length)}`:""}</div>`);
+  if(wegL.length) zeilen.push(`<div class="thzeile">${wegL.map(x=>`${escHtml(x.name)} (${x.art==="Sick"?t.awSick:t.awLeave})`).join(", ")}</div>`);
+  if(amp){
+    const nicht=amp.filter(r=>r.zustand==="not_started").length, block=amp.filter(r=>r.zustand==="blocked").length;
+    const ein=(n,k)=> n===1 && t[k+"1"] ? t[k+"1"] : t[k].replace("{n}",n);   /* ID kennt kein Plural-s */
+    if(nicht) zeilen.push(`<div class="thzeile rot">${AMP_ICON.not_started} ${ein(nicht,"thNot")}</div>`);
+    if(block) zeilen.push(`<div class="thzeile rot">${AMP_ICON.blocked} ${ein(block,"thBlocked")}</div>`);
+    if(!nicht && !block && amp.length) zeilen.push(`<div class="thzeile">${AMP_ICON.done} ${t.thAllOk}</div>`);
+  }
+  k.innerHTML=`<p class="eyebrow"><span>${t.thH}</span><span class="chev" aria-hidden="true">&rsaquo;</span></p>`+zeilen.join("");
+  k.hidden=false;
+}
 /* ================= Mitteilungen (Web Push) ================= */
 function pushMoeglich(){ return !!(navigator.serviceWorker && window.PushManager && window.Notification); }
 function pushStandalone(){ return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone===true; }
@@ -3784,6 +3994,7 @@ let pushGemeldetFuer=null;
 async function pushKnopf(){
   const t=L(); const b=$("#push-on"), h=$("#push-hint"); if(!b) return;
   b.hidden=true; if(h) h.hidden=true;
+  { const pv=$("#push-vor"); if(pv) pv.hidden=true; }   /* 27a: neue Person, neue Frage */
   /* Seit 05.11.2026 (Dennis: "fuer alle") darf jede Person ihr Handy
      anmelden (DB 131). Vorher nur Leitung und Manager. */
   if(!pushMoeglich()) return;
@@ -3817,6 +4028,30 @@ async function pushKnopf(){
   const ios = /iPhone|iPad/.test(navigator.userAgent);
   if(ios && !pushStandalone()){ if(h){ h.hidden=false; h.textContent=t.pushIos; } return; }
   b.hidden=false;
+  pushVorfrage();
+}
+/* 27a (Paket A): Nach "Start my day" fragen wir selbst, BEVOR das Handy fragt. Sagt jemand
+   beim Handy-Fenster "Nicht erlauben", ist es fuer immer zu (iPhone wie Android). Darum erst
+   unsere Karte mit dem Grund, dann das Fenster. "Not now" = drei Tage Ruhe, je Person. */
+function pushVorfrage(){
+  const k=$("#push-vor"); if(!k) return;
+  const m=me(); k.hidden=true;
+  if(!m || !S.started || S.geteilt || !window.Notification || Notification.permission!=="default") return;
+  if(typeof demoAktiv==="function" && demoAktiv()) return;
+  let bis=0; try{ bis=Number(localStorage.getItem("pv_ruhe_"+m.id)||0); }catch(e){}
+  if(Date.now()<bis) return;
+  const ps=$("#pv-s"); if(ps) ps.textContent = istLeitung() ? L().pvSLead : L().pvS;
+  k.hidden=false;
+  const b=$("#push-on"); if(b) b.hidden=true;   /* nicht zweimal dieselbe Frage auf einer Seite */
+}
+async function pushVorfrageJa(){
+  const k=$("#push-vor"); if(k) k.hidden=true;
+  await pushEinschalten();   /* Bruno 27b N1: kein pushKnopf() danach, sonst verschwindet die Rueckmeldung */
+}
+function pushVorfrageNein(){
+  const k=$("#push-vor"); if(k) k.hidden=true;
+  const m=me(); if(m){ try{ localStorage.setItem("pv_ruhe_"+m.id, String(Date.now()+3*86400000)); }catch(e){} }
+  const b=$("#push-on"); if(b && pushMoeglich() && Notification.permission==="default") b.hidden=false;
 }
 async function pushEinschalten(){
   const t=L(); const b=$("#push-on"), h=$("#push-hint");
@@ -4144,7 +4379,23 @@ function melde(art, daten){
 }
 
 let amSenden=false;
-async function leerePostausgang(){
+/* Bruno 27b H-neu: Vorher kam ein zweiter Aufruf waehrend des Sendens sofort zurueck. "Not me"
+   meldete dann ab, waehrend der erste Haken noch unterwegs war, und der zweite blieb liegen.
+   Jetzt warten alle Aufrufer auf denselben Lauf, und der Lauf nimmt Nachzuegler mit. */
+let postLauf=null, postNochmal=false, nichtIchLaeuft=false;
+function leerePostausgang(){
+  if(postLauf){ postNochmal=true; return postLauf; }
+  postLauf=(async()=>{
+    /* Bruno 27b (3. Runde): hoechstens EINE Nachrunde, und keine nach Netzfehler oder Abbruch.
+       Sonst verlaengerte jeder neue Aufruf bei haengendem WLAN den Lauf um 30 s. */
+    try{ let runden=0, ok=true;
+      do{ postNochmal=false; ok = await leerePostausgangEinmal(); runden++; }
+      while(ok!==false && postNochmal && runden<2 && POST.length && tokenGueltig()); }
+    finally{ postLauf=null; }
+  })();
+  return postLauf;
+}
+async function leerePostausgangEinmal(){
   if(amSenden || !POST.length) return;
   /* Nicht angemeldet: liegen lassen - aber SAGEN, dass es liegt. Vorher
      stand unten "All saved", waehrend nichts gesendet war (Bruno 5, Fund 1). */
@@ -4165,7 +4416,7 @@ async function leerePostausgang(){
          Speicher nicht mehr zu diesen Eintraegen (Bruno 8. Runde, Fund 1):
          Ayus Check-in ging sonst unter Ichas Sitzung raus. Dann aufhoeren,
          der Rest wartet, bis Ayu wieder dran ist. */
-      if(!tokenGueltig() || !me() || me().id !== myId){ setState("warten"); return }
+      if(!tokenGueltig() || !me() || me().id !== myId){ setState("warten"); return false }
       try{
         await sendeEinen(e);
       }catch(err){
@@ -4185,8 +4436,10 @@ async function leerePostausgang(){
     }
     const mineLeft = POST.some(e => !e.who || !myId || e.who===myId);
     setState(mineLeft ? "warten" : "db");
+    return true;
   }catch(err){
     setState("warten");
+    return false;
   }finally{ amSenden=false }
 }
 
@@ -4264,6 +4517,7 @@ async function sendeEinen(e){
     return;
   }
   if(e.art==="erledigt"){ await sbSend("rpc/haengt_erledigt",{p_run:d.run, p_note:d.note}); return; }
+  if(e.art==="uebergabe"){ await sbSend("rpc/uebergabe_schreiben",{p_text:d.text, p_id:d.id}); return; }   /* 27b M2 */
   if(e.art==="aufgabe"){ await sbSend("rpc/aufgabe_erledigen",{p_task:d.task, p_on_day:d.tag||null}); return; }
   /* Bruno 13.11., H2: Hat der Stempel offline gewartet, zaehlt der Moment des
      Tippens, nicht die Ankunft beim Server. Sonst wird "End of shift" von
@@ -4650,6 +4904,8 @@ async function ladeUebergabe(){
   const lauf=++hoLauf;
   const rows = (await sbGet("rpc/uebergabe_lesen")) || [];
   if(lauf!==hoLauf) return;
+  { const heuteNote = rows.some(r=>r.von_mir && new Date(new Date(r.created_at).getTime()+8*3600000).toISOString().slice(0,10)===heuteISO());
+    if(heuteNote && me()) hoMeinHeute={wer:me().id, tag:heuteISO()}; }
   if(!rows.length){ if(tit) tit.hidden=true; if(box) box.hidden=true; return; }
   /* Tag dazu, wenn nicht von heute (Notizen bis 3 Tage, Bruno M2) */
   const zeit = iso => { const d=new Date(new Date(iso).getTime()+8*3600000);
@@ -4674,20 +4930,26 @@ function neueKennung(){
   const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
   return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
 }
-async function uebergabeSpeichern(){
-  const ta=$("#ho-text"), msg=$("#ho-msg"), btn=$("#ho-send"); if(!ta || hoSendet) return;
-  const text=ta.value.trim().slice(0,1500); if(!text){ ta.focus(); return; }
+/* 27a: hat diese Person heute schon eine Notiz geschrieben? Dann fragt das Schichtende nicht. */
+let hoMeinHeute={wer:null, tag:null};
+async function uebergabeSpeichern(q){
+  q=q||{};
+  const ta=q.ta||$("#ho-text"), msg=q.msg||$("#ho-msg"), btn=q.btn||$("#ho-send"); if(!ta || hoSendet) return false;
+  const text=ta.value.trim().slice(0,1500); if(!text){ ta.focus(); return false; }
   if(ta.dataset.hotext!==text){ ta.dataset.hotext=text; ta.dataset.hoid=neueKennung(); }
   const wer = me() && me().id;
   hoSendet=true; if(btn) btn.disabled=true;
   try{
     await mitZeitlimit(sbSend("rpc/uebergabe_schreiben", {p_text:text, p_id:ta.dataset.hoid}), 15000);
-    if(!(me() && me().id===wer)) return;   /* inzwischen jemand anderes angemeldet */
+    hoMeinHeute={wer, tag:heuteISO()};
+    if(!(me() && me().id===wer)) return false;   /* inzwischen jemand anderes angemeldet */
     ta.value=""; delete ta.dataset.hotext; delete ta.dataset.hoid;
     if(msg){ msg.hidden=false; msg.className="lverr"; msg.textContent=L().hoSaved; }
     ladeUebergabe().catch(()=>{});
+    return true;
   }catch(e){
     if(msg && me() && me().id===wer){ msg.hidden=false; msg.className="lverr bad"; msg.textContent=L().hoFail; }
+    return false;
   }finally{ hoSendet=false; if(btn) btn.disabled=false; }
 }
 
@@ -5309,8 +5571,8 @@ async function zeigeNeuigkeiten(){
   box.innerHTML = `<p class="eyebrow" style="margin:0 0 6px">${escHtml(t.neuH)}</p>` + rows.map(r=>{
     const ziel = r.ziel && document.getElementById(r.ziel) && document.getElementById(r.ziel).classList.contains("screen") ? r.ziel : "";
     return `<div class="eintrag"><div class="txt"><b>${escHtml(id?r.titel_id:r.titel_en)}</b><br>${escHtml(id?r.text_id:r.text_en)}</div>
-      ${ziel ? `<button class="pinrst" data-neugo="${escHtml(r.id)}" data-neuziel="${escHtml(ziel)}">${escHtml(t.neuShow)}</button>` : ""}
-      <button class="pinrst" data-neuok="${escHtml(r.id)}">${escHtml(t.neuOk)}</button></div>`;
+      <div class="zkreihe">${ziel ? `<button class="zk" data-neugo="${escHtml(r.id)}" data-neuziel="${escHtml(ziel)}">${escHtml(t.neuShow)}</button>` : ""}
+      <button class="zk" data-neuok="${escHtml(r.id)}">${escHtml(t.neuOk)}</button></div></div>`;
   }).join("");
   box.hidden=false;
 }
@@ -5570,6 +5832,16 @@ async function ladeMoodListe(){
   }).join("");
 }
 
+/* 27a (Konrad A4): reine Anordnung, kein Verhalten. Inventur und Tagescheck stehen
+   beim Personal unter den Tageslisten (Marke #anker-unten), bei Leitung und Hendra
+   an ihrem bisherigen Platz oben (Marke #anker-oben). Sichtbarkeit und Inhalt
+   bestimmen weiter zeigeInventur() und zeigeTagescheck(). */
+function startAnordnen(){
+  const oben = !!(me() && (me().lead || me().mgr));
+  const marke = $(oben ? "#anker-oben" : "#anker-unten"); if(!marke) return;
+  /* Reihenfolge bleibt Inventur, dann Tagescheck. Ein zweiter Aufruf aendert nichts. */
+  ["#inv-open", "#tc-open"].forEach(s=>{ const el=$(s); if(el) marke.parentNode.insertBefore(el, marke); });
+}
 /* Cockpit fuer die Leitung: Kacheln (anwesend, nicht erledigt, Geburtstag,
    Umsatz) + was heute hakt. Der Mitarbeiter-Teil (Ring, SOPs) wird fuer die
    Leitung ausgeblendet. Fuer Personal genau umgekehrt. */
@@ -5585,6 +5857,8 @@ async function fuelleCockpit(){
   if(!lead) umsatzWeg();
   if(hero) hero.style.display = lead ? "none" : "";
   if(grp)  grp.style.display  = lead ? "none" : "";
+  { const gd=$("#guides"); if(gd) gd.style.display = lead ? "none" : ""; }   /* 27a: war Teil von #groups */
+  startAnordnen();
   /* Dienstplan-Woche: Hendra (Manager) ueber den Knopf, Nina/Micha ueber die Kachel. */
   /* Hendra 23.10. 16:16: "need the Roster feature for the staff". Jeder sieht
      die Woche; Krank/Urlaub erscheint fuer Nicht-Leitung nur als "off" (Server). */
@@ -5600,9 +5874,11 @@ async function fuelleCockpit(){
      nur beim Anmelden. fuelleCockpit laeuft auch beim Zurueckkehren und bei
      der 5-Minuten-Auffrischung, also wird sie hier mit aufgefrischt. */
   if(me() && me().mgr) zaehleHaengt().catch(()=>{});
+  teamHeute().catch(()=>{});
   /* Bruno 172 N9: Push-Link ?open=s-umsatz bei allen ohne Freigabe sofort aus der Adresse nehmen. */
   if(!darfUmsatzSehen() && new URLSearchParams(location.search).get("open")==="s-umsatz"){ try{ history.replaceState(null,"",location.pathname); }catch(e){} }
-  if(!lead) return;
+  if(!lead){ const lt=$("#kpi-lv-tile"); if(lt) lt.hidden=true; return; }
+  zaehleUrlaubOffen().catch(()=>{});
   zaehleSchichtHeute().catch(()=>{});
   zaehleTagesbericht().catch(()=>{});
 
@@ -6827,8 +7103,8 @@ async function ladeMeineAufgaben(){
   const zeilen = liste.map(a=>`
     <div class="lvitem" data-tkrow="${a.id}" style="flex-wrap:wrap">
       <div class="d"><b>${escHtml(a.text)}</b><small>${t.tkFrom} ${escHtml(a.von)}${a.mit?` \u00b7 ${t.tkWith} ${escHtml((t.tkGroup&&t.tkGroup[a.mit])||a.mit)}`:""}${a.note?`<br><span style="white-space:pre-wrap">\ud83d\udcac ${escHtml(a.note)}</span>`:""}</small></div>
-      <button class="pinrst" data-tknote="${a.id}" title="note">&#128172;</button>
-      <button class="pinrst" data-tkdone="${a.id}">${t.tkTick}</button>
+      <button class="zk tknote" data-tknote="${a.id}" title="note" aria-label="note">&#128172;</button>
+      <button class="zk tkdone" data-tkdone="${a.id}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${t.tkTick}</button>
       <div class="rvfix" id="tknote-${a.id}" hidden style="width:100%;margin-top:6px;gap:6px">
         <input class="lvin" data-tknotetext="${a.id}" value="" placeholder="${t.tkNotePh}" style="flex:1">
         <button class="lvyes" data-tknotesave="${a.id}">${t.tkNoteSave}</button>
@@ -6839,6 +7115,7 @@ async function ladeMeineAufgaben(){
   box.innerHTML =
     (offline ? `<p class="lverr">${liste.length?t.tkOffline:t.tkOfflineNone}</p>` : "")
     + zeilen;
+  tkAusstehend.forEach((p, id)=>{ const row=box.querySelector(`[data-tkrow="${CSS.escape(id)}"]`); if(row && p.wer===m.id) tkZeileWartet(row, id, t); });
   $$("#mytasks img.tkfoto").forEach(img=>ladeFoto(img.dataset.foto, img));
 }
 
@@ -6856,10 +7133,55 @@ async function aufgabeKommentieren(id, knopf){
   catch(e){ try{ alert(t.lvSaveFail) }catch(_){} return; }
   ladeMeineAufgaben().catch(()=>{}); ladeAufgabenUebersicht().catch(()=>{});
 }
-function aufgabeAbhaken(id){
+/* 27a (Paket A): "Done" mit 5 Sekunden Rueckgaengig. Erst nach Ablauf geht der Haken in den
+   Postausgang. Die Person wird beim Tippen gemerkt; der Eintrag traegt sie, auch wenn am
+   Tresen-Handy inzwischen jemand anders angemeldet ist. Schliesst sich die App vorher,
+   wird sofort gesendet (pagehide/visibilitychange), damit kein Haken verloren geht. */
+const tkAusstehend=new Map();   /* id -> {timer, wer, tag} */
+function aufgabeDoneTippen(id, knopf){
+  if(tkAusstehend.has(id)) return;
+  const m=me(); if(!m) return;
+  const t=L(), row=knopf && knopf.closest("[data-tkrow]");
+  const timer=setTimeout(()=>tkFestmachen(id), 5000);
+  tkAusstehend.set(id, {timer, wer:m.id, tag:heuteISO(), ab:Date.now()});
+  if(row) tkZeileWartet(row, id, t);
+}
+function tkZeileWartet(row, id, t){
+  row.classList.add("tkweg");
+  const b=row.querySelector("[data-tkdone]"), n=row.querySelector("[data-tknote]");
+  if(n) n.hidden=true;
+  if(b) b.outerHTML=`<span class="tkwegtxt" role="status">${t.tkJustDone}</span><button class="zk tkundo" data-tkundo="${escHtml(id)}">&#8630; ${t.tkUndo}</button>`;
+}
+function tkFestmachen(id){
+  const p=tkAusstehend.get(id); if(!p) return;
+  clearTimeout(p.timer); tkAusstehend.delete(id);
+  if(me() && me().id===p.wer){ aufgabeAbhaken(id, p.tag); return; }
+  /* Person gewechselt: Eintrag unter der Person, die getippt hat, wie melde() es tut. */
+  if(demoAktiv()) return;
+  POST.push({art:"aufgabe", daten:{task:id, tag:p.tag}, who:p.wer}); postSichern(); leerePostausgang();
+  try{ const key="tk_mine_"+p.wer, c=localStorage.getItem(key);
+    if(c) localStorage.setItem(key, JSON.stringify(JSON.parse(c).filter(a=>a.id!==id))); }catch(e){}
+}
+function tkRueckgaengig(id){
+  const p=tkAusstehend.get(id); if(!p) return;
+  if(Date.now()-p.ab < 700) return;   /* Bruno 27b M1: Doppeltipp mit Handschuhen ist kein Undo */
+  clearTimeout(p.timer); tkAusstehend.delete(id);
+  const row=$("#mytasks [data-tkrow='"+id+"']"); if(!row) return;
+  const t=L();
+  row.classList.remove("tkweg");
+  const w=row.querySelector(".tkwegtxt"); if(w) w.remove();
+  const u=row.querySelector("[data-tkundo]");
+  if(u) u.outerHTML=`<button class="zk tkdone" data-tkdone="${escHtml(id)}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>${t.tkTick}</button>`;
+  const n=row.querySelector("[data-tknote]"); if(n) n.hidden=false;
+}
+function tkAllesFestmachen(){ [...tkAusstehend.keys()].forEach(tkFestmachen); }
+window.addEventListener("pagehide", tkAllesFestmachen);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") tkAllesFestmachen(); });
+
+function aufgabeAbhaken(id, tagGemerkt){
   /* Bruno-Fund 3: den echten Tag mitschicken, sonst bucht der Server bei
      spaeterem Senden das falsche Datum (wichtig bei taeglich wiederkehrend). */
-  melde("aufgabe", {task:id, tag:heuteISO()});
+  melde("aufgabe", {task:id, tag:tagGemerkt||heuteISO()});
   const row=$("#mytasks [data-tkrow='"+id+"']"); if(row) row.remove();
   /* Zwischenspeicher mitziehen, sonst zeigt ein Offline-Neuladen die schon
      abgehakte Aufgabe wieder als offen. */
@@ -9482,7 +9804,7 @@ function geteiltUmschalten(){
     /* Erst die offenen Haken der aktuellen Person rausschicken, DANN alles
        leeren (wie "Nicht ich", Bruno-Fund 3), damit nichts haengen bleibt. */
     S.geteilt = true;
-    leerePostausgang().finally(()=>{ vergissGeraet(); zeichneGeteilt(); go("s-login", false); });
+    mitZeitlimit(leerePostausgang(), 5000).catch(()=>{}).finally(()=>{ vergissGeraet(); zeichneGeteilt(); go("s-login", false); });   /* Bruno 27b: wie back() */
   } else {
     S.geteilt = false; save(); zeichneGeteilt(); go("s-login", false);
   }
@@ -9492,6 +9814,8 @@ function geteiltUmschalten(){
    SOP-Lauf (Bruno-Fund 1, schwer). Leert die lokalen Zustaende und den
    Lauf-Cache. */
 function sitzungZuruecksetzen(){
+  try{ tkAllesFestmachen(); }catch(e){}   /* 27b H2: letzte Chance, bevor die Sitzung wechselt */
+  hoeFuer=null;
   try{ umsatzWeg(); }catch(e){}
   try{ umLeeren(); }catch(e){}   /* 172 (Elke N6): Statistik nie im Speicher fuer die naechste Person */
   /* Bruno 172 R2 M5: Urlaubsstand der Vorperson nie fuer die Naechste (Kachel, Ring, "too many"). */
@@ -9541,6 +9865,11 @@ function sitzungZuruecksetzen(){
        const dt=$("#dk-titel"); if(dt) dt.value=""; const df=$("#dk-file"); if(df) df.value="";
        const v=$("#viewer"); if(v && !v.hidden){ v.hidden=true; const im=$("#viewer-img"); if(im) im.removeAttribute("src"); const fr=$("#viewer-frame"); if(fr) fr.removeAttribute("src"); } pdfLeeren(); }catch(e){}
   try{ const ln=$("#lv-sec-n"); if(ln){ ln.hidden=true; ln.textContent=""; } }catch(e){}   /* Bruno 26b N2 */
+  /* 27a: Uebergabe-Frage, Team-heute-Karte, Ninas Zahl und Vorfrage gehen nicht an die naechste Person */
+  try{ const ht=$("#hoe-text"); if(ht){ ht.value=""; delete ht.dataset.hotext; delete ht.dataset.hoid; }
+       const hm=$("#hoe-msg"); if(hm){ hm.hidden=true; hm.textContent=""; }
+       thLauf++; lvOffenLauf++; const th=$("#th-card"); if(th){ th.hidden=true; th.innerHTML=""; }
+       const lt=$("#kpi-lv-tile"); if(lt) lt.hidden=true; const pv=$("#push-vor"); if(pv) pv.hidden=true; }catch(e){}
   S.done=[]; S.blocked={}; S.steps={}; S.nope={};
   for(const k in LAUF) delete LAUF[k];
   /* Die Urlaubsliste der ganzen Klinik lag nach dem Abmelden weiter im
@@ -9956,6 +10285,7 @@ function renderActions(){
 let NAV=[];
 function here(){const s=$(".screen.on"); return s?s.id:null}
 function back(){
+  if(here()==="s-hoende"){ if(hoeSendet) return; hoeWeiter(); return; }   /* Bruno 27b N: nicht waehrend des Sendens */   /* 27b: schon ausgestempelt, Zurueck heisst "ohne Notiz" */
   if(!NAV.length) return;
   const ziel = NAV.pop();
   /* NOTFALL 22.10.2026 (Bruno): Nina drueckte am Tresen "Zurueck" statt
@@ -9969,6 +10299,7 @@ function back(){
      Namen senden), dann abgemeldet, Namensliste. Nie der eingefrorene
      PIN-Bildschirm. */
   if(me() && (me().rev || brauchtPin(me())) && (ziel === "s-login" || ziel === "s-pin")){
+    tkAllesFestmachen();   /* Bruno 27b H2: wartende Haken noch unter dieser Sitzung in den Postausgang */
     const wer=me() && me().id; NAV=[]; go("s-login", false); showBack();
     /* Hoechstens 5 s auf den Postausgang warten, dann abmelden - auch wenn
        das Netz haengt. Tippt inzwischen jemand anderes seinen Namen, hat der
@@ -10018,6 +10349,8 @@ async function invWach(an){
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && document.querySelector("#s-inv.on")) invWach(true); });
 function go(id, push){
   if(id==="s-mood" && !moodOffen) id="s-clock";
+  /* 27b H1: die Uebergabe-Frage nach dem Schichtende kommt nie in den Verlauf */
+  if(here()==="s-hoende" && id!=="s-hoende"){ hoeFuer=null; push=false; }
   if(here()==="s-mood" && id!=="s-mood"){ $$("#s-mood .mood").forEach(b=>b.classList.remove("on")); moodOffen=false; push=false; }
   const from=here();
   /* Die Namensliste ist der Anfang. Von dort wird der Verlauf geleert,
@@ -10172,6 +10505,52 @@ function zeigeStartLeiste(){
      jetzt (111) und fraesse den echten Stempel. Im Guck-Modus also weg. */
   const ed=$("#btn-endday"); if(ed) ed.hidden = !(S.lead||S.mgr) && !S.started;
 }
+/* Feierabend = Auschecken. Landet ueber den Postausgang in der Datenbank
+   (offline-sicher). Danach S.started leeren, damit morgen frisch
+   eingecheckt wird. 27a: als eigene Funktion, weil das Schichtende am
+   Empfang erst ueber die Uebergabe-Frage (s-hoende) kommt. */
+function schichtAusstempeln(){
+    tkAllesFestmachen();
+    const alt=$("#ho-text"); if(alt){ alt.value=""; delete alt.dataset.hotext; delete alt.dataset.hoid; }
+    melde("auschecken", {at:new Date().toISOString()});
+    { const wer = me() && me().id, tag = heuteISO();
+      mitStandort(pos=>{ if(pos && pos.lat!=null && me() && me().id===wer) melde("standort", {art:"out", lat:pos.lat, lng:pos.lng, tag}); }); }
+    S.started=null; S.startedAt=null; save();
+}
+/* Nach dem Ausstempeln: Stimmung oder "Start my day". s-hoende steht nie im Verlauf
+   (go() legt es nicht ab), der Zurueck-Pfeil fuehrt also nie zurueck auf die Frage. */
+let hoeFuer=null;
+function hoeWeiter(){
+    hoeFuer=null;
+    const hoe=$("#hoe-text"); if(hoe){ hoe.value=""; delete hoe.dataset.hotext; delete hoe.dataset.hoid; }
+    if(!istLeitung() && !demoAktiv() && !stimmungSchonHeute()){
+      $$("#s-mood .mood").forEach(b=>b.classList.remove("on"));
+      moodOffen=true; go("s-mood", false); return;
+    }
+    go("s-clock", false);
+}
+/* Bruno 27b M-neu: Die Notiz geht DIREKT an den Server, nicht ueber den Postausgang. Am Tresen-Handy
+   haette eine wartende Notiz erst am naechsten Morgen (wenn dieselbe Person wieder anmeldet) die
+   Datenbank erreicht und waere als frische Notiz erschienen. Jetzt: klappt es nicht, bleibt man auf
+   der Frage, der Text bleibt stehen, und es steht laut da "NOT saved". Ausgestempelt ist man schon.
+   Dieselbe Kennung bei jedem neuen Versuch, der Server zaehlt sie nur einmal (154). */
+let hoeSendet=false;
+async function hoeSpeichern(){
+    const m=me(), ta=$("#hoe-text"), msg=$("#hoe-msg"), sv=$("#hoe-save"), sk=$("#hoe-skip");
+    if(hoeSendet) return;
+    if(!m || hoeFuer!==m.id || !ta){ hoeWeiter(); return; }
+    const text=ta.value.trim().slice(0,1500); if(!text){ ta.focus(); return; }
+    if(ta.dataset.hotext!==text || !ta.dataset.hoid){ ta.dataset.hotext=text; ta.dataset.hoid=neueKennung(); }
+    if(demoAktiv()){ hoeWeiter(); return; }
+    hoeSendet=true; if(sv) sv.disabled=true; if(sk) sk.disabled=true;
+    if(msg){ msg.hidden=true; msg.textContent=""; }
+    let ok=false;
+    try{ await mitZeitlimit(sbSend("rpc/uebergabe_schreiben", {p_text:text, p_id:ta.dataset.hoid}), 12000); ok=true; }catch(e){}
+    hoeSendet=false; if(sv) sv.disabled=false; if(sk) sk.disabled=false;
+    if(!(me() && me().id===m.id && hoeFuer===m.id && here()==="s-hoende")) return;
+    if(ok){ hoMeinHeute={wer:m.id, tag:heuteISO()}; hoeWeiter(); return; }
+    if(msg){ msg.hidden=false; msg.className="lverr bad"; msg.textContent=L().hoeFail; }
+}
 function tagStarten(){
     /* Das ist das Einstempeln, auch wenn es nirgends so heisst. Niemand
        stempelt ein, jede faengt an. Die Uhrzeit faellt dabei nebenbei ab.
@@ -10272,7 +10651,9 @@ document.addEventListener("click",e=>{
 
   /* Aufgaben (Nina verteilt) */
   const tkdone=e.target.closest("[data-tkdone]");
-  if(tkdone){ aufgabeAbhaken(tkdone.dataset.tkdone); return; }
+  if(tkdone){ aufgabeDoneTippen(tkdone.dataset.tkdone, tkdone); return; }
+  const tkundo=e.target.closest("[data-tkundo]");
+  if(tkundo){ tkRueckgaengig(tkundo.dataset.tkundo); return; }
   if(e.target.closest("#tk-alt-btn")){
     const box=$("#tk-alt"); if(!box) return;
     box.hidden = !box.hidden;
@@ -10454,7 +10835,14 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#nichtich") || e.target.closest("#nichtich2")){
     /* Erst versuchen, die eigenen offenen Haken noch unter der richtigen
        Person zu senden, solange die Sitzung gilt. Dann erst abmelden. */
-    leerePostausgang().finally(()=>{ vergissGeraet(); tr(); go("s-login"); });
+    tkAllesFestmachen();   /* Bruno 27b H2: auch die, deren 5 s noch laufen */
+    /* Bruno 27b (3. Runde): hoechstens 5 s auf den Postausgang warten (wie back()). Bei haengendem
+       WLAN kam "Not me" sonst eine Minute nicht zurueck. Was nicht raus ist, bleibt mit der Kennung
+       der Person liegen und geht bei ihrer naechsten Anmeldung. Doppeltipp: nur einmal abmelden. */
+    if(nichtIchLaeuft) return; nichtIchLaeuft=true;
+    const wer=me() && me().id;
+    mitZeitlimit(leerePostausgang(), 5000).catch(()=>{}).finally(()=>{ nichtIchLaeuft=false;
+      if(!me() || me().id===wer){ vergissGeraet(); tr(); go("s-login"); } });
     return;
   }
   if(e.target.closest("#navback")){back();return}
@@ -10470,23 +10858,32 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#tb-save")){ tagesberichtSpeichern(); return }
   if(e.target.closest("#ho-send")){ uebergabeSpeichern(); return }
   if(e.target.closest("#push-on")){ pushEinschalten(); return }
+  if(e.target.closest("#pv-ja")){ pushVorfrageJa(); return }
+  if(e.target.closest("#pv-nein")){ pushVorfrageNein(); return }
   const tw=e.target.closest("[data-tkwer]"); if(tw){ tkWerKlick(tw.dataset.tkwer); return }
   if(e.target.closest("#rs-prev")){ rsVon=tagPlus(rsVon||montagVon(heuteISO()),-7); ladeRoster().catch(()=>{}); return; }
   if(e.target.closest("#rs-next")){ rsVon=tagPlus(rsVon||montagVon(heuteISO()),7); ladeRoster().catch(()=>{}); return; }
   if(e.target.closest("#rs-today")){ rsVon=montagVon(heuteISO()); ladeRoster().catch(()=>{}); return; }
+  if(e.target.closest("#hoe-skip")){ hoeWeiter(); return; }
+  if(e.target.closest("#hoe-save")){ hoeSpeichern(); return; }
   if(e.target.closest("#btn-endday")){
-    /* Feierabend = Auschecken. Landet ueber den Postausgang in der Datenbank
-       (offline-sicher). Danach S.started leeren, damit morgen frisch
-       eingecheckt wird. */
-    melde("auschecken", {at:new Date().toISOString()});
-    { const wer = me() && me().id, tag = heuteISO();
-      mitStandort(pos=>{ if(pos && pos.lat!=null && me() && me().id===wer) melde("standort", {art:"out", lat:pos.lat, lng:pos.lng, tag}); }); }
-    S.started=null; S.startedAt=null; save();
-    if(!istLeitung() && !demoAktiv() && !stimmungSchonHeute()){
-      $$("#s-mood .mood").forEach(b=>b.classList.remove("on"));
-      moodOffen=true; go("s-mood"); return;
+    /* 27a (Paket A, Bruno 27b H1/M3): ERST ausstempeln, dann am Empfang nach der Uebergabe-Notiz
+       fragen (wenn heute noch keine von dieser Person da ist). Wer die Frage liegen laesst, ist
+       trotzdem ausgestempelt. Ein angefangener Text aus dem Feld wird mitgenommen, samt Kennung. */
+    const m=me();
+    const schonNotiz = m && hoMeinHeute.wer===m.id && hoMeinHeute.tag===heuteISO();
+    const fragen = !!m && istEmpfang() && !demoAktiv() && !schonNotiz;
+    if(fragen){
+      const ta=$("#hoe-text"), alt=$("#ho-text"), msg=$("#hoe-msg");
+      if(ta){ const v=(alt && alt.value.trim()) ? alt.value : ""; ta.value=v; ta.placeholder=L().hoPh;
+        /* Bruno 27b N2: lief Save im Feld schon einmal, dieselbe Kennung weiterverwenden */
+        if(v && alt.dataset.hoid && alt.dataset.hotext===v.trim().slice(0,1500)){ ta.dataset.hoid=alt.dataset.hoid; ta.dataset.hotext=alt.dataset.hotext; }
+        else { delete ta.dataset.hotext; delete ta.dataset.hoid; } }
+      if(msg){ msg.hidden=true; msg.textContent=""; }
     }
-    go("s-clock"); return;
+    schichtAusstempeln();
+    if(fragen){ hoeFuer=m.id; go("s-hoende"); return; }
+    hoeWeiter(); return;
   }
   /* 181 Challenge */
   if(e.target.closest("#cg-heute")){ cgTipp("heute").catch(()=>{}); return }
@@ -10511,10 +10908,10 @@ document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){go(g.dataset.go);return}
   /* Billy 04.11.2026: derselbe Stempel auch aus der Leiste auf der Uebersicht,
      wenn jemand ueber "Just have a look" hereinkam. */
-  if(e.target.closest("#btn-clock-brief")){ tagStarten(); save(); renderGroups(); zeigeStartLeiste(); return }
+  if(e.target.closest("#btn-clock-brief")){ tagStarten(); save(); renderGroups(); zeigeStartLeiste(); pushKnopf().catch(()=>{}); return }
   if(e.target.closest("#btn-clock")){
     tagStarten();
-    save(); renderGroups(); go("s-brief"); return}
+    save(); renderGroups(); go("s-brief"); pushKnopf().catch(()=>{}); return}
   const dp=e.target.closest("[data-dep]");
   if(dp){S.dep=dp.dataset.dep;save();renderRooms();return}
   const dd=e.target.closest("[data-demodep]");
