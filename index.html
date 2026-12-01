@@ -717,6 +717,137 @@
   /* Ninas Zahl: nur wenn etwas wartet, dann ueber die volle Breite */
   .kpi.kpiwide{grid-column:1/-1}
 
+  /* ===== Dienstplan-Editor (Konrad 26.11.: Helligkeitsleiter statt Farben, Buchstabe traegt die Bedeutung) ===== */
+  @media(min-width:900px){ .phone:has(#s-dpedit.on){max-width:min(1480px, calc(100vw - 40px))} }
+  .dpstatus{margin:12px 0 8px;padding:12px 14px;border:1px solid var(--hair);border-radius:14px;background:var(--tint-b);
+            display:flex;flex-wrap:wrap;gap:10px;align-items:center;line-height:1.4}
+  .dpstatus .dpst-t{flex:1 1 240px;font-weight:600}
+  .dpstatus .dpst-t small{display:block;font-weight:400;color:var(--ink-2)}
+  .dpstatus .dpst-t.entwurf{color:var(--ink)}
+  .dpstatus .cta{margin:0;flex:0 0 auto;min-height:48px;padding:0 22px;width:auto}
+  .dpwrap{overflow:auto;max-height:calc(100vh - 400px);min-height:260px;border:1px solid var(--hair);border-radius:12px;background:var(--tint-b);
+          -webkit-overflow-scrolling:touch;position:relative}
+  .dpt{border-collapse:separate;border-spacing:0;table-layout:fixed;font-family:var(--sans)}
+  .dpt th,.dpt td{padding:0;text-align:center;border-bottom:1px solid var(--hair)}
+  .dpt thead th{position:sticky;top:0;z-index:3;background:var(--bg-lift);font-size:12px;font-weight:600;height:40px;
+                color:var(--ink-2);line-height:1.1}
+  .dpt thead th b{display:block;font-size:14px;color:var(--ink)}
+  .dpt thead th.we{color:#C4553B}
+  .dpt thead th.heute,.dpt td.heute{box-shadow:inset 2px 0 0 var(--gold-ink), inset -2px 0 0 var(--gold-ink)}
+  .dpt .dpn{position:sticky;left:0;z-index:2;background:var(--bg-lift);text-align:left;padding:0 8px;width:84px;max-width:84px;
+            font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--hair)}
+  .dpt thead .dpn{z-index:4}
+  .dpt tr.dpgrp th .dpgn{position:sticky;left:8px;display:inline-block}
+  .dpt tr.dpgrp th{text-align:left;padding:10px 8px 6px;font-size:12px;letter-spacing:.08em;
+                   text-transform:uppercase;color:var(--gold-ink);background:var(--bg-deep);border-top:2px solid var(--hair)}
+  .dpt tr.dpgrp th small{letter-spacing:0;text-transform:none;color:var(--ink-2);font-weight:500;margin-left:8px}
+  .dpz{width:40px;min-width:40px;height:52px;font-size:15px;font-weight:700;cursor:pointer;position:relative;
+       border-left:1px solid var(--hair);user-select:none;-webkit-user-select:none}
+  .dpz.gesperrt{cursor:default}
+  .dpz.leer{background:repeating-linear-gradient(90deg, transparent 0 3px, var(--hair) 3px 4px) bottom/100% 1px no-repeat}
+  .dpz.wahl{outline:3px solid var(--gold-ink);outline-offset:-3px;z-index:1}
+  .dpz.speichert{opacity:.55}
+  .dpz .tm{position:absolute;top:2px;right:3px;font-size:10px;font-weight:600}
+  :root[data-mode="light"] .dp-Mor{background:#F2E9D6;color:#2D2D2C}
+  :root[data-mode="light"] .dp-Day{background:#CBBFA6;color:#2D2D2C}
+  :root[data-mode="light"] .dp-Eve{background:#2D2D2C;color:#FFFFFF}
+  :root[data-mode="light"] .dp-Leave{color:#5E5C56;box-shadow:inset 0 0 0 1px #5E5C56}
+  :root[data-mode="light"] .dp-Sick{color:#A33A2A;box-shadow:inset 0 0 0 2px #A33A2A}
+  :root[data-mode="light"] .dp-off{color:#6B6A66;font-weight:500}
+  :root[data-mode="dark"] .dp-Mor{background:#E2D8C3;color:#2D2D2C}
+  :root[data-mode="dark"] .dp-Day{background:#8C846F;color:#141413}
+  :root[data-mode="dark"] .dp-Eve{background:#4A4944;color:#FFFFFF;box-shadow:inset 0 0 0 1px #8A8780}
+  :root[data-mode="dark"] .dp-Leave{color:#D9D6CE;box-shadow:inset 0 0 0 1px #D9D6CE}
+  :root[data-mode="dark"] .dp-Sick{color:#F08E7A;box-shadow:inset 0 0 0 2px #F08E7A}
+  :root[data-mode="dark"] .dp-off{color:#A9A69E;font-weight:500}
+  .dp-Leave,.dp-na{border-style:dashed}
+  .dp-na,.dp-Switch{color:var(--ink-2)}
+  .dpwnav{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .dpwnav #dp-wtxt{flex:1;text-align:center;font-weight:600}
+  @media(min-width:900px){ .phone:has(#s-dpedit.on) .dpwnav{display:none} }
+  .dptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;
+           border:1px solid var(--hair);border-radius:14px;background:var(--bg-lift)}
+  .dptools .zk.dp-Mor,.dptools .zk.dp-Day,.dptools .zk.dp-Eve,.dptools .zk.dp-off{min-width:52px;font-weight:800}
+  .dptools .zk.an{outline:3px solid var(--gold-ink);outline-offset:1px}
+  .dptools small{color:var(--ink-2);flex:1 1 200px}
+  .dpplan{margin:8px 0;padding:14px;border:1px solid var(--hair-gold);border-radius:14px;background:var(--tint-b)}
+  .dpplan b{display:block;margin-bottom:10px}
+  .dpplan .zk{width:100%;justify-content:flex-start;margin-bottom:8px;text-align:left}
+  .dpplan .dpwochen{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .dpplan .dpwochen .zk{width:auto}
+  .dpsheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+  .dpsheet[hidden]{display:none}
+  .dpsh-in{width:100%;max-width:440px;background:var(--bg-lift);color:var(--ink);border-radius:22px 22px 0 0;
+           padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+  @media(min-width:900px){ .dpsheet{align-items:center} .dpsh-in{border-radius:22px} }
+  .dpsh-in>b{display:block;font-size:18px}
+  .dpsh-in>small{display:block;color:var(--ink-2);margin:4px 0 12px}
+  .dpsh-codes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .dpsh-codes .zk{min-height:56px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:6px 14px}
+  .dpsh-codes .zk span{font-size:13px;font-weight:500;opacity:.85}
+  .dpsh-codes .zk.ist{outline:3px solid var(--gold-ink);outline-offset:-3px}
+  .dpsh-swap{width:100%;margin-top:10px;min-height:56px}
+  #dpsh-swaplist .zk{width:100%;justify-content:space-between;margin-top:8px}
+  #dpsh-grund select{width:100%;min-height:48px;margin-bottom:10px}
+  #dpsh-close{margin-top:12px}
+  .dpaus{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  /* Runde 2 (Bruno/Hilde 28.11.) */
+  .dpmsg{margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid currentColor;font-weight:600}
+  .dpundo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 8px;padding:10px 12px;border-radius:12px;
+          background:var(--tint-a);border:1px solid var(--hair-gold);line-height:1.4}
+  .dpundo span{flex:1 1 220px}
+  .dpwrap.laedt{pointer-events:none;opacity:.55}
+  .dpfehler{margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid #C4553B;line-height:1.45}
+  .dpfehler b{color:#C4553B} .dpfehler ul,.dpfehler ol{margin:6px 0 8px 18px;padding:0}
+  .dpundo b{display:block;margin-top:4px;color:#C4553B}
+  .dpstatus .zk{flex:0 0 auto}
+  .dpstatus .dpwarnbtn{border-color:#C4553B}
+  .dpstatus .dpklein{flex:0 0 auto;width:auto;min-height:44px;padding:0 12px;font-size:14px}
+  .dpz.gesperrt{opacity:.62}
+  .dpz .ab{position:absolute;bottom:2px;right:3px;font-size:10px;font-weight:700;line-height:1;padding:1px 2px;border-radius:3px;
+           background:var(--bg-lift);color:#A33A2A}
+  .dpz.warn::after{content:"";position:absolute;top:0;left:0;border-style:solid;border-width:9px 9px 0 0;border-color:#C4553B transparent transparent transparent}
+  .dpt thead th.warn{box-shadow:inset 0 -4px 0 #C4553B}
+  .dpt thead th.warn.heute{box-shadow:inset 0 -4px 0 #C4553B, inset 2px 0 0 var(--gold-ink), inset -2px 0 0 var(--gold-ink)}
+  .dpsh-why{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--tint-b);border:1px dashed var(--hair);color:var(--ink)}
+  .dpsh-sickbtn{width:100%;margin-top:10px;min-height:56px;flex-direction:column;align-items:flex-start;gap:2px;border-color:#A33A2A}
+  .dpsh-sickbtn span{font-size:13px;font-weight:500;opacity:.85}
+  /* Bruno N5: bei 360 px passen alle 7 Tage */
+  @media(max-width:400px){
+    .dpt .dpn{width:60px;max-width:60px;padding:0 4px;font-size:13px}
+    .dpz{width:36px;min-width:36px}
+  }
+  /* Druck A4 quer (Konrad Abschnitt 3): immer hell, Graustufen, Buchstabe traegt die Bedeutung */
+  #dp-druck{display:none}
+  @media print{
+    @page{size:A4 landscape;margin:8mm}
+    body.dpdruck{background:#fff !important;display:block !important}
+    body.dpdruck > *:not(#dp-druck){display:none !important}
+    body.dpdruck #dp-druck{display:block !important;color:#000;font-family:Arial,Helvetica,sans-serif}
+  }
+  /* Druck ist IMMER schwarz auf weiss, auch wenn das Geraet im dunklen Modus ist (sonst weisse Schrift auf Papier) */
+  #dp-druck, #dp-druck *{color:#000 !important;background-color:transparent;font-family:Arial,Helvetica,sans-serif}
+  #dp-druck{background:#fff !important}
+  #dp-druck .pk{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 3mm;font-size:12pt}
+  #dp-druck .pk b{font-size:14pt}
+  #dp-druck .pk .entwurf{font-weight:700;border:1.5pt solid #000;padding:1mm 3mm}
+  #dp-druck table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8pt}
+  #dp-druck thead{display:table-header-group}
+  #dp-druck th,#dp-druck td{border:0.4pt solid #888;height:5.6mm;text-align:center;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #dp-druck th.n,#dp-druck td.n{width:26mm;text-align:left;padding-left:1mm;white-space:nowrap;overflow:hidden;font-weight:700}
+  #dp-druck th.r,#dp-druck td.r{width:20mm;text-align:left;padding-left:1mm;white-space:nowrap;overflow:hidden;font-size:7pt}
+  #dp-druck th small{display:block;font-size:6.5pt;font-weight:400}
+  #dp-druck .we{background:#EDEDED !important}
+  #dp-druck th.we, #dp-druck th.we small{color:#C62828 !important}
+  #dp-druck tr.ab td{border-top:1.6pt solid #000}
+  #dp-druck td.c{font-weight:700;font-size:9pt}
+  #dp-druck td.c-Mor{background:#FFFFFF !important}
+  #dp-druck td.c-Day{background:#D9D9D9 !important}
+  #dp-druck td.c-Eve{background:#595959 !important;color:#FFFFFF !important}
+  #dp-druck td.c-Sick{outline:1pt solid #000;outline-offset:-1.5pt}
+  #dp-druck .fuss{display:flex;gap:6mm;margin-top:3mm;font-size:7.5pt;line-height:1.35}
+  #dp-druck .fuss div{flex:1}
+
 </style>
 
 <svg width="0" height="0" style="position:absolute">
@@ -1570,10 +1701,63 @@
         <span class="rm">&#128197;</span>
         <span style="flex:1"><span class="tt" data-t="amH"></span><span class="mt" data-t="amTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
+      <!-- 189/191 Dienstplan-Editor (Dennis 27.11.: "ultra wichtig"). Sichtbar fuer Leitung/Manager und Personen mit
+           Dienstplan-Freigabe (Dilla: nur Dental). Ob jemand wirklich darf, entscheidet der Server. -->
+      <button class="glass next" id="rs-edit" data-go="s-dpedit" hidden style="margin-top:10px">
+        <span class="rm">&#9998;</span>
+        <span style="flex:1"><span class="tt" data-t="dpEdit"></span><span class="mt" data-t="dpEditS"></span></span>
+        <span class="chev">&rsaquo;</span></button>
       <div id="rs-import" hidden style="margin-top:10px"></div>
       <div id="rs-list" style="margin-top:10px"></div>
       <p class="lverr" id="rs-foot" style="margin-top:14px;opacity:.75"></p>
     </section>
+
+    <!-- ================= Dienstplan-Editor (189/191, Konrad-Entwurf 26.11.) =================
+         Laptop zum Planen (ganzer Monat, Tasten, Pinsel), Handy zum Reparieren (Woche, Blatt unten).
+         Ein Monat ist entweder aus dem Sheet (nur lesen), Entwurf (Team sieht nichts) oder live (gilt sofort). -->
+    <section class="screen" id="s-dpedit">
+      <button class="back" data-go="s-roster">&#8249; <span data-t="back"></span></button>
+      <h1 data-t="dpH"></h1>
+      <div class="rvfix" style="align-items:center;gap:8px;margin-top:6px">
+        <button class="zk pfeil" id="dp-mprev" aria-label="previous month">&#8249;</button>
+        <b id="dp-monat" style="flex:1;text-align:center;font-size:17px"></b>
+        <button class="zk pfeil" id="dp-mnext" aria-label="next month">&#8250;</button>
+      </div>
+      <div id="dp-status" class="dpstatus" role="status"></div>
+      <!-- Hilde K3/K1: Rueckgaengig nach jeder Aenderung, und "die Person weiss es noch nicht" fuer heute/morgen -->
+      <div id="dp-undo" class="dpundo" hidden role="status"></div>
+      <!-- Hilde K4: Fehler oben, nicht unter dem Bildrand -->
+      <p class="lverr dpmsg" id="dp-msg" role="alert" hidden></p>
+      <div class="dpfehler" id="dp-fehler" hidden role="alert"></div>
+      <div id="dp-plan" hidden></div>
+      <div id="dp-wrap" class="dpwrap"></div>
+      <div id="dp-wnav" class="dpwnav">
+        <button class="zk pfeil" id="dp-wprev" aria-label="previous week">&#8249;</button>
+        <span id="dp-wtxt"></span>
+        <button class="zk" id="dp-wheute" data-t="dpToday"></button>
+        <button class="zk pfeil" id="dp-wnext" aria-label="next week">&#8250;</button>
+      </div>
+      <div id="dp-tools" class="dptools" hidden></div>
+      <div class="dpaus" id="dp-aus" hidden>
+        <button class="zk" id="dp-print">&#128424; <span data-t="dpPrint"></span></button>
+        <button class="zk" id="dp-excel" hidden>&#128196; <span data-t="dpExcel"></span></button>
+      </div>
+      <p class="lverr" id="dp-legende" style="margin-top:10px;opacity:.8"></p>
+    </section>
+    <div id="dp-sheet" class="dpsheet" hidden role="dialog" aria-modal="true" aria-labelledby="dpsh-t">
+      <div class="dpsh-in">
+        <b id="dpsh-t"></b>
+        <small id="dpsh-now"></small>
+        <p class="dpsh-why" id="dpsh-why" hidden></p>
+        <div id="dpsh-grund" hidden></div>
+        <div id="dpsh-codes" class="dpsh-codes"></div>
+        <button class="zk dpsh-swap" id="dpsh-swap" hidden></button>
+        <div id="dpsh-swaplist" hidden></div>
+        <div id="dpsh-sick" hidden></div>
+        <p class="lverr" id="dpsh-msg" role="status" hidden></p>
+        <button class="ghost" id="dpsh-close" data-t="dpClose"></button>
+      </div>
+    </div>
 
     <!-- Stimmung der letzten 7 Tage, nur Leitung (Nina 09.11.2026, 139). -->
     <section class="screen" id="s-moodlist">
@@ -2126,6 +2310,52 @@
    einen Knopf, auf dem seine Verspaetung steht.                                    */
 const T={
  en:{loginH:"Good morning",loginS:"Tap your name to start.",back:"Back",hello:"Hello",
+  dpEdit:"Plan the roster", dpEditS:"Change shifts, swap, publish", dpH:"Plan the roster", dpLoading:"Loading\u2026",
+  dpSheet:"{m} \u00b7 from the roster file", dpSheetS:"You cannot change it here. Change the file. The app reads it every night.",
+  dpPlan:"Plan {m} in the app", dpWaitStart:"Hendra has to start the plan for this month first.",
+  dpDraft:"{m} \u00b7 DRAFT", dpDraftS:"The team cannot see it yet.", dpEmpty:"{n} shifts still empty", dpAllFull:"All days are planned",
+  dpPublish:"Publish", dpPubAsk:"Publish {m}?\n\nAfter this, plan {m} only in the app. Changes in the roster file no longer count for {m}. Everyone with a shift gets a notification.",
+  dpPubOk:"Published. The team sees {m} now.", dpPubMissing:"Not published: {n} shifts are still empty. Tap \"Show me\".",
+  dpLive:"{m} \u00b7 PUBLISHED", dpLiveS:"Each change counts right away. No notification between 21:00 and 07:00.", dpLiveSince:"Published on {d}.",
+  dpPlanQ:"How do you want to start {m}?", dpFromSheet:"Start from the roster file", dpRec:"Recommended", dpFromWeek:"Repeat one week",
+  dpFromWeekS:"Pick the week to repeat:", dpEmptyStart:"Start empty", dpCancel:"Cancel",
+  dpReplaceAsk:"There is already a draft for {m}. Replace it? The old draft is deleted.", dpRepeat:"Copy this week to later weeks",
+  dpRepeatAsk:"Copy the week of {d} to all later weeks of {m}? Later weeks are overwritten.",
+  dpNow:"Planned: {x}", dpNotPlanned:"not planned yet", dpSwap:"\u21c4 Swap with\u2026", dpSwapAsk:"{a} works {ca}, {b} works {cb} on {d}.",
+  dpSwapGo:"Swap", dpSwapNone:"Nobody to swap with on this day.", dpSwapped:"Swapped with {x}", dpClose:"Close",
+  dpWhy:"This day is in the past. Why are you changing it?", dpWhyPick:"Choose a reason",
+  dpGr:{correction:"Correction",sick_cover:"Covering a sick colleague",swap:"Shift swap",staff_change:"New or leaving staff",holiday:"Public holiday",other:"Other"},
+  dpAway:"On leave or sick. This is changed on the leave page.", dpSaving:"Saving\u2026", dpSaved:"All saved",
+  dpErr:{abwesend:"This person is on approved leave or sick that day.", vergangen:"Past days can only be changed by Hendra, Nina or Dr. Michael.",
+    grund:"Please choose a reason.", not_allowed:"You cannot change this person's shifts.", gleich:"Both have the same shift.",
+    code:"Leave or sick cannot be swapped.", schon_app:"This month is already published.", entwurf_da:"There is already a draft.",
+    vergangen_pub:"This month is over.", net:"NOT saved. No internet. Try again.",
+    unsure:"Not sure it was saved (no internet). The plan was loaded again, please check the shift.",
+    kein_entwurf:"Hendra has to start this month first.", abteilung:"Swaps are only possible within one department.", other:"NOT saved. Error {c}. Try again."},
+  dpNoRight:"You cannot open the roster planner.",
+  dpCodes:{Mor:"Morning",Day:"Day",Eve:"Evening",off:"Off",Leave:"Leave",Sick:"Sick",na:"Away",Switch:"Switched"},
+  dpToday:"Today", dpBrushT:"Click or drag over cells:", dpKeys:"Keys: M D E, 0 = off, arrows move, Enter opens, Esc stops.",
+  dpPrint:"Print or save as PDF",
+  dpExcelL:"Excel for payroll: {a} \u2013 {b}", dpUndo:"Undo", dpUndoTxt:"{name}, {d}: {a} \u2192 {b}.",
+  dpTellThem:"{name} may not know yet. Call or message {name}.", dpTellBoth:"{a} and {b} may not know yet. Call or message them.",
+  dpSickBtn:"Sick? Report it first", dpSickS:"Then choose who works instead.", dpSickDilla:"Sick? Tell Hendra. He reports it.",
+  dpSickOpen:"Sick report waiting for the doctor\u2019s letter", dpAbwDraft:"Approved leave or sick. Choose the shift anyway. The team will see L or S.",
+  dpWhyOwn:"Hendra plans your own shifts.", dpWhyDept:"You do not plan this department. Hendra changes this.",
+  dpShowMe:"Show me", dpChecks:"{n} things to check", dpChecks1:"1 thing to check", dpChecksS:"Only hints. You can still publish.",
+  dpW7:"{name} works 7 days in a row ({d})", dpWMin:"{d}: {dept} {shift} has {n}, needs {min}",
+  dpPubWarn:"\n\nThere are {n} things to check. Publish anyway?", dpStartAgain:"Start again",
+  dpWeekHint:"Each person gets the same days every week. Check who works the weekends.",
+  dpOverwrite:" Changes by others (for example Dilla) are overwritten too.", dpCopied:"{n} shifts copied.",
+  dpRepeatLast:"This is the last week of the month. Choose an earlier week.", dpBrushOn:"Brush on: {x}. Click cells. Esc = off.",
+  dpPaperFrom:"This paper is from {d}. Later changes are only in the app.", dpReloaded:" The plan was loaded again.",
+  dpStale:"This month is now published. Your last change is live: the team can see it. The plan was loaded again.",
+  dpDillaDraft:"Hendra sends the plan to the team. Tell him when Dental is ready.",
+  dpFehlerH:"A leave or sick day could not be put in the plan",
+  dpFehlerSteps:["Open Leave and check the request of this person.","Check this person's days in the plan. Set them by hand if they are wrong."], dpLegendPrint:"M = Morning, D = Day, E = Evening, \u2013 = Off, \u00b7 = not available, \u21c4 = swapped", dpExcel:"Excel for payroll (21st to 20th)", dpDraftPrint:"DRAFT, not final",
+  dpPrinted:"Printed {d}", dpPubBy:"Published {d}", dpTimes:"Shift times", dpSwappedL:"\u21c4 = swapped",
+  dpExcelOk:"File ready: {f}", dpExcelFail:"The file could not be created. Try again.",
+  dpXls:{name:"Name", role:"Role", dept:"Department", Mor:"Morning", Day:"Day", Eve:"Evening", Switch:"Swapped", off:"Off", Leave:"Leave", Sick:"Sick", worked:"Shift days (plan)"},
+  dpLegend:"M = Morning, D = Day, E = Evening, \u2013 = Off, L = Leave, S = Sick, \u21c4 = swapped, S? = sick report waiting, empty = not planned yet",
   shift:"Shift",
   clockNote:"<b>Your day starts here.</b> Start your day and you will see exactly what is waiting for you.",
   clockIn:"Start my day",briefH:"Today",briefT:"Reception",
@@ -2531,6 +2761,52 @@ const T={
   roomUndo:"Not ready after all",roomFor:"for",roomWord:"Room",
   phW:"Photo goes here",phT:"The clinic takes this photo once. From then on it is the rule."},
  id:{loginH:"Selamat pagi",loginS:"Ketuk nama untuk memulai.",back:"Kembali",hello:"Halo",
+  dpEdit:"Atur jadwal kerja", dpEditS:"Ubah shift, tukar, terbitkan", dpH:"Atur jadwal kerja", dpLoading:"Memuat\u2026",
+  dpSheet:"{m} \u00b7 dari file jadwal", dpSheetS:"Di sini hanya bisa dilihat. Perubahan di file masuk setiap malam.",
+  dpPlan:"Atur {m} di aplikasi", dpWaitStart:"Hendra perlu memulai jadwal bulan ini dulu.",
+  dpDraft:"{m} \u00b7 DRAF", dpDraftS:"Tim belum bisa melihatnya.", dpEmpty:"{n} shift masih kosong", dpAllFull:"Semua hari sudah terisi",
+  dpPublish:"Terbitkan", dpPubAsk:"Terbitkan {m}?\n\nSetelah ini, jadwal {m} hanya diatur di aplikasi. Perubahan di file jadwal tidak berlaku lagi untuk {m}. Semua yang punya shift mendapat notifikasi.",
+  dpPubOk:"Sudah terbit. Tim sekarang bisa melihat {m}.", dpPubMissing:"Belum terbit: {n} shift masih kosong. Ketuk \"Tunjukkan\".",
+  dpLive:"{m} \u00b7 TERBIT", dpLiveS:"Setiap perubahan langsung berlaku. Antara jam 21.00 dan 07.00 tidak ada notifikasi.", dpLiveSince:"Terbit sejak {d}.",
+  dpPlanQ:"Bagaimana Anda ingin memulai {m}?", dpFromSheet:"Mulai dari file jadwal", dpRec:"Disarankan", dpFromWeek:"Ulangi satu minggu",
+  dpFromWeekS:"Pilih minggu yang diulang:", dpEmptyStart:"Mulai dari kosong", dpCancel:"Batal",
+  dpReplaceAsk:"Sudah ada draf untuk {m}. Ganti? Draf lama akan dihapus.", dpRepeat:"Salin ke minggu berikutnya",
+  dpRepeatAsk:"Salin minggu mulai {d} ke semua minggu berikutnya di {m}? Minggu berikutnya akan ditimpa.",
+  dpNow:"Jadwal: {x}", dpNotPlanned:"belum diatur", dpSwap:"\u21c4 Tukar dengan\u2026", dpSwapAsk:"{a} masuk {ca}, {b} masuk {cb} pada {d}.",
+  dpSwapGo:"Tukar", dpSwapNone:"Tidak ada yang bisa ditukar pada hari itu.", dpSwapped:"Ditukar dengan {x}", dpClose:"Tutup",
+  dpWhy:"Hari itu sudah lewat. Apa alasan perubahannya?", dpWhyPick:"Pilih alasan",
+  dpGr:{correction:"Koreksi",sick_cover:"Menggantikan rekan yang sakit",swap:"Tukar shift",staff_change:"Karyawan baru atau keluar",holiday:"Hari raya / libur nasional",other:"Lainnya"},
+  dpAway:"Cuti atau sakit. Diubah di halaman cuti.", dpSaving:"Menyimpan\u2026", dpSaved:"Semua tersimpan",
+  dpErr:{abwesend:"Orang ini cuti atau sakit (sudah disetujui) pada hari itu.", vergangen:"Hari yang sudah lewat hanya bisa diubah oleh Hendra, Nina atau Dr. Michael.",
+    grund:"Pilih alasannya.", not_allowed:"Anda tidak bisa mengubah jadwal orang ini.", gleich:"Keduanya punya shift yang sama.",
+    code:"Cuti atau sakit tidak bisa ditukar.", schon_app:"Bulan ini sudah terbit.", entwurf_da:"Sudah ada draf.",
+    vergangen_pub:"Bulan ini sudah lewat.", net:"BELUM tersimpan. Tidak ada internet. Coba lagi.",
+    unsure:"Belum pasti tersimpan (tidak ada internet). Jadwal dimuat ulang, mohon cek shift-nya.",
+    kein_entwurf:"Hendra perlu memulai bulan ini dulu.", abteilung:"Tukar hanya bisa dalam satu bagian.", other:"BELUM tersimpan. Kesalahan {c}. Coba lagi."},
+  dpNoRight:"Anda tidak punya akses untuk mengatur jadwal.",
+  dpCodes:{Mor:"Pagi",Day:"Siang",Eve:"Sore",off:"Libur",Leave:"Cuti",Sick:"Sakit",na:"Tidak masuk",Switch:"Ditukar"},
+  dpToday:"Hari ini", dpBrushT:"Klik atau seret di atas kotak:", dpKeys:"Tombol keyboard: M D E, 0 = libur, panah untuk pindah, Enter untuk membuka, Esc untuk berhenti.",
+  dpPrint:"Cetak atau simpan sebagai PDF",
+  dpExcelL:"Excel untuk gaji: {a} \u2013 {b}", dpUndo:"Urungkan", dpUndoTxt:"{name}, {d}: {a} \u2192 {b}.",
+  dpTellThem:"{name} mungkin belum tahu. Telepon atau kirim pesan ke {name}.", dpTellBoth:"{a} dan {b} mungkin belum tahu. Telepon atau kirim pesan ke mereka.",
+  dpSickBtn:"Sakit? Laporkan dulu", dpSickS:"Lalu pilih siapa yang menggantikan.", dpSickDilla:"Sakit? Kabari Hendra. Dia yang melaporkan.",
+  dpSickOpen:"Laporan sakit menunggu surat dokter", dpAbwDraft:"Cuti atau sakit (disetujui). Tetap pilih shift-nya. Tim akan melihat L atau S.",
+  dpWhyOwn:"Shift Anda sendiri diatur oleh Hendra.", dpWhyDept:"Bagian ini tidak Anda atur. Hendra yang mengubahnya.",
+  dpShowMe:"Tunjukkan", dpChecks:"{n} hal perlu dicek", dpChecksS:"Hanya petunjuk. Anda tetap bisa menerbitkan.",
+  dpW7:"{name} bekerja 7 hari berturut-turut ({d})", dpWMin:"{d}: {dept} {shift} baru {n} orang, perlu {min}",
+  dpPubWarn:"\n\nAda {n} hal yang perlu dicek. Tetap terbitkan?", dpStartAgain:"Mulai ulang",
+  dpWeekHint:"Setiap orang dapat hari yang sama tiap minggu. Cek siapa yang masuk akhir pekan.",
+  dpOverwrite:" Perubahan dari orang lain (misalnya Dilla) juga ditimpa.", dpCopied:"{n} shift disalin.",
+  dpRepeatLast:"Ini minggu terakhir bulan ini. Pilih minggu yang lebih awal.", dpBrushOn:"Kuas aktif: {x}. Klik kotak. Esc = berhenti.",
+  dpPaperFrom:"Dicetak {d}. Perubahan setelah itu hanya ada di aplikasi.", dpReloaded:" Jadwal dimuat ulang.",
+  dpStale:"Bulan ini baru saja diterbitkan. Perubahan terakhir Anda langsung terlihat oleh tim. Jadwal dimuat ulang.",
+  dpDillaDraft:"Hendra yang mengirim jadwal ke tim. Kabari Hendra kalau Dental sudah siap.",
+  dpFehlerH:"Satu hari cuti atau sakit tidak bisa dimasukkan ke jadwal",
+  dpFehlerSteps:["Buka Cuti dan cek pengajuan orang ini.","Cek hari-hari orang ini di jadwal. Atur manual kalau salah."], dpLegendPrint:"M = Pagi, D = Siang, E = Sore, \u2013 = Libur, \u00b7 = tidak masuk, \u21c4 = ditukar", dpExcel:"Excel untuk gaji (tgl 21 s/d 20)", dpDraftPrint:"DRAF, belum final",
+  dpPrinted:"Dicetak {d}", dpPubBy:"Terbit {d}", dpTimes:"Jam shift", dpSwappedL:"\u21c4 = ditukar",
+  dpExcelOk:"File siap: {f}", dpExcelFail:"File tidak bisa dibuat. Coba lagi.",
+  dpXls:{name:"Nama", role:"Jabatan", dept:"Bagian", Mor:"Pagi", Day:"Siang", Eve:"Sore", Switch:"Ditukar", off:"Libur", Leave:"Cuti", Sick:"Sakit", worked:"Jumlah hari shift"},
+  dpLegend:"M = Pagi, D = Siang, E = Sore, \u2013 = Libur, L = Cuti, S = Sakit, \u21c4 = ditukar, S? = laporan sakit menunggu, kosong = belum diatur",
   shift:"Shift",
   clockNote:"<b>Hari kerja dimulai di sini.</b> Mulai hari kerja dan Anda langsung melihat apa yang menunggu.",
   clockIn:"Mulai hari kerja",briefH:"Hari ini",briefT:"Resepsionis",
@@ -3093,7 +3369,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-11-27b";
+const APP_VERSION = "2026-12-01a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -3987,6 +4263,552 @@ async function teamHeute(){
   k.innerHTML=`<p class="eyebrow"><span>${t.thH}</span><span class="chev" aria-hidden="true">&rsaquo;</span></p>`+zeilen.join("");
   k.hidden=false;
 }
+/* ================= Dienstplan-Editor (189/191, Dennis 27.11.: "ultra wichtig") =================
+   Lesen: rpc/dienstplan_monat_stand (ein Aufruf je Monat). Schreiben: dienstplan_zelle / dienstplan_tauschen /
+   dienstplan_entwurf_anlegen / dienstplan_woche_kopieren / dienstplan_veroeffentlichen. Was jemand darf,
+   entscheidet der Server (dp_voll, dp_darf_person). Die App zeigt nur, was er sagt.
+   Runde 2 (28.11., Bruno H3/M1-M7, Hilde K1-K4/H1-H7, Elke, Rosa):
+   - Die Zelle zeigt nie etwas anderes als der Server: kein Zurueckdrehen auf alte Werte, bei Fehler oder Funkloch
+     wird der Monat neu geladen, und Laden wartet immer, bis alles Gespeicherte angekommen ist.
+   - Pinsel und Buchstaben-Tasten nur im Entwurf. Im veroeffentlichten Monat wird jede Zelle einzeln ueber das Blatt
+     geaendert, mit "Undo" und dem Hinweis, die Person fuer heute/morgen selbst anzurufen.
+   - Im Entwurf ist ein Urlaubstag planbar (welche Schicht waere es), sonst geht Publish nie (Bruno H1).
+   - Warnungen: 7 Tage am Stueck (UU 27/2026, Rosa) und Mindestbesetzung (Zahlen von Hendra, Tabelle schicht_mindest). */
+const DPK={Mor:"M",Day:"D",Eve:"E",off:"–",Leave:"L",Sick:"S",na:"·",Switch:"⇄"};
+const DPARB=["Mor","Day","Eve"];
+let DP=null, DP_M=null, dpLauf=0, dpWoche=null, dpPinsel=null, dpWahl=null, dpOffen=0, dpKette=Promise.resolve(), dpMalt=false;
+let dpSchreibNr=0, dpDarfFuer={}, dpSeq=new Map(), dpNachladen=false, dpFehlerOffen="", dpUndo=null, dpUndoTimer=null, dpKrankVorgabe=null;
+function dpMonatPlus(m,n){ const d=new Date(m+"T00:00:00Z"); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth()+n); return d.toISOString().slice(0,10); }
+function dpMonatEnde(m){ const d=new Date(m+"T00:00:00Z"); d.setUTCMonth(d.getUTCMonth()+1); d.setUTCDate(0); return d.toISOString().slice(0,10); }
+function dpMonatName(m){ return tagText(m,{month:"long",year:"numeric"}); }
+function dpBreit(){ return window.innerWidth>=900; }
+function dpName(n){ return String(n||"").replace(/^Dr\.?\s+/i,""); }
+function dpKurz(c){ return c==null ? "" : (DPK[c]||c); }
+function dpLang(c){ const t=L(); return c==null ? t.dpNotPlanned : ((t.dpCodes&&t.dpCodes[c])||c); }
+function dpTagKurz(d){ return tagText(d,{weekday:"short",day:"numeric",month:"short"}); }
+function dpZeit(p,c){ if(!DP||!p||!DPARB.includes(c)) return "";
+  const z=(DP.eigen&&DP.eigen[p.id+"|"+c])||(DP.zeiten&&DP.zeiten[(p.abt||"")+"|"+c]); return z ? z[0]+"–"+z[1] : ""; }
+function dpMeldung(text, gut){ const m=$("#dp-msg"); if(!m) return; m.hidden=!text; m.className="lverr dpmsg"+(gut?" good":(text?" bad":"")); m.textContent=text||""; }
+/* sbSend wirft "400 {json}". Nur das Feld "message" zaehlt (Bruno M2: vorher traf "code" in JEDER Antwort). */
+function dpServerText(e){ const s=String(e&&e.message||e||""); const i=s.indexOf("{");
+  if(i>=0){ try{ const j=JSON.parse(s.slice(i)); if(j && j.message) return String(j.message); }catch(_){} } return ""; }
+function dpFehlerText(e){ const t=L(), s=String(e&&e.message||e||""), msg=dpServerText(e), code=parseInt(s,10);
+  if(!(code>=400)) return t.dpErr.unsure;
+  for(const k of ["abwesend","vergangen","grund","not_allowed","gleich","schon_app","entwurf_da","kein_entwurf","abteilung","code"])
+    if(msg===k || msg.indexOf(k+" ")===0) return t.dpErr[k];
+  return t.dpErr.other.replace("{c}", code); }
+
+/* Knopf "Plan the roster" auf s-roster: Leitung/Manager immer (Server prueft), sonst einmal fragen (Dilla). */
+async function dpDarfPruefen(){
+  const b=$("#rs-edit"); if(!b) return; b.hidden=true;
+  const m=me(); if(!m || demoAktiv()) return;
+  if(m.lead || m.mgr){ b.hidden=false; return; }
+  if(m.id in dpDarfFuer){ b.hidden=!dpDarfFuer[m.id]; return; }
+  try{ const r=await sbGet("rpc/dienstplan_darf"); if(!(me() && me().id===m.id)) return;
+       dpDarfFuer[m.id]=(r===true); b.hidden=!dpDarfFuer[m.id]; }catch(e){}
+}
+
+/* Handy: immer der laufende Monat (Hilde H2: morgens repariert man heute). Laptop: ab dem 15. der naechste Monat. */
+function dpStandard(){ const h=heuteISO(); const m=h.slice(0,8)+"01"; return (dpBreit() && Number(h.slice(8,10))>=15) ? dpMonatPlus(m,1) : m; }
+function dpVoll(){ return !!(DP && DP.darf==="voll"); }
+
+async function dpLaden(monat, behalte){
+  const t=L(), m=me(); if(!m) return;
+  if(monat && monat!==DP_M){ DP_M=monat; dpPinsel=null; }   /* Hilde K3: Pinsel nie in den naechsten Monat mitnehmen */
+  if(!DP_M) DP_M=dpStandard();
+  const lauf=++dpLauf, wer=m.id, mon=DP_M;
+  dpNachladen=false; dpUndoWeg();
+  $("#dp-monat").textContent=dpMonatName(mon);
+  const st=$("#dp-status"); if(st) st.innerHTML=`<span class="dpst-t">${escHtml(t.dpLoading)}</span>`;
+  $("#dp-plan").hidden=true; if(!behalte) dpMeldung("");
+  /* Bruno H3 (Runde 2): waehrend des Ladens ist das Raster gesperrt. Wird trotzdem gespeichert (Tastatur), wird nach
+     dem Speichern noch einmal gelesen, damit die Anzeige nie aelter ist als der Server. */
+  const wr=$("#dp-wrap"); if(wr) wr.classList.add("laedt");
+  let r;
+  try{
+    for(let versuch=0; ; versuch++){
+      await dpKette.catch(()=>{});            /* Bruno H3 C: erst alles Gespeicherte beim Server */
+      if(lauf!==dpLauf) return;
+      const nr=dpSchreibNr;
+      r=await sbGet("rpc/dienstplan_monat_stand?p_monat="+mon);
+      if(lauf!==dpLauf) return;
+      if((nr===dpSchreibNr && !dpOffen) || versuch>=3) break;
+    }
+  }
+  catch(e){ if(wr) wr.classList.remove("laedt"); if(lauf!==dpLauf) return; const c=parseInt(e&&e.message,10);
+    $("#dp-wrap").innerHTML="";
+    if(st) st.innerHTML=`<span class="dpst-t">${escHtml(c===400||c===403 ? t.dpNoRight : (c>=400 ? t.rsErr.replace("{code}",c) : t.rsOffline))}</span>`; return; }
+  if(lauf!==dpLauf || !(me() && me().id===wer) || DP_M!==mon) return;
+  const modus = r.quelle==="app" ? "live" : (r.hat_entwurf ? "entwurf" : "sheet");
+  const z=new Map();
+  ((modus==="entwurf" ? r.entwurf : r.live)||[]).forEach(a=>z.set(a[0]+"|"+a[1], {c:a[2], tm:a[3]||null}));
+  const weg=new Map(), offen=new Set();
+  (r.weg||[]).forEach(a=>{ for(let d=a[1]; d<=a[2]; d=tagPlus(d,1)) weg.set(a[0]+"|"+d, a[3]); });
+  (r.offen||[]).forEach(a=>{ for(let d=a[1]; d<=a[2]; d=tagPlus(d,1)) offen.add(a[0]+"|"+d); });
+  DP=Object.assign({}, r, {modus, z, weg, offen, monat:mon, ende:dpMonatEnde(mon)});
+  const heute=heuteISO();
+  if(!dpWoche || (dpWoche.slice(0,7)!==mon.slice(0,7) && tagPlus(dpWoche,6).slice(0,7)!==mon.slice(0,7)))
+    dpWoche=montagVon(heute>=mon && heute<=DP.ende ? heute : mon);
+  if(modus!=="entwurf") dpPinsel=null;
+  dpWahl=null; if(wr) wr.classList.remove("laedt"); dpZeichnen(true);
+  if(dpFehlerOffen){ dpMeldung(dpFehlerOffen); dpFehlerOffen=""; }
+  if(r.darf==="voll") dpFehlerZeigen(lauf).catch(()=>{});
+}
+/* Bruno M1 (Runde 2): Kam ein genehmigter Urlaub/Krank nicht in den Plan (app.dp_fehler), steht es hier mit Name, Tag
+   und einer Anleitung, dazu "Send this to Dennis" (Regel: jeder Alarm mit Selbsthilfe, nie still). */
+async function dpFehlerZeigen(lauf){
+  const box=$("#dp-fehler"); if(!box) return; box.hidden=true; box.innerHTML="";
+  let rows=[]; try{ rows=await sbGet("rpc/dienstplan_fehler_liste"); }catch(e){ return; }
+  if(lauf!==dpLauf || !Array.isArray(rows) || !rows.length) return;
+  const t=L(), wann=x=>new Date(x).toLocaleString(S.lang==="id"?"id-ID":"en-GB",{timeZone:"Asia/Makassar",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  box.innerHTML=`<b>${escHtml(t.dpFehlerH)}</b><ul>${rows.map(r=>`<li>${escHtml(r.name||"?")} \u00b7 ${escHtml(wann(r.am))}</li>`).join("")}</ul>
+    <ol>${t.dpFehlerSteps.map(x=>`<li>${escHtml(x)}</li>`).join("")}</ol>
+    <button class="zk" id="dp-fehler-ask">${escHtml(t.rsImpAsk)}</button><p class="lverr" id="dp-fehler-msg" role="status"></p>`;
+  box.hidden=false;
+  const bericht="Roster: leave/sick not put in the plan (THE GERMAN app)\n"+rows.map(r=>`${r.name||"?"} \u00b7 ${wann(r.am)}`).join("\n");
+  $("#dp-fehler-ask").onclick=async()=>{ const msg=$("#dp-fehler-msg");
+    try{ if(navigator.share){ await navigator.share({title:"Roster problem",text:bericht}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+    try{ await navigator.clipboard.writeText(bericht); msg.className="lverr good"; msg.textContent=t.rsImpCopied; }
+    catch(e){ msg.className="lverr"; msg.textContent=bericht; } };
+}
+
+/* Was steht in einer Zelle?
+   live:    der Plan des Teams. Leave/Sick/na = abwesend (gesperrt). Ein freier Tag mit Antrag bleibt "off", aber gesperrt.
+   entwurf: die geplante Schicht. Ein genehmigter Urlaub steht als Ecke daneben (abw), die Schicht bleibt planbar.
+   sheet:   nur lesen. */
+function dpZelle(p, d){
+  const k=p.id+"|"+d, e=DP.z.get(k), w=DP.weg.get(k), of=DP.offen && DP.offen.has(k);
+  const wc = w ? (w==="sick"?"Sick":(w==="na"?"na":"Leave")) : null;
+  if(DP.modus==="entwurf") return e ? {c:e.c, tm:e.tm, abw:wc, offen:of} : {c:null, abw:wc, offen:of};
+  if(e && (e.c==="Leave"||e.c==="Sick"||e.c==="na")) return {c:e.c, weg:true};
+  if(DP.modus==="sheet" && wc) return {c:wc, weg:true};
+  return e ? {c:e.c, tm:e.tm, weg:!!w, offen:of} : {c:null, weg:!!w, offen:of};
+}
+function dpDarfZelle(p, d){
+  if(!DP || DP.modus==="sheet" || !p.darf) return false;
+  if(dpZelle(p,d).weg) return false;
+  if(d<DP.heute && !dpVoll()) return false;
+  return true;
+}
+/* Hilde H4: warum geht diese Zelle nicht? Ein ganzer Satz statt Stille. */
+function dpWarumNicht(p, d){
+  const t=L(), m=me();
+  if(DP.modus==="sheet") return dpVoll() ? t.dpSheetS : t.dpWaitStart;
+  if(dpZelle(p,d).weg) return t.dpAway;
+  if(m && p.id===m.id && !dpVoll()) return t.dpWhyOwn;
+  if(!p.darf) return t.dpWhyDept;
+  if(d<DP.heute) return t.dpErr.vergangen;
+  return "";
+}
+function dpTage(){
+  if(dpBreit()){ const a=[]; for(let d=DP.monat; d<=DP.ende; d=tagPlus(d,1)) a.push(d); return a; }
+  const a=[]; for(let i=0;i<7;i++){ const d=tagPlus(dpWoche,i); if(d>=DP.monat && d<=DP.ende) a.push(d); } return a;
+}
+/* Leere Zellen im Entwurf, ab heute (Vergangenheit verlangt der Server nicht). Nach Tag sortiert, fuer "Show me". */
+function dpLeerListe(){
+  if(!DP || DP.modus!=="entwurf") return []; const out=[]; const ab=DP.heute>DP.monat?DP.heute:DP.monat;
+  for(let d=ab; d<=DP.ende; d=tagPlus(d,1)) DP.personen.forEach(p=>{ if(!DP.z.has(p.id+"|"+d)) out.push({p:p.id,d}); });
+  return out;
+}
+function dpLeere(){ return dpLeerListe().length; }
+/* Pruefungen: nur Hinweise, nie Sperre. Nur ab heute. */
+function dpPruefungen(){
+  const leer={liste:[], tag:new Map(), zelle:new Set()};
+  if(!DP || DP.modus==="sheet") return leer;
+  const t=L(), liste=[], tag=new Map(), zelle=new Set();
+  const da=(p,d)=>{ const z=dpZelle(p,d); return DPARB.includes(z.c) && !z.abw && !z.weg; };
+  /* 7 Tage am Stueck (UU 27/2026 Pasal 118, Rosa 28.11.: gilt in jedem Modell) */
+  DP.personen.forEach(p=>{ let n=0;
+    for(let d=DP.monat; d<=DP.ende; d=tagPlus(d,1)){
+      if(da(p,d)){ n++; if(n===7 && d>=DP.heute){ zelle.add(p.id+"|"+d);
+        liste.push({p:p.id, d, text:t.dpW7.replace("{name}",dpName(p.name)).replace("{d}",tagText(d,{day:"numeric",month:"short"}))}); } }
+      else n=0; } });
+  /* Mindestbesetzung (Hendras Zahlen; leer = keine Pruefung) */
+  const mi=DP.mindest||{};
+  Object.keys(mi).forEach(k=>{ const i=k.indexOf("|"), abt=k.slice(0,i), c=k.slice(i+1), soll=Number(mi[k]); if(!(soll>0)) return;
+    const ps=DP.personen.filter(p=>p.abt===abt); if(!ps.length) return;
+    const nm=(S.lang==="id"?ps[0].abt_id:ps[0].abt_en)||abt;
+    for(let d=DP.heute>DP.monat?DP.heute:DP.monat; d<=DP.ende; d=tagPlus(d,1)){
+      const ist=ps.filter(p=>{ const z=dpZelle(p,d); return z.c===c && !z.abw && !z.weg; }).length;
+      if(ist<soll){ const txt=t.dpWMin.replace("{d}",dpTagKurz(d)).replace("{n}",ist).replace("{min}",soll).replace("{dept}",nm).replace("{shift}",dpLang(c));
+        liste.push({p:null, d, text:txt}); tag.set(d,(tag.get(d)||[]).concat(txt)); } } });
+  liste.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  return {liste, tag, zelle};
+}
+function dpZellBau(p, d){
+  const z=dpZelle(p,d), ok=dpDarfZelle(p,d), k=p.id+"|"+d;
+  const cls=["dpz", z.c?("dp-"+z.c):"leer", d===DP.heute?"heute":"", ok?"":"gesperrt", dpWahl&&dpWahl.p===p.id&&dpWahl.d===d?"wahl":"",
+             DP.pr&&DP.pr.zelle.has(k)?"warn":""].filter(Boolean).join(" ");
+  const ecke = z.offen ? "S?" : (z.abw ? DPK[z.abw] : "");
+  const inner=escHtml(dpKurz(z.c))+(z.tm?`<span class="tm" aria-hidden="true">⇄</span>`:"")+(ecke?`<span class="ab" aria-hidden="true">${escHtml(ecke)}</span>`:"");
+  const aria=dpName(p.name)+", "+dpTagKurz(d)+": "+dpLang(z.c)+(z.abw?" ("+dpLang(z.abw)+")":"")+(z.offen?" (S?)":"");
+  return {cls, inner, aria};
+}
+
+function dpZeichnen(neuerMonat){
+  if(!DP) return; const t=L(), mn=dpMonatName(DP.monat);
+  DP.pr=dpPruefungen();
+  const nPr=DP.pr.liste.length;
+  const prKnopf = nPr ? `<button class="zk dpwarnbtn" id="dp-checks">⚠ ${escHtml((nPr===1&&t.dpChecks1?t.dpChecks1:t.dpChecks).replace("{n}",nPr))}</button>` : "";
+  /* Statuszeile: der Anker der Seite (Konrad) */
+  const st=$("#dp-status");
+  if(DP.modus==="sheet"){
+    st.innerHTML=`<span class="dpst-t">${escHtml(t.dpSheet.replace("{m}",mn))}<small>${escHtml(dpVoll()?t.dpSheetS:t.dpWaitStart)}</small></span>`
+      + (dpVoll() && DP.ende>=DP.heute ? `<button class="cta" id="dp-planbtn">${escHtml(t.dpPlan.replace("{m}",mn))}</button>` : "");
+  }else if(DP.modus==="entwurf"){
+    const n=dpLeere();
+    st.innerHTML=`<span class="dpst-t entwurf">${escHtml(t.dpDraft.replace("{m}",mn))}<small><span class="dpst-z">${escHtml(t.dpDraftS)} · ${escHtml(n?t.dpEmpty.replace("{n}",n):t.dpAllFull)}</span>${dpVoll()?"":" "+escHtml(t.dpDillaDraft)}</small></span>`
+      + (n ? `<button class="zk" id="dp-showme">${escHtml(t.dpShowMe)}</button>` : "") + prKnopf
+      + (dpVoll() ? `<button class="cta" id="dp-pub"${n?" disabled":""}>${escHtml(t.dpPublish)}</button>` : "")
+      + (dpVoll() ? `<button class="ghost dpklein" id="dp-neustart">${escHtml(t.dpStartAgain)}</button>` : "");
+  }else{
+    const seit=DP.veroeffentlicht_am ? new Date(DP.veroeffentlicht_am).toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",timeZone:"Asia/Makassar"}) : "";
+    st.innerHTML=`<span class="dpst-t">${escHtml(t.dpLive.replace("{m}",mn))}<small>${escHtml(t.dpLiveS)}${seit?" "+escHtml(t.dpLiveSince.replace("{d}",seit)):""}</small></span>`+prKnopf;
+  }
+  /* Raster. Bildlauf merken: ein Neuzeichnen darf Hendra nicht nach oben links werfen. */
+  const wrap=$("#dp-wrap"), sx=neuerMonat?0:wrap.scrollLeft, sy=neuerMonat?0:wrap.scrollTop;
+  const tage=dpTage(), heute=DP.heute;
+  const kopf=`<tr><th class="dpn"></th>${tage.map(d=>{ const wd=new Date(d+"T00:00:00Z").getUTCDay(), w=DP.pr.tag.get(d);
+      return `<th class="${wd===0||wd===6?"we":""}${d===heute?" heute":""}${w?" warn":""}" data-dpkopf="${d}"${w?` title="${escHtml(w.join("\n"))}"`:""}><b>${Number(d.slice(8,10))}</b>${escHtml(tagText(d,{weekday:"short"}))}</th>`; }).join("")}</tr>`;
+  const gruppen=[]; const gm=new Map();
+  DP.personen.forEach(p=>{ const k=p.abt||"-"; if(!gm.has(k)){ gm.set(k,[]); gruppen.push(k); } gm.get(k).push(p); });
+  const zeilen=gruppen.map(k=>{
+    const ps=gm.get(k), p0=ps[0], name=(S.lang==="id"?p0.abt_id:p0.abt_en)||k;
+    const zeiten=DPARB.map(c=>{ const z=DP.zeiten[k+"|"+c]; return z ? `${DPK[c]} ${z[0]}–${z[1]}` : ""; }).filter(Boolean).join(" · ");
+    return `<tr class="dpgrp"><th colspan="${tage.length+1}"><span class="dpgn">${escHtml(name)}<small>${escHtml(zeiten)}</small></span></th></tr>`
+      + ps.map(p=>`<tr><th class="dpn" title="${escHtml(p.name)}">${escHtml(dpName(p.name))}</th>${tage.map(d=>{ const b=dpZellBau(p,d);
+          return `<td class="${b.cls}" data-dpp="${escHtml(p.id)}" data-dpd="${d}" role="gridcell" aria-label="${escHtml(b.aria)}">${b.inner}</td>`; }).join("")}</tr>`).join("");
+  }).join("");
+  wrap.innerHTML=`<table class="dpt" role="grid"><thead>${kopf}</thead><tbody>${zeilen}</tbody></table>`;
+  wrap.scrollLeft=sx; wrap.scrollTop=sy;
+  /* Wochenleiste (Handy) */
+  const wt=$("#dp-wtxt"); if(wt) wt.textContent=tagText(dpWoche,{day:"numeric",month:"short"})+" – "+tagText(tagPlus(dpWoche,6),{day:"numeric",month:"short"});
+  /* Pinsel-Leiste: nur Laptop, nur Entwurf (Hilde K3: im veroeffentlichten Monat aendert ein Klick sofort fuer das Team) */
+  const tl=$("#dp-tools"), darfIrgend=DP.modus==="entwurf" && DP.personen.some(p=>p.darf);
+  if(tl){ tl.hidden=!(dpBreit() && darfIrgend);
+    if(!tl.hidden) tl.innerHTML=`<small>${escHtml(dpPinsel ? t.dpBrushOn.replace("{x}",DPK[dpPinsel]+" "+dpLang(dpPinsel)) : t.dpBrushT)}</small>`
+      + ["Mor","Day","Eve","off"].map(c=>`<button class="zk dp-${c}${dpPinsel===c?" an":""}" data-dppinsel="${c}" title="${escHtml(dpLang(c))}" aria-pressed="${dpPinsel===c}">${DPK[c]}</button>`).join("")
+      + (dpVoll() ? `<button class="zk" id="dp-repeat">${escHtml(t.dpRepeat)}</button>` : "")
+      + `<small>${escHtml(t.dpKeys)}</small>`; }
+  const lg=$("#dp-legende"); if(lg) lg.textContent=t.dpLegend;
+  const au=$("#dp-aus"); if(au) au.hidden=false;
+  const xb=$("#dp-excel");
+  if(xb){ xb.hidden=!(dpVoll() && dpBreit());   /* Lohn: nur Hendra, Nina, Michael, nur am Laptop (Elke Fund 2) */
+    const v=dpMonatPlus(DP.monat,-1).slice(0,8)+"21", b=DP.monat.slice(0,8)+"20", sp=xb.querySelector("span");
+    if(sp) sp.textContent=t.dpExcelL.replace("{a}",tagText(v,{day:"numeric",month:"short"})).replace("{b}",tagText(b,{day:"numeric",month:"short"})); }
+  dpSpeicherStand();
+}
+/* ---- Drucken: eigener Block direkt im body, nur er wird gedruckt ---- */
+function dpDrucken(){
+  if(!DP) return; const t=L(), id=S.lang==="id";
+  const tage=[]; for(let d=DP.monat; d<=DP.ende; d=tagPlus(d,1)) tage.push(d);
+  const we=d=>{ const w=new Date(d+"T00:00:00Z").getUTCDay(); return w===0||w===6; };
+  const gm=new Map(), reihe=[]; DP.personen.forEach(p=>{ const k=p.abt||"-"; if(!gm.has(k)){ gm.set(k,[]); reihe.push(k); } gm.get(k).push(p); });
+  /* Elke 28.11. Fund 1: Der Aushang darf nicht zeigen, wer krank war. Urlaub und Krank werden auf Papier EIN Zeichen
+     ("nicht da"), fuer alle, auch fuer die Leitung. Im Entwurf zaehlt die Abwesenheit (abw), nicht die geplante Schicht. */
+  const zellen=p=>tage.map(d=>{ const z=dpZelle(p,d); const c=(z.abw||z.c==="Leave"||z.c==="Sick")?"na":z.c;
+    return `<td class="c${c?" c-"+c:""}${we(d)?" we":""}">${escHtml(dpKurz(c))}${z.tm?"⇄":""}</td>`; }).join("");
+  const body=reihe.map(k=>gm.get(k).map((p,i)=>`<tr class="${i===0?"ab":""}"><td class="n">${escHtml(dpName(p.name))}</td><td class="r">${escHtml((id?p.abt_id:p.abt_en)||"")}</td>${zellen(p)}</tr>`).join("")).join("");
+  const zeitBlock=reihe.map(k=>{ const p0=gm.get(k)[0]; const z=DPARB.map(c=>{ const x=DP.zeiten[k+"|"+c]; return x?`${DPK[c]} ${x[0]}–${x[1]}`:""; }).filter(Boolean).join(", ");
+    return z?`<b>${escHtml((id?p0.abt_id:p0.abt_en)||k)}:</b> ${escHtml(z)}`:""; }).filter(Boolean).join("<br>");
+  /* Bruno N4: eigene Zeiten (Dilla, Wiwik 09-18) stehen auch auf dem Papier */
+  const eigen=DP.personen.map(p=>{ const z=DPARB.map(c=>{ const x=DP.eigen&&DP.eigen[p.id+"|"+c]; return x?`${DPK[c]} ${x[0]}–${x[1]}`:""; }).filter(Boolean).join(", ");
+    return z?`<b>${escHtml(dpName(p.name))}:</b> ${escHtml(z)}`:""; }).filter(Boolean).join("<br>");
+  const heute=new Date().toLocaleDateString(id?"id-ID":"en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Makassar"});
+  const pub=DP.veroeffentlicht_am?new Date(DP.veroeffentlicht_am).toLocaleDateString(id?"id-ID":"en-GB",{day:"numeric",month:"short",timeZone:"Asia/Makassar"}):"";
+  let el=$("#dp-druck"); if(!el){ el=document.createElement("div"); el.id="dp-druck"; document.body.appendChild(el); }
+  el.innerHTML=`<div class="pk"><b>THE GERMAN · ${escHtml(dpMonatName(DP.monat))}</b>${DP.modus==="entwurf"?`<span class="entwurf">${escHtml(t.dpDraftPrint)}</span>`:""}</div>
+    <table><thead><tr><th class="n"></th><th class="r"></th>${tage.map(d=>`<th class="${we(d)?"we":""}">${Number(d.slice(8,10))}<small>${escHtml(tagText(d,{weekday:"short"}))}</small></th>`).join("")}</tr></thead>
+    <tbody>${body}</tbody></table>
+    <div class="fuss"><div>${escHtml(t.dpLegendPrint)}</div><div><b>${escHtml(t.dpTimes)}</b><br>${zeitBlock}${eigen?"<br>"+eigen:""}</div>
+      <div>${escHtml(t.dpPaperFrom.replace("{d}",heute))}${pub?"<br>"+escHtml(t.dpPubBy.replace("{d}",pub)):""}</div></div>`;
+  document.body.classList.add("dpdruck");
+  const weg=()=>{ document.body.classList.remove("dpdruck"); window.removeEventListener("afterprint", weg); };
+  window.addEventListener("afterprint", weg);
+  try{ window.print(); }catch(e){}
+  setTimeout(weg, 60000);
+}
+/* ---- Excel fuer die Lohnabrechnung: 21. Vormonat bis 20. dieses Monats, was das Team sieht (live) ---- */
+async function dpExcel(){
+  if(!DP || !dpVoll()) return; const t=L(), m=DP.monat, vor=dpMonatPlus(m,-1);
+  const von=vor.slice(0,8)+"21", bis=m.slice(0,8)+"20", wer=me()&&me().id, lauf=dpLauf;
+  const b=$("#dp-excel"); if(b) b.disabled=true;
+  try{
+    const alt=await sbGet("rpc/dienstplan_monat_stand?p_monat="+vor);
+    if(lauf!==dpLauf || !(me()&&me().id===wer)) return;
+    const z=new Map(); [alt.live, DP.live].forEach(l=>(l||[]).forEach(a=>z.set(a[0]+"|"+a[1], a[2])));
+    const tage=[]; for(let d=von; d<=bis; d=tagPlus(d,1)) tage.push(d);
+    /* Bruno M5: wer seit dem 21. ausgetreten ist, gehoert trotzdem in die Abrechnung */
+    const leute=DP.personen.slice(); const ids=new Set(leute.map(p=>p.id));
+    [].concat(DP.ehemalige||[], alt.ehemalige||[]).forEach(p=>{ if(p && !ids.has(p.id)){ ids.add(p.id); leute.push(p); } });
+    const X=t.dpXls, q=v=>{ const s=String(v==null?"":v); return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+    const kopf=[X.name, X.dept, ...tage.map(d=>d.slice(8,10)+"."+d.slice(5,7)+"."), X.Mor, X.Day, X.Eve, X.Switch, X.off, X.Leave, X.Sick, X.worked];
+    const zeilen=leute.map(p=>{
+      const cs=tage.map(d=>z.get(p.id+"|"+d)||""); const n=c=>cs.filter(x=>x===c).length;
+      return [dpName(p.name), (S.lang==="id"?p.abt_id:p.abt_en)||p.abt||"", ...cs.map(c=>c==="off"?"-":(c==="Switch"?"SW":(c?(DPK[c]||c):""))),
+              n("Mor"), n("Day"), n("Eve"), n("Switch"), n("off"), n("Leave"), n("Sick"), n("Mor")+n("Day")+n("Eve")+n("Switch")];
+    });
+    const csv="﻿"+[kopf, ...zeilen].map(r=>r.map(q).join(",")).join("\r\n");
+    const datei=`roster_payroll_${von}_to_${bis}.csv`;
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    /* Elke Fund 2: kein Teilen-Menue (WhatsApp), die Datei wird nur am Laptop gespeichert */
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=datei; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    dpMeldung(t.dpExcelOk.replace("{f}",datei), true);
+  }catch(e){ if(lauf===dpLauf) dpMeldung(t.dpExcelFail); }
+  finally{ if(b) b.disabled=false; }
+}
+function dpZelleNeu(pid, d){ /* nur eine Zelle neu zeichnen (Malen) */
+  const td=document.querySelector(`#dp-wrap td[data-dpp="${CSS.escape(pid)}"][data-dpd="${d}"]`); if(!td || !DP) return;
+  const p=DP.personen.find(x=>x.id===pid); if(!p) return; const b=dpZellBau(p,d);
+  const sp=td.classList.contains("speichert"); td.className=b.cls+(sp?" speichert":""); td.innerHTML=b.inner; td.setAttribute("aria-label",b.aria);
+}
+function dpZelleKlasse(pid, d, cls, an){ const td=document.querySelector(`#dp-wrap td[data-dpp="${CSS.escape(pid)}"][data-dpd="${d}"]`); if(td) td.classList.toggle(cls, !!an); }
+function dpSpeicherStand(){ /* kleine Zeile im Status, solange geschrieben wird */
+  const st=$("#dp-status .dpst-t small"); if(!st) return;
+  let x=st.querySelector(".dpsv"); if(!x){ x=document.createElement("span"); x.className="dpsv"; st.appendChild(x); }
+  x.textContent = dpOffen ? " · "+L().dpSaving : "";
+}
+
+/* ---- Rueckgaengig (Hilde K3) und "die Person weiss es noch nicht" (Hilde K1) ---- */
+function dpUndoZeigen(u){
+  const t=L(), el=$("#dp-undo"); if(!el || !DP) return; dpUndoWeg(); dpUndo=u;
+  const p=DP.personen.find(x=>x.id===u.pid), nm=p?dpName(p.name):"";
+  const sag = u.live && u.d>=DP.heute && u.d<=tagPlus(DP.heute,1) ? " "+t.dpTellThem.replace(/\{name\}/g,nm) : "";
+  el.innerHTML=`<span>${escHtml(t.dpUndoTxt.replace("{name}",nm).replace("{d}",dpTagKurz(u.d)).replace("{a}",dpLang(u.alt)).replace("{b}",dpLang(u.neu)))}${sag?`<b>${escHtml(sag)}</b>`:""}</span>`
+    + (u.alt!=null ? `<button class="zk" id="dp-undo-btn">↶ ${escHtml(t.dpUndo)}</button>` : "");
+  el.hidden=false; dpUndoTimer=setTimeout(dpUndoWeg, sag?30000:10000);
+}
+function dpUndoWeg(){ clearTimeout(dpUndoTimer); dpUndoTimer=null; dpUndo=null; const el=$("#dp-undo"); if(el){ el.hidden=true; el.innerHTML=""; } }
+
+/* Schreiben: der Reihe nach (Kette). Sofort sichtbar. Bei Fehler oder Funkloch NICHT auf einen alten Wert zurueckdrehen
+   (Bruno H3 A1/A2: der war oft falsch), sondern den Monat neu vom Server laden und laut sagen, was passiert ist. */
+function dpSetzen(pid, d, code, grund, opt){
+  opt=opt||{}; if(!DP) return; const p=DP.personen.find(x=>x.id===pid); if(!p || !dpDarfZelle(p,d)) return;
+  const k=pid+"|"+d, alt=DP.z.get(k); if(alt && alt.c===code && !alt.tm) return;
+  if(d<DP.heute && !grund){ dpBlatt(pid,d); return; }   /* Vergangenheit: erst Grund waehlen (im Blatt) */
+  const lauf=dpLauf, wer=me()&&me().id, seq=(dpSeq.get(k)||0)+1, modus=DP.modus; dpSeq.set(k,seq); dpSchreibNr++;
+  DP.z.set(k, {c:code, tm:null}); dpZelleNeu(pid,d); dpZelleKlasse(pid,d,"speichert",true);
+  dpOffen++; dpSpeicherStand();
+  if(opt.undo) dpUndoZeigen({pid, d, alt:alt?alt.c:null, neu:code, grund:grund||null, live:modus==="live"});
+  dpKette=dpKette.then(()=>sbSend("rpc/dienstplan_zelle",{p_person:pid, p_tag:d, p_code:code, p_grund:grund||null}))
+    .then(r=>{ if(lauf!==dpLauf) return;
+      if(dpSeq.get(k)===seq) dpZelleKlasse(pid,d,"speichert",false);
+      /* Bruno M3: der Monat wurde inzwischen veroeffentlicht, diese Aenderung ging LIVE */
+      if(r && r.ort==="live" && modus==="entwurf"){ dpFehlerOffen=L().dpStale; dpNachladen=true; } })
+    .catch(e=>{ if(!(me()&&me().id===wer)) return;
+      const c=parseInt(String(e&&e.message),10);
+      dpFehlerOffen=dpFehlerText(e)+(c>=400?L().dpReloaded:""); dpMeldung(dpFehlerOffen); dpNachladen=true; })
+    .finally(()=>{ dpOffen=Math.max(0,dpOffen-1);
+      if(lauf!==dpLauf) return;
+      dpSpeicherStand();
+      if(!dpOffen){ if(dpNachladen && here()==="s-dpedit") dpLaden(DP_M,true); else if(DP && !dpMalt) dpZeichnen(); } });
+}
+
+/* Blatt (Handy: unten, Laptop: Fenster) */
+let dpBlattZiel=null;
+function dpBlatt(pid, d){
+  if(!DP) return; const t=L(), p=DP.personen.find(x=>x.id===pid); if(!p) return;
+  const z=dpZelle(p,d), ok=dpDarfZelle(p,d);
+  dpBlattZiel={pid,d};
+  $("#dpsh-t").textContent=dpName(p.name)+" · "+dpTagKurz(d);
+  let now=t.dpNow.replace("{x}", dpLang(z.c)+(dpZeit(p,z.c)?" "+dpZeit(p,z.c):""));
+  if(z.tm){ const o=DP.personen.find(x=>x.id===z.tm); if(o) now+=" · "+t.dpSwapped.replace("{x}",dpName(o.name)); }
+  if(z.abw) now+=" · "+t.dpAbwDraft;
+  if(z.offen) now+=" · "+t.dpSickOpen;
+  $("#dpsh-now").textContent = z.weg ? t.dpAway : now;
+  const why=$("#dpsh-why"), wt=ok?"":dpWarumNicht(p,d); if(why){ why.hidden=!wt || z.weg; why.textContent=wt; }
+  const gr=$("#dpsh-grund");
+  gr.hidden=!(ok && d<DP.heute);
+  if(!gr.hidden) gr.innerHTML=`<label style="display:block;margin-bottom:6px">${escHtml(t.dpWhy)}</label><select class="lvin" id="dpsh-gw"><option value="">${escHtml(t.dpWhyPick)}</option>${
+    Object.keys(t.dpGr).map(k=>`<option value="${k}">${escHtml(t.dpGr[k])}</option>`).join("")}</select>`;
+  $("#dpsh-codes").innerHTML = ok ? ["Mor","Day","Eve","off"].map(c=>`<button class="zk dp-${c}${z.c===c?" ist":""}" data-dpcode="${c}"><b>${DPK[c]} ${escHtml(dpLang(c))}</b>${dpZeit(p,c)?`<span>${dpZeit(p,c)}</span>`:""}</button>`).join("") : "";
+  /* Hilde K2: Krank laeuft ueber die Krankmeldung (Lohn, Brief, Urlaubszaehlung), nicht ueber "Off" oder "Swap" */
+  const sk=$("#dpsh-sick");
+  if(sk){ const zeig = ok && DPARB.includes(z.c) && !z.abw && !z.offen && d>=DP.heute;
+    sk.hidden=!zeig;
+    sk.innerHTML = !zeig ? "" : (dpVoll()
+      ? `<button class="zk dpsh-sickbtn" data-dpsick="1"><b>S ${escHtml(t.dpSickBtn)}</b><span>${escHtml(t.dpSickS)}</span></button>`
+      : `<p class="lverr">${escHtml(t.dpSickDilla)}</p>`); }
+  const sw=$("#dpsh-swap"); sw.hidden=!(ok && ["Mor","Day","Eve","off"].includes(z.c)); sw.textContent=t.dpSwap;
+  $("#dpsh-swaplist").hidden=true; $("#dpsh-swaplist").innerHTML="";
+  const msg=$("#dpsh-msg"); msg.hidden=true; msg.textContent="";
+  $("#dp-sheet").hidden=false;
+  const erster=$("#dpsh-codes .zk.ist")||$("#dpsh-codes .zk")||$("#dpsh-close"); if(erster) try{ erster.focus(); }catch(e){}
+}
+function dpBlattZu(){ $("#dp-sheet").hidden=true; dpBlattZiel=null; }
+function dpGrundGewaehlt(){ const g=$("#dpsh-gw"); return g ? g.value : null; }
+function dpSwapListe(){
+  const t=L(); if(!dpBlattZiel||!DP) return; const {pid,d}=dpBlattZiel; const p=DP.personen.find(x=>x.id===pid), mein=dpZelle(p,d).c;
+  /* Nur dieselbe Abteilung: eine Empfangskraft tauscht nicht mit einer Zahnaerztin (Server prueft es auch). */
+  const andere=DP.personen.filter(o=>o.id!==pid && o.abt===p.abt && dpDarfZelle(o,d)).map(o=>({o, c:dpZelle(o,d).c}))
+    .filter(x=>["Mor","Day","Eve","off"].includes(x.c) && x.c!==mein)
+    .sort((a,b)=>a.o.name.localeCompare(b.o.name));
+  const box=$("#dpsh-swaplist"); box.hidden=false;
+  box.innerHTML = andere.length ? andere.map(x=>`<button class="zk" data-dpswap="${escHtml(x.o.id)}"><span>${escHtml(dpName(x.o.name))}</span><b>${escHtml(DPK[x.c])} ${escHtml(dpLang(x.c))}</b></button>`).join("")
+    : `<p class="lverr">${escHtml(t.dpSwapNone)}</p>`;
+}
+async function dpTauschen(bid){
+  const t=L(); if(!dpBlattZiel||!DP) return; const {pid,d}=dpBlattZiel;
+  const a=DP.personen.find(x=>x.id===pid), b=DP.personen.find(x=>x.id===bid); if(!a||!b) return;
+  const ca=dpZelle(a,d).c, cb=dpZelle(b,d).c;
+  if(d<DP.heute && !dpGrundGewaehlt()){ const m=$("#dpsh-msg"); m.hidden=false; m.className="lverr bad"; m.textContent=t.dpErr.grund; return; }
+  let satz=t.dpSwapAsk.replace("{a}",dpName(a.name)).replace("{ca}",dpLang(cb)).replace("{b}",dpName(b.name)).replace("{cb}",dpLang(ca)).replace("{d}",dpTagKurz(d));
+  if(DP.modus==="live" && d>=DP.heute && d<=tagPlus(DP.heute,1)) satz+="\n\n"+t.dpTellBoth.replace("{a}",dpName(a.name)).replace("{b}",dpName(b.name));
+  if(!confirm(satz)) return;
+  if(dpOffen) await dpKette.catch(()=>{});
+  const m=$("#dpsh-msg");
+  try{ await sbSend("rpc/dienstplan_tauschen",{p_a:pid, p_b:bid, p_tag:d, p_grund:(d<DP.heute?dpGrundGewaehlt():"swap")}); }
+  catch(e){ const c=parseInt(String(e&&e.message),10);
+    if(c>=400){ m.hidden=false; m.className="lverr bad"; m.textContent=dpFehlerText(e); return; }
+    dpBlattZu(); dpFehlerOffen=dpFehlerText(e); await dpLaden(DP_M,true); return; }
+  dpBlattZu(); await dpLaden(DP_M);
+}
+async function dpVeroeffentlichen(){
+  const t=L(); if(!DP||DP.modus!=="entwurf") return; const mn=dpMonatName(DP.monat);
+  if(dpOffen){ dpMeldung(t.dpSaving); return; }
+  const nPr=(DP.pr&&DP.pr.liste.length)||0;
+  let frage=t.dpPubAsk.replace(/\{m\}/g,mn); if(nPr) frage+=t.dpPubWarn.replace("{n}",nPr);
+  if(!confirm(frage)) return;
+  const b=$("#dp-pub"); if(b) b.disabled=true;
+  try{ await sbSend("rpc/dienstplan_veroeffentlichen",{p_monat:DP.monat}); }
+  catch(e){ if(b) b.disabled=false; const s=dpServerText(e)||String(e&&e.message||""); const m=s.match(/unvollstaendig\s+(\d+)/);
+    const c=parseInt(String(e&&e.message),10);
+    if(m){ dpMeldung(t.dpPubMissing.replace("{n}",m[1])); return; }
+    if(s.indexOf("vergangen")===0){ dpMeldung(t.dpErr.vergangen_pub); return; }
+    if(!(c>=400)){ dpFehlerOffen=t.dpErr.unsure; await dpLaden(DP_M,true); return; }   /* Funkloch: nachsehen, was der Server hat */
+    dpMeldung(dpFehlerText(e)); return; }
+  await dpLaden(DP_M); dpMeldung(t.dpPubOk.replace("{m}",mn), true);
+}
+function dpPlanZeigen(){
+  const t=L(), box=$("#dp-plan"); if(!DP) return; const mn=dpMonatName(DP.monat);
+  const hatSheet=(DP.live||[]).some(a=>DPARB.includes(a[2]));
+  /* Wochen zum Wiederholen: die letzten 5 Montage vor diesem Monat (aus dem Live-Plan) */
+  const mo=[]; let x=montagVon(tagPlus(DP.monat,-1)); for(let i=0;i<5;i++){ mo.unshift(x); x=tagPlus(x,-7); }
+  box.innerHTML=`<div class="dpplan"><b>${escHtml(t.dpPlanQ.replace("{m}",mn))}</b>
+    ${hatSheet?`<button class="zk" data-dpstart="live" style="flex-direction:column;align-items:flex-start;gap:2px"><b>${escHtml(t.dpFromSheet)}</b><span style="font-size:13px;font-weight:500;opacity:.85">${escHtml(t.dpRec)}</span></button>`:""}
+    <button class="zk" id="dp-wochezeigen">${escHtml(t.dpFromWeek)}</button>
+    <div class="dpwochen" id="dp-wochen" hidden><span style="flex-basis:100%">${escHtml(t.dpFromWeekS)}</span>${
+      mo.map(m=>`<button class="zk" data-dpstart="woche" data-dpmo="${m}">${escHtml(tagText(m,{day:"numeric",month:"short"}))} – ${escHtml(tagText(tagPlus(m,6),{day:"numeric",month:"short"}))}</button>`).join("")}
+      <small style="flex-basis:100%">${escHtml(t.dpWeekHint)}</small></div>
+    <button class="zk" data-dpstart="leer">${escHtml(t.dpEmptyStart)}</button>
+    <button class="ghost" id="dp-plannein">${escHtml(t.dpCancel)}</button></div>`;
+  box.hidden=false;
+}
+async function dpStarten(art, montag, ersetzen){
+  const t=L(); if(!DP) return; const mn=dpMonatName(DP.monat);
+  if(dpOffen) await dpKette.catch(()=>{});
+  try{ await sbSend("rpc/dienstplan_entwurf_anlegen",{p_monat:DP.monat, p_art:art, p_quelle_montag:montag||null, p_ersetzen:!!ersetzen}); }
+  catch(e){ if(dpServerText(e)==="entwurf_da" && !ersetzen){ if(confirm(t.dpReplaceAsk.replace("{m}",mn)+t.dpOverwrite)) return dpStarten(art, montag, true); return; }
+    dpMeldung(dpFehlerText(e)); return; }
+  $("#dp-plan").hidden=true; await dpLaden(DP_M);
+}
+async function dpWocheWiederholen(){
+  const t=L(); if(!DP||DP.modus!=="entwurf") return;
+  /* Bruno M1: der Montag muss im Monat liegen (sonst kopiert der Server still nichts) */
+  let mo=montagVon(dpWahl ? dpWahl.d : (dpBreit() ? (DP.heute>DP.monat&&DP.heute<=DP.ende?DP.heute:DP.monat) : dpWoche));
+  while(mo<DP.monat) mo=tagPlus(mo,7);
+  if(tagPlus(mo,7)>DP.ende){ dpMeldung(t.dpRepeatLast); return; }
+  if(!confirm(t.dpRepeatAsk.replace("{d}",tagText(mo,{day:"numeric",month:"short"})).replace("{m}",dpMonatName(DP.monat))+t.dpOverwrite)) return;
+  if(dpOffen) await dpKette.catch(()=>{});
+  let n=0;
+  try{ n=await sbSend("rpc/dienstplan_woche_kopieren",{p_montag:mo}); }catch(e){ dpMeldung(dpFehlerText(e)); return; }
+  await dpLaden(DP_M); dpMeldung(t.dpCopied.replace("{n}",Number(n)||0), !!Number(n));
+}
+/* Hilde H5: zur ersten leeren Zelle springen */
+function dpZeigeZelle(pid, d){
+  if(!DP) return;
+  if(!dpBreit()){ dpWoche=montagVon(d); dpZeichnen(true); }
+  if(pid){ const alt=dpWahl; dpWahl={p:pid,d}; if(alt) dpZelleNeu(alt.p,alt.d); dpZelleNeu(pid,d); }
+  const td = pid ? document.querySelector(`#dp-wrap td[data-dpp="${CSS.escape(pid)}"][data-dpd="${d}"]`) : document.querySelector(`#dp-wrap th[data-dpkopf="${d}"]`);
+  if(td) td.scrollIntoView({block:"center",inline:"center",behavior:"smooth"});
+}
+function dpPruefListe(){
+  const t=L(), box=$("#dp-plan"); if(!DP||!DP.pr) return;
+  box.innerHTML=`<div class="dpplan"><b>${escHtml(t.dpChecks.replace("{n}",DP.pr.liste.length))}</b><small style="display:block;margin:-4px 0 10px">${escHtml(t.dpChecksS)}</small>${
+    DP.pr.liste.slice(0,40).map(x=>`<button class="zk" data-dpgehe="${escHtml((x.p||"")+"|"+x.d)}">${escHtml(x.text)}</button>`).join("")}
+    <button class="ghost" id="dp-plannein">${escHtml(t.dpClose)}</button></div>`;
+  box.hidden=false;
+}
+
+/* Klicks */
+document.addEventListener("click", e=>{
+  if(!e.target.closest) return;
+  if(here()!=="s-dpedit" && !e.target.closest("#dp-sheet")) return;
+  const t=L();
+  if(e.target.closest("#dp-mprev")){ dpLaden(dpMonatPlus(DP_M||dpStandard(),-1)); return; }
+  if(e.target.closest("#dp-mnext")){ dpLaden(dpMonatPlus(DP_M||dpStandard(),1)); return; }
+  /* Bruno M7: eine Woche, die ueber das Monatsende geht, wird in beiden Monaten ganz gezeigt */
+  if(e.target.closest("#dp-wprev")){ if(!DP) return;
+    if(dpWoche<DP.monat){ dpLaden(dpMonatPlus(DP.monat,-1)); return; }
+    dpWoche=tagPlus(dpWoche,-7); if(tagPlus(dpWoche,6)<DP.monat) dpLaden(dpMonatPlus(DP.monat,-1)); else dpZeichnen(); return; }
+  if(e.target.closest("#dp-wnext")){ if(!DP) return;
+    if(tagPlus(dpWoche,6)>DP.ende){ dpLaden(dpMonatPlus(DP.monat,1)); return; }
+    dpWoche=tagPlus(dpWoche,7); if(dpWoche>DP.ende) dpLaden(dpMonatPlus(DP.monat,1)); else dpZeichnen(); return; }
+  if(e.target.closest("#dp-wheute")){ const h=heuteISO(); dpWoche=montagVon(h); if(DP && h.slice(0,7)===DP.monat.slice(0,7)) dpZeichnen(); else dpLaden(h.slice(0,8)+"01"); return; }
+  if(e.target.closest("#dp-planbtn") || e.target.closest("#dp-neustart")){ dpPlanZeigen(); return; }
+  if(e.target.closest("#dp-plannein")){ $("#dp-plan").hidden=true; return; }
+  if(e.target.closest("#dp-wochezeigen")){ const w=$("#dp-wochen"); if(w) w.hidden=!w.hidden; return; }
+  const sb=e.target.closest("[data-dpstart]"); if(sb){ dpStarten(sb.dataset.dpstart, sb.dataset.dpmo||null, false); return; }
+  if(e.target.closest("#dp-pub")){ dpVeroeffentlichen(); return; }
+  if(e.target.closest("#dp-repeat")){ dpWocheWiederholen(); return; }
+  if(e.target.closest("#dp-print")){ dpDrucken(); return; }
+  if(e.target.closest("#dp-excel")){ dpExcel(); return; }
+  if(e.target.closest("#dp-showme")){ const l=dpLeerListe(); if(l.length) dpZeigeZelle(l[0].p, l[0].d); return; }
+  if(e.target.closest("#dp-checks")){ dpPruefListe(); return; }
+  const geh=e.target.closest("[data-dpgehe]"); if(geh){ const [pp,dd]=geh.dataset.dpgehe.split("|"); $("#dp-plan").hidden=true; dpZeigeZelle(pp||null, dd); return; }
+  if(e.target.closest("#dp-undo-btn")){ const u=dpUndo; dpUndoWeg(); if(u && u.alt!=null) dpSetzen(u.pid, u.d, u.alt, u.grund); return; }
+  const pin=e.target.closest("[data-dppinsel]"); if(pin){ dpPinsel = dpPinsel===pin.dataset.dppinsel ? null : pin.dataset.dppinsel; dpZeichnen(); return; }
+  /* Blatt */
+  if(e.target.closest("#dpsh-close") || e.target.id==="dp-sheet"){ dpBlattZu(); return; }
+  if(e.target.closest("[data-dpsick]") && dpBlattZiel){ dpKrankVorgabe=Object.assign({}, dpBlattZiel); dpBlattZu(); lvSecNaechste="req"; go("s-leave"); return; }
+  const cb=e.target.closest("[data-dpcode]");
+  if(cb && dpBlattZiel){ const {pid,d}=dpBlattZiel; let g=null;
+    if(d<DP.heute){ g=dpGrundGewaehlt(); if(!g){ const m=$("#dpsh-msg"); m.hidden=false; m.className="lverr bad"; m.textContent=t.dpErr.grund; return; } }
+    dpBlattZu(); dpSetzen(pid, d, cb.dataset.dpcode, g, {undo:true}); return; }
+  if(e.target.closest("#dpsh-swap")){ dpSwapListe(); return; }
+  const sw=e.target.closest("[data-dpswap]"); if(sw){ dpTauschen(sw.dataset.dpswap); return; }
+  /* Zelle */
+  const td=e.target.closest("#dp-wrap td[data-dpp]");
+  if(td){ const pid=td.dataset.dpp, d=td.dataset.dpd;
+    if(dpBreit()){
+      const alteWahl=dpWahl; dpWahl={p:pid,d};
+      if(alteWahl) dpZelleNeu(alteWahl.p, alteWahl.d); dpZelleNeu(pid,d);
+      if(dpPinsel && DP && DP.modus==="entwurf"){ if(!dpMalt) dpSetzen(pid,d,dpPinsel); return; }
+      if(alteWahl && alteWahl.p===pid && alteWahl.d===d) dpBlatt(pid,d);   /* zweiter Klick oeffnet */
+      return;
+    }
+    dpBlatt(pid,d); return; }
+});
+/* Malen mit gedrueckter Maus (nur Laptop, nur Entwurf, nur mit Pinsel) */
+document.addEventListener("mousedown", e=>{ if(here()!=="s-dpedit"||!dpPinsel||!dpBreit()||!DP||DP.modus!=="entwurf") return; const td=e.target.closest&&e.target.closest("#dp-wrap td[data-dpp]"); if(!td) return;
+  e.preventDefault(); dpMalt=true; dpWahl={p:td.dataset.dpp,d:td.dataset.dpd}; dpSetzen(td.dataset.dpp, td.dataset.dpd, dpPinsel); });
+document.addEventListener("mouseover", e=>{ if(!dpMalt||!dpPinsel) return; const td=e.target.closest&&e.target.closest("#dp-wrap td[data-dpp]"); if(td) dpSetzen(td.dataset.dpp, td.dataset.dpd, dpPinsel); });
+document.addEventListener("mouseup", ()=>{ if(dpMalt){ dpMalt=false; if(!dpOffen && DP) dpZeichnen(); } });
+/* Tasten wie in Excel (Laptop). Buchstaben setzen nur im Entwurf (Hilde K3: "Deo" tippen setzte D, E, off). */
+document.addEventListener("keydown", e=>{
+  if(here()!=="s-dpedit" || !DP) return;
+  if(!$("#dp-sheet").hidden){ if(e.key==="Escape"){ dpBlattZu(); e.preventDefault(); } return; }
+  if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if(e.key==="Escape"){ dpPinsel=null; dpWahl=null; dpZeichnen(); return; }
+  if(!dpWahl) return;
+  const k=e.key.toLowerCase(), map={m:"Mor",d:"Day",e:"Eve","0":"off","-":"off"};
+  if(map[k] && !e.metaKey && !e.ctrlKey && !e.altKey){ if(DP.modus!=="entwurf") return; e.preventDefault(); dpSetzen(dpWahl.p, dpWahl.d, map[k], null, {undo:true}); return; }
+  if(e.key==="Enter"){ e.preventDefault(); dpBlatt(dpWahl.p, dpWahl.d); return; }
+  const ps=DP.personen, tage=dpTage(); let pi=ps.findIndex(p=>p.id===dpWahl.p), di=tage.indexOf(dpWahl.d);
+  if(e.key==="ArrowRight") di=Math.min(tage.length-1,di+1); else if(e.key==="ArrowLeft") di=Math.max(0,di-1);
+  else if(e.key==="ArrowDown") pi=Math.min(ps.length-1,pi+1); else if(e.key==="ArrowUp") pi=Math.max(0,pi-1); else return;
+  e.preventDefault(); const alt=dpWahl; dpWahl={p:ps[pi].id, d:tage[di]}; dpZelleNeu(alt.p,alt.d); dpZelleNeu(dpWahl.p,dpWahl.d);
+  const td=document.querySelector(`#dp-wrap td[data-dpp="${CSS.escape(dpWahl.p)}"][data-dpd="${dpWahl.d}"]`); if(td) td.scrollIntoView({block:"nearest",inline:"nearest"});
+});
+let dpBreitWar=null;
+window.addEventListener("resize", ()=>{ const b=dpBreit(); if(here()==="s-dpedit" && DP && b!==dpBreitWar){ dpBreitWar=b; dpZeichnen(true); } });
+function dpLeeren(){ const fb=$("#dp-fehler"); if(fb){ fb.hidden=true; fb.innerHTML=""; } dpLauf++; DP=null; DP_M=null; dpWoche=null; dpPinsel=null; dpWahl=null; dpBlattZiel=null; dpKrankVorgabe=null;
+  dpFehlerOffen=""; dpNachladen=false; dpSeq=new Map(); dpUndoWeg();
+  const w=$("#dp-wrap"); if(w) w.innerHTML=""; const sh=$("#dp-sheet"); if(sh) sh.hidden=true; const st=$("#dp-status"); if(st) st.innerHTML="";
+  const pl=$("#dp-plan"); if(pl){ pl.hidden=true; pl.innerHTML=""; } dpMeldung("");
+  const dr=$("#dp-druck"); if(dr) dr.innerHTML=""; document.body.classList.remove("dpdruck"); const au=$("#dp-aus"); if(au) au.hidden=true; }
+
 /* ================= Mitteilungen (Web Push) ================= */
 function pushMoeglich(){ return !!(navigator.serviceWorker && window.PushManager && window.Notification); }
 function pushStandalone(){ return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone===true; }
@@ -5859,6 +6681,14 @@ async function fuelleCockpit(){
   if(grp)  grp.style.display  = lead ? "none" : "";
   { const gd=$("#guides"); if(gd) gd.style.display = lead ? "none" : ""; }   /* 27a: war Teil von #groups */
   startAnordnen();
+  /* Push-Links des Dienstplans (189/191): ?open=s-roster bzw. ?open=s-dpedit. Nur von der Startseite aus, einmal. */
+  { const op=new URLSearchParams(location.search).get("open");
+    if((op==="s-roster" || op==="s-dpedit") && me()){
+      /* erst wenn die Startseite steht (fuelleCockpit laeuft schon waehrend des Wechsels), dann einmal springen */
+      setTimeout(()=>{ const h=here(), m=me(); if(!m || (h!=="s-brief" && h!=="s-clock")) return;
+        if(new URLSearchParams(location.search).get("open")!==op) return;
+        try{ history.replaceState(null,"",location.pathname); }catch(e){}
+        go(op==="s-dpedit" && (m.lead || m.mgr) ? "s-dpedit" : "s-roster"); }, 0); } }
   /* Dienstplan-Woche: Hendra (Manager) ueber den Knopf, Nina/Micha ueber die Kachel. */
   /* Hendra 23.10. 16:16: "need the Roster feature for the staff". Jeder sieht
      die Woche; Krank/Urlaub erscheint fuer Nicht-Leitung nur als "off" (Server). */
@@ -9865,6 +10695,7 @@ function sitzungZuruecksetzen(){
        const dt=$("#dk-titel"); if(dt) dt.value=""; const df=$("#dk-file"); if(df) df.value="";
        const v=$("#viewer"); if(v && !v.hidden){ v.hidden=true; const im=$("#viewer-img"); if(im) im.removeAttribute("src"); const fr=$("#viewer-frame"); if(fr) fr.removeAttribute("src"); } pdfLeeren(); }catch(e){}
   try{ const ln=$("#lv-sec-n"); if(ln){ ln.hidden=true; ln.textContent=""; } }catch(e){}   /* Bruno 26b N2 */
+  try{ dpLeeren(); const re=$("#rs-edit"); if(re) re.hidden=true; }catch(e){}   /* Editor: nichts fuer die naechste Person */
   /* 27a: Uebergabe-Frage, Team-heute-Karte, Ninas Zahl und Vorfrage gehen nicht an die naechste Person */
   try{ const ht=$("#hoe-text"); if(ht){ ht.value=""; delete ht.dataset.hotext; delete ht.dataset.hoid; }
        const hm=$("#hoe-msg"); if(hm){ hm.hidden=true; hm.textContent=""; }
@@ -10408,6 +11239,12 @@ function go(id, push){
       efKennung=null; efSchluessel="";
     }
     if(istLeitung()){ efFuellen(); const el=$("#ef-liste"); if(el) el.innerHTML=""; efListeLaden().catch(()=>{}); }
+    /* Hilde K2: aus dem Dienstplan-Editor "Sick? Report it first": Person und Tag sind schon eingetragen */
+    if(dpKrankVorgabe && istLeitung()){ const v=dpKrankVorgabe; dpKrankVorgabe=null;
+      const eb=$("#ef-box"), ew=$("#ef-who"), f=$("#ef-from"), tt=$("#ef-to");
+      if(eb) eb.open=true; if(ew) ew.value=v.pid; if(f) f.value=v.d; if(tt) tt.value=v.d;
+      efArt="sick"; $$("[data-efk]").forEach(b=>b.classList.toggle("on", b.dataset.efk==="sick")); efRechnen();
+      setTimeout(()=>{ try{ eb && eb.scrollIntoView({block:"start"}); }catch(e){} }, 60); }
     /* Reine Leitung (Nina, Micha) sieht nur die Team-Uebersicht, nicht den
        eigenen Antrag/Krank (Dennis, 10.09.2026). Bildschirm + lv-chef bleiben. */
     const lp=$("#lv-personal"); if(lp) lp.hidden = !!(me() && me().lead && !me().mgr);
@@ -10426,7 +11263,9 @@ function go(id, push){
   if(id==="s-review"){ ladeReview().catch(()=>{}); ladeAufgabenUebersicht().catch(()=>{}); }
   if(id==="s-bday"){ ladeBday().catch(()=>{}); }
   if(id==="s-moodlist"){ ladeMoodListe().catch(()=>{}); }
-  if(id==="s-roster"){ rsVon=null; ladeRoster().catch(()=>{}); const ao=$("#am-open"); if(ao) ao.hidden=!istLeitung(); }
+  if(id==="s-roster"){ rsVon=null; ladeRoster().catch(()=>{}); const ao=$("#am-open"); if(ao) ao.hidden=!istLeitung(); dpDarfPruefen().catch(()=>{}); }
+  if(id==="s-dpedit"){ dpBreitWar=dpBreit(); if(!dpBreit()){ DP_M=null; dpWoche=null; } dpLaden().catch(()=>{}); }
+  if(id!=="s-dpedit"){ const sh=$("#dp-sheet"); if(sh) sh.hidden=true; dpPinsel=null; }
   if(id==="s-attmonth"){ amMonat=null; ladeAnwesenheitMonat().catch(()=>{}); }
   if(id==="s-away"){ ladeAbwesend(true).catch(()=>{}); }
   if(id==="s-report"){ zeichneTagesbericht().catch(()=>{}); }
