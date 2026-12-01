@@ -2421,7 +2421,7 @@ const T={
   ckRoster:"On duty today", ckAway:"Leave / sick today",
   awH:"Leave and sick today", awNone:"Nobody is on leave or sick today.", awRoster:"roster", awApp:"reported in the app", awSick:"Sick", awLeave:"Leave", awReq:"requested, not yet approved", awOffline:"No connection. Try again when you are online.",
   shToday:"Your shift today", shMor:"Morning", shDay:"Day", shEve:"Evening", shLeave:"Leave", shSick:"Sick", shSwitch:"Switch", shOff:"Day off",
-  rsH:"Roster", rsTileS:"Who works when, this week and next", rsToday:"This week", rsOff:"off", rsNone:"No roster for this week yet. Hendra fills the roster file in Drive, the app reads it every night.",
+  rsH:"Roster", rsTileS:"Who works when, this week and next", rsToday:"This week", rsOff:"off", rsNone:"No roster for this week yet. Hendra will publish it soon.",
   rsImpBad:"The app could not read the roster file", rsImpOld:"A month is not in the app yet", rsImpWarn:"Please check the roster file", rsImpOk:"The app read the roster file", rsImpNone:"no shifts read",
   rsImpUnk:"Not understood (counts as day off)", rsImpNote:"Note", rsImpRows:"entries",
   rsImpHow:"What to do", rsImpRetry:"Read the file again now", rsImpRetrying:"Reading the file \u2026 (up to 1 minute)",
@@ -2872,7 +2872,7 @@ const T={
   ckRoster:"Bertugas hari ini", ckAway:"Cuti / sakit hari ini",
   awH:"Cuti dan sakit hari ini", awNone:"Tidak ada yang cuti atau sakit hari ini.", awRoster:"jadwal", awApp:"dilaporkan di aplikasi", awSick:"Sakit", awLeave:"Cuti", awReq:"diajukan, belum disetujui", awOffline:"Tidak ada koneksi. Coba lagi saat online.",
   shToday:"Shift kamu hari ini", shMor:"Pagi", shDay:"Siang", shEve:"Sore", shLeave:"Cuti", shSick:"Sakit", shSwitch:"Tukar", shOff:"Libur",
-  rsH:"Jadwal kerja", rsTileS:"Siapa bertugas kapan, minggu ini dan depan", rsToday:"Minggu ini", rsOff:"libur", rsNone:"Belum ada jadwal untuk minggu ini. Hendra mengisi file jadwal di Drive, aplikasi membacanya setiap malam.",
+  rsH:"Jadwal kerja", rsTileS:"Siapa bertugas kapan, minggu ini dan depan", rsToday:"Minggu ini", rsOff:"libur", rsNone:"Belum ada jadwal untuk minggu ini. Hendra akan segera menerbitkannya.",
   rsImpBad:"Aplikasi tidak bisa membaca file jadwal", rsImpOld:"Ada bulan yang belum masuk ke aplikasi", rsImpWarn:"Mohon periksa file jadwal", rsImpOk:"File jadwal terbaca", rsImpNone:"tidak ada shift yang terbaca",
   rsImpUnk:"Tidak dikenali (dihitung libur)", rsImpNote:"Catatan", rsImpRows:"entri",
   rsImpHow:"Apa yang harus dilakukan", rsImpRetry:"Baca file lagi sekarang", rsImpRetrying:"Membaca file \u2026 (paling lama 1 menit)",
@@ -3371,7 +3371,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-01b";
+const APP_VERSION = "2026-12-01c";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -9015,7 +9015,7 @@ async function zeigeNotiz(){
   if(!b) return;
   if(!istLeitung()){ b.hidden=true; return; }
   b.hidden = TESTLAUF;
-  const el=$("#notiz-badge"); if(el) el.textContent = n;
+  const el=$("#notiz-badge"); if(el) el.textContent = (typeof n==="number") ? n : "\u2014";   /* 01.12.: nie ein leeres Feld */
 }
 async function ladeNotiz(){
   const t=L(), box=$("#rn-list"); if(!box) return;
