@@ -3451,7 +3451,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-02f";
+const APP_VERSION = "2026-12-02g";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -5162,10 +5162,11 @@ const SB = {
 let online = false;
 
 async function sbGet(pfad, zweiterVersuch){
+  const fuer=S.tokenFuer;   /* 02.12.: nie unter der Sitzung einer anderen Person wiederholen */
   const r = await fetch(SB.url+"/rest/v1/"+pfad, {
     headers: Object.assign({apikey:SB.key},
       S.token ? {Authorization:"Bearer "+S.token} : {})});
-  if(r.status===401 && !zweiterVersuch && await erneuereSitzung()){
+  if(r.status===401 && !zweiterVersuch && S.tokenFuer===fuer && await erneuereSitzung() && S.tokenFuer===fuer){
     return sbGet(pfad, true);       // siehe Kommentar bei sbSend
   }
   if(!r.ok) throw new Error(r.status);
@@ -5246,6 +5247,7 @@ async function sbSend(pfad, koerper, methode, extra, zweiterVersuch){
   if(demoAktiv() && /rpc\/(anwesenheit_loeschen|anwesenheit_korrigieren|aufgabe_kommentieren|tagesbericht_speichern|tagesbericht_gesehen|urlaub|krank|attest|pin_zuruecksetzen|zimmer|starte|einchecken|auschecken|haengt_erledigt|geburtstag_setzen|geburtstag_loeschen|geburtstag_extern_setzen|geburtstag_extern_loeschen|aufgabe_erstellen|aufgabe_erledigen|aufgabe_loeschen|aufgabe_foto_setzen|beleg_hinzufuegen|beleg_loeschen|leitung_nachricht|chat_hinzufuegen|chat_erledigt|raum_notiz_hinzufuegen|raum_notiz_erledigt|wareneingang_hinzufuegen|artikel_hinzufuegen|artikel_deaktivieren|wareneingang_neu_uebernehmen|wareneingang_neu_verwerfen|wareneingang_abgeglichen|sammelrechnung_hinzufuegen|profilfoto_setzen|profilfoto_loeschen|person_anlegen|person_entfernen|person_zurueckholen|bericht_schreiben|bericht_gesehen|tagescheck_speichern|tagescheck_senden|tagescheck_gesehen|tagescheck_loeschen|abwesenheit_eintragen|ankuendigung_senden|ankuendigung_gelesen|ankuendigung_zuruecknehmen)/.test(pfad)){
     return null;
   }
+  const fuer=S.tokenFuer;   /* 02.12.: Ayus Meldung nie unter Dillas Sitzung wiederholen */
   const r = await mitZeitlimit(fetch(SB.url+"/rest/v1/"+pfad, {
     method: methode||"POST",
     headers: Object.assign({
@@ -5258,7 +5260,7 @@ async function sbSend(pfad, koerper, methode, extra, zweiterVersuch){
      aber nicht neu geladen. Wer morgens einsteigt und um zehn etwas
      abhaken will, bekam "kein Netz" - eine Meldung, die luegt, denn das
      Netz war da. Wir erneuern still und versuchen es genau einmal noch. */
-  if(r.status===401 && !zweiterVersuch && await erneuereSitzung()){
+  if(r.status===401 && !zweiterVersuch && S.tokenFuer===fuer && await erneuereSitzung() && S.tokenFuer===fuer){
     return sbSend(pfad, koerper, methode, extra, true);
   }
   if(!r.ok) throw new Error(r.status+" "+await r.text());
@@ -5661,25 +5663,36 @@ function setState(w){
    gemeinsamen in-flight-Promise warten alle auf dasselbe Ergebnis, statt sich
    gegenseitig den Token zu verbrennen. */
 let _erneuerung = null;
+/* 02.12.2026 (Bruno 02f Fund 1 und Nebenfund):
+   - Jeder Wartende wartet hoechstens 20 s. Vorher hing bei totem Netz alles, was auf die Erneuerung wartet, bis zum Neustart.
+   - Die Anfrage selbst laeuft weiter: kommt die Antwort spaet, gilt sie noch. Der Schluessel ist beim Server sonst
+     schon verbraucht und die Person floege raus. Nach 60 s darf ein neuer Versuch starten.
+   - Eine spaete Antwort gilt NUR, wenn noch dieselbe Person mit demselben Schluessel angemeldet ist. Sonst bekam
+     Dilla Ayus Sitzung, und ihre Haken kamen als Ayu an. */
 function erneuereSitzung(){
   /* Ohne Besitzer keine Erneuerung: sonst entsteht "Token da, Besitzer null"
      (Bruno 8. Runde, Nebenbefund Te). */
   if(!S.refresh || !S.tokenFuer) return Promise.resolve(false);
-  if(_erneuerung) return _erneuerung;
-  _erneuerung = (async () => {
-    try{
-      const r = await fetch(SB.url+"/auth/v1/token?grant_type=refresh_token",{
-        method:"POST", headers:{apikey:SB.key,"Content-Type":"application/json"},
-        body: JSON.stringify({refresh_token:S.refresh})});
-      if(!r.ok) throw new Error(r.status);
-      const d = await r.json();
-      if(!d.access_token) throw new Error("keine Sitzung");
-      S.token=d.access_token; S.refresh=d.refresh_token; S.tokenFuer=(typeof p!=="undefined"&&p&&p.id)?p.id:S.tokenFuer; save();
-      return true;
-    }catch(e){ return false; }
-    finally { _erneuerung = null; }
-  })();
-  return _erneuerung;
+  const fuer=S.tokenFuer, schluessel=S.refresh;
+  if(!_erneuerung || _erneuerung.fuer!==fuer || _erneuerung.schluessel!==schluessel || Date.now()-_erneuerung.seit>60000){
+    const lauf={fuer, schluessel, seit:Date.now()};
+    lauf.p = (async () => {
+      try{
+        const r = await fetch(SB.url+"/auth/v1/token?grant_type=refresh_token",{
+          method:"POST", headers:{apikey:SB.key,"Content-Type":"application/json"},
+          body: JSON.stringify({refresh_token:schluessel})});
+        if(!r.ok) throw new Error(r.status);
+        const d = await r.json();
+        if(!d.access_token) throw new Error("keine Sitzung");
+        if(S.tokenFuer!==fuer || S.refresh!==schluessel) return false;
+        S.token=d.access_token; S.refresh=d.refresh_token; save();
+        return true;
+      }catch(e){ return false; }
+      finally { if(_erneuerung===lauf) _erneuerung = null; }
+    })();
+    _erneuerung = lauf;
+  }
+  return mitZeitlimit(_erneuerung.p, 20000).catch(()=>false);
 }
 
 /* Beim Start: Kennt dieses Geraet schon jemanden? Dann direkt rein.
@@ -8601,7 +8614,8 @@ function profilfotoGewaehlt(file){
   /* Bruno 134 Fund 1: Fehler rot (.bad), sonst liest er sich wie der graue
      Hinweissatz darunter. Fund 8: Sperre schon bei der Auswahl, nicht erst
      nach dem Verkleinern. */
-  const sag=(txt,art)=>{ if(msg){ msg.className="lverr"+(art==="gut"?" good":art==="schlecht"?" bad":""); msg.textContent=txt; } };
+  const nochIch=()=>!!(me() && m && me().id===m.id);
+  const sag=(txt,art)=>{ if(msg && nochIch()){ msg.className="lverr"+(art==="gut"?" good":art==="schlecht"?" bad":""); msg.textContent=txt; } };
   if(!file || !m || fotoLaeuft) return;
   if(demoAktiv()){ sag(t.fotoDemo, "schlecht"); return; }
   fotoLaeuft=true;
@@ -8618,6 +8632,7 @@ function profilfotoGewaehlt(file){
       sag(t.fotoWait);
       try{
         await fotoAufraeumen;
+        if(!nochIch()){ fotoLaeuft=false; return; }   /* Bruno 02f Fund 2: inzwischen ist jemand anderes dran */
         const pfad = m.id + "/" + Math.random().toString(36).slice(2,10) + ".jpg";
         const lade=()=>mitZeitlimit(fetch(SB.url+"/storage/v1/object/profilfotos/"+pfad, {
           method:"POST",
