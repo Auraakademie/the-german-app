@@ -63,10 +63,10 @@
     --ink:#FFFFFF; --ink-2:rgba(255,255,255,.76); --ink-3:rgba(255,255,255,.58);
     --gold-hi:#DDBF86; --gold:#C6A15B; --gold-lo:#B08C4B;
     --gold-ink:#C6A15B;
-    --ok:#7CB893; --on-ok:#1F3A2A;
+    --ok:#7CB893; --on-ok:#1F3A2A; --warn:#F08E7A; --on-warn:#141413;
     --hair:rgba(255,255,255,.13); --hair-gold:rgba(198,161,91,.30);
     --edge:rgba(198,161,91,.26); --edge-hi:rgba(198,161,91,.50);
-    --glow:rgba(198,161,91,.14); --shadow:rgba(0,0,0,.30); --sheen:rgba(255,255,255,.08);
+    --glow:rgba(198,161,91,.08); --shadow:rgba(0,0,0,.30); --sheen:rgba(255,255,255,.08);
     --page:#141413;
   }
   :root[data-mode="light"]{
@@ -82,10 +82,10 @@
        Die Klinik hat sich ohnehin fuer die dunkle Fassung entschieden, hell ist
        der Ausweichweg fuer grelles Tageslicht am Empfangstresen. */
     --gold-ink:#7E6229;
-    --ok:#3F7A5C; --on-ok:#FFFFFF;
+    --ok:#3F7A5C; --on-ok:#FFFFFF; --warn:#A33A2A; --on-warn:#FFFFFF;
     --hair:rgba(45,45,44,.16); --hair-gold:rgba(168,135,63,.34);
     --edge:rgba(168,135,63,.28); --edge-hi:rgba(168,135,63,.50);
-    --glow:rgba(198,161,91,.20); --shadow:rgba(45,45,44,.12); --sheen:rgba(255,255,255,.9);
+    --glow:rgba(198,161,91,.15); --shadow:rgba(45,45,44,.12); --sheen:rgba(255,255,255,.9);
     --page:#E7E1D5;
   }
 
@@ -322,9 +322,9 @@
   .step.done .num{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
   .step.done .st{color:var(--ink-2);text-decoration:line-through}
   /* 151: Schritt ging nicht. Erledigt, aber nicht gemacht: Kreuz statt Haken. */
-  .step.nope .num{background:#c98a2e;border-color:#c98a2e;color:#fff}
+  .step.nope .num{background:var(--warn);border-color:var(--warn);color:var(--on-warn)}
   .step.nope .st{text-decoration:none}
-  .nopewhy{font-size:13px;color:#c98a2e;font-weight:600;margin-top:6px}
+  .nopewhy{font-size:13px;color:var(--warn);font-weight:600;margin-top:6px}
   .stepno{margin-top:8px;padding:8px 12px;min-height:40px;border:1px solid var(--hair);border-radius:10px;
           background:transparent;color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer}
   .nopebox{margin-top:8px;display:flex;flex-direction:column;gap:6px;cursor:default}
@@ -482,7 +482,7 @@
     font-family:"TG Text",system-ui,sans-serif;font-weight:600}
   .lverr{margin:10px 0 0;font-size:14px;min-height:1.2em;
     font-family:"TG Text",system-ui,sans-serif;color:var(--ink-2)}
-  .lverr.bad{color:#C4553B}
+  .lverr.bad{color:var(--warn)}
   .lverr.good{color:var(--ok)}
   .tkgrp{margin:20px 0 6px;padding-left:10px;border-left:3px solid var(--gold-ink);font-weight:700;font-size:16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
   .tkgrp small{font-weight:500;font-size:13px;opacity:.75}
@@ -491,14 +491,14 @@
   /* Vom Scan geschaetzter Betrag: sichtbar anders, bis jemand ihn anfasst. */
   .lvin.blguess{background:#FFF4D6;border-color:#E6C200}
   .pinrst{background:none;border:1px solid rgba(0,0,0,.18);border-radius:8px;
-  padding:5px 10px;font-size:12px;color:#5b6b6a;margin-right:10px;cursor:pointer}
+  padding:5px 10px;font-size:12px;color:var(--ink-2);margin-right:10px;cursor:pointer}
 .ver{text-align:center;font-size:11px;opacity:.35;margin-top:26px;letter-spacing:1px}
 .rvfix{display:flex;gap:8px;margin-top:8px;align-items:center}
 .rvfix .lvin{flex:1;min-width:0}
 .pinrst.pinneu{background:#2e7d6b;color:#fff;border-color:#2e7d6b;
   font-weight:700;font-size:15px;letter-spacing:2px}
 .pinrst:active{background:rgba(0,0,0,.06)}
-.lvitem .warn{display:block;margin-top:3px;color:#c98a2e;font-weight:600}
+.lvitem .warn{display:block;margin-top:3px;color:var(--warn);font-weight:600}
 .lvcert{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;cursor:pointer}
 .lvcert input{width:20px;height:20px;accent-color:#2e7d6b}
 .lvitem{display:flex;align-items:center;gap:12px;padding:14px 16px;
@@ -751,7 +751,7 @@
        border-left:1px solid var(--hair);user-select:none;-webkit-user-select:none}
   .dpz.gesperrt{cursor:default}
   .dpz.leer{background:repeating-linear-gradient(90deg, transparent 0 3px, var(--hair) 3px 4px) bottom/100% 1px no-repeat}
-  .dpz.wahl{outline:3px solid var(--gold-ink);outline-offset:-3px;z-index:1}
+  .dpz.wahl{outline:3px solid #FFFFFF;outline-offset:-3px;box-shadow:inset 0 0 0 5px #141413 !important;z-index:1}   /* Bruno 02e Fund 3: heller und dunkler Ring, Gold verschwand auf Day und Mor */
   .dpz.speichert{opacity:.55}
   .dpz .tm{position:absolute;top:2px;right:3px;font-size:10px;font-weight:600}
   :root[data-mode="light"] .dp-Mor{background:#F2E9D6;color:#2D2D2C}
@@ -1451,7 +1451,7 @@
         <button class="pinrst" id="sk-cert-btn">&#128206; <span data-t="lvCertAdd"></span></button>
         <input type="file" id="sk-cert-input" accept="image/*,application/pdf" style="display:none">
         <p class="lverr" id="sk-cert-name" hidden style="margin:6px 0 0"></p>
-        <p class="lverr" id="sk-cert-pending" hidden style="margin:6px 0 0;color:#c98a2e"></p>
+        <p class="lverr" id="sk-cert-pending" hidden style="margin:6px 0 0;color:var(--warn)"></p>
         <p class="lverr" data-t="lvCertHint" style="margin:8px 0 0;opacity:.8"></p>
 
         <button class="bigcheck" id="sk-send"><span class="bx"></span><span data-t="lvSickSend"></span></button>
@@ -3451,7 +3451,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-02e";
+const APP_VERSION = "2026-12-02f";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -4246,9 +4246,9 @@ async function ladeRoster(){
     const letzter=st&&st[0], gut=st&&st.find(x=>x.zeilen>0);
     const wann=x=>new Date(x.gemacht_am).toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
     const teile=[];
-    if(letzter && !(letzter.zeilen>0)){ teile.push(t.rsFail.replace("{wann}",wann(letzter)).replace("{grund}", letzter.fehler||"?")); ft.style.color="#c98a2e"; }
+    if(letzter && !(letzter.zeilen>0)){ teile.push(t.rsFail.replace("{wann}",wann(letzter)).replace("{grund}", letzter.fehler||"?")); ft.style.color="var(--warn)"; }
     if(gut) teile.push(t.rsSource+" "+wann(gut));
-    if(letzter && letzter.unbekannt){ teile.push(t.rsUnknown+" "+letzter.unbekannt); ft.style.color="#c98a2e"; }
+    if(letzter && letzter.unbekannt){ teile.push(t.rsUnknown+" "+letzter.unbekannt); ft.style.color="var(--warn)"; }
     if(letzter && letzter.zeilen>0 && letzter.fehler) teile.push(t.rsNote+" "+letzter.fehler);
     ft.textContent=teile.join(" \u00b7 ");
   }catch(e){}
@@ -8580,6 +8580,7 @@ function tkFotoGewaehlt(file){
    Pfad per profilfoto_setzen eintragen, dann ueberall neu zeichnen.
    Nichts stumm: jeder Fehlweg endet in einer Meldung neben dem Knopf. */
 let fotoLaeuft=false;
+let fotoAufraeumen=Promise.resolve();   /* Bruno 02e Fund 1: das alte Aufraeumen darf ein schon neu gewaehltes Foto nie loeschen */
 /* 198 (Micha 02.12.2026): Supabase laesst die Datenbank keine Dateien mehr loeschen. Die App loescht sie selbst
    ueber die Storage-Schnittstelle: eigener Ordner, Leitung/Manager alle (Regeln 134). Wirft bei jedem Fehler. */
 async function fotoDateienWeg(pid, ausser){
@@ -8616,6 +8617,7 @@ function profilfotoGewaehlt(file){
       if(!b){ kaputt(); return; }
       sag(t.fotoWait);
       try{
+        await fotoAufraeumen;
         const pfad = m.id + "/" + Math.random().toString(36).slice(2,10) + ".jpg";
         const lade=()=>mitZeitlimit(fetch(SB.url+"/storage/v1/object/profilfotos/"+pfad, {
           method:"POST",
@@ -8629,7 +8631,7 @@ function profilfotoGewaehlt(file){
         if(!up.ok) throw new Error("upload "+up.status);
         await sbSend("rpc/profilfoto_setzen", {p_path:pfad});
         m.foto=pfad; fotoMerken(m); sag(t.fotoDone, "gut");
-        fotoDateienWeg(m.id, pfad).catch(()=>{});   /* altes Foto; klappt es nicht, raeumt der naechste Wechsel auf */
+        fotoAufraeumen=fotoDateienWeg(m.id, pfad).catch(()=>{});   /* altes Foto; klappt es nicht, raeumt der naechste Wechsel auf */
       }catch(e){ sag(t.fotoFail, "schlecht"); }
       fotoLaeuft=false;
     }, "image/jpeg", 0.75);
@@ -8652,6 +8654,7 @@ async function profilfotoWeg(){
   if(demoAktiv()){ sag(t.fotoDemo, "schlecht"); return; }
   fotoLaeuft=true; sag(t.fotoWait2);
   try{
+    await fotoAufraeumen;
     await fotoDateienWeg(m.id, null);   /* erst die Datei: "entfernt" heisst wirklich weg */
     await sbSend("rpc/profilfoto_loeschen", {p_person:m.id});
     m.foto=""; fotoMerken(m); sag(t.fotoRemoved, "gut");
@@ -10928,7 +10931,7 @@ function sitzungZuruecksetzen(){
   try{ tkAllesFestmachen(); }catch(e){}   /* 27b H2: letzte Chance, bevor die Sitzung wechselt */
   hoeFuer=null;
   /* Bruno 02.12.2026 (02d, Fund 1, alt): Der Stempel der Vorperson geht nie an die Naechste. Sonst tippt sie
-     "Clock in", sieht "All saved", und es wird nichts gesendet. Ihr eigener Stand kommt vom Server (tg-shift). */
+     "Clock in", sieht "All saved", und es wird nichts gesendet. Ihr eigener Stempel entsteht mit ihrem "Clock in". */
   S.started=null; S.startedAt=null;
   try{ umsatzWeg(); }catch(e){}
   try{ umLeeren(); }catch(e){}   /* 172 (Elke N6): Statistik nie im Speicher fuer die naechste Person */
