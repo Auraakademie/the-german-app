@@ -2665,10 +2665,16 @@ const T={
   wePhoto:"Photo of delivery note / invoice", weSave:"Save",
   weErr:"Pick a product or type a new one.",
   wePhotoFail:"The photo did not upload. Nothing saved. Please try again.",
+  saveFail:"Not saved. Please check the internet and try again.",
+  saveUnsure:"Bad internet: not sure it was saved. Please check before you enter it again.",
+  vgLost:"For {n}: {w} was not saved. Please tell {n} to do it again in the app.",
+  vgUnsure:"For {n}: not sure if {w} was saved (bad internet). Please tell {n} to check.",
+  vgPhoto:"For {n}: the task was sent, but without the photo. Please tell {n}.",
+  vgGoods:"the delivery", vgReceipt:"the invoice", vgTask:"the task", vgFile:"the file",
   chCatNone:"— pick one (optional) —", chDocNone:"— no doctor —",
   chCats:{ask_doctor:"Ask the doctor",waiting_doctor:"Waiting for the doctor",waiting_patient:"Waiting for the patient",other:"Other"},
   tkPhoto:"Add photo", tkPhotoWait:"Sending photo…", tkWhoPick:"Loading names…",
-  tkPhotoFail:"Task sent, but the photo did not upload. Please try again later.",
+  tkPhotoFail:"The task was sent, but without the photo.",
   tkPhotoBad:"That photo could not be read. Please take a new one.",
   fotoChange:"Change photo", fotoWait:"Uploading photo…", fotoDone:"Photo updated",
   fotoFail:"The photo did not upload. Please try again when you have internet.",
@@ -3131,10 +3137,16 @@ const T={
   wePhoto:"Foto surat jalan / tagihan", weSave:"Simpan",
   weErr:"Pilih produk atau ketik yang baru.",
   wePhotoFail:"Foto gagal terunggah. Belum tersimpan. Coba lagi.",
+  saveFail:"Belum tersimpan. Mohon periksa internet dan coba lagi.",
+  saveUnsure:"Internet buruk: belum pasti tersimpan. Mohon periksa dulu sebelum mengisi lagi.",
+  vgLost:"Untuk {n}: {w} tidak tersimpan. Mohon sampaikan ke {n} supaya diulang di aplikasi.",
+  vgUnsure:"Untuk {n}: belum pasti {w} tersimpan (internet buruk). Mohon sampaikan ke {n} supaya diperiksa.",
+  vgPhoto:"Untuk {n}: tugas sudah terkirim, tetapi tanpa foto. Mohon beri tahu {n}.",
+  vgGoods:"barang masuk", vgReceipt:"faktur", vgTask:"tugas", vgFile:"file",
   chCatNone:"— pilih (opsional) —", chDocNone:"— tanpa dokter —",
   chCats:{ask_doctor:"Tanya dokter",waiting_doctor:"Menunggu dokter",waiting_patient:"Menunggu pasien",other:"Lainnya"},
   tkPhoto:"Tambah foto", tkPhotoWait:"Mengirim foto…", tkWhoPick:"Memuat nama…",
-  tkPhotoFail:"Tugas terkirim, tetapi foto gagal terunggah. Coba lagi nanti.",
+  tkPhotoFail:"Tugas sudah terkirim, tetapi tanpa foto.",
   tkPhotoBad:"Foto tidak bisa dibaca. Silakan ambil foto baru.",
   fotoChange:"Ganti foto", fotoWait:"Mengupload foto…", fotoDone:"Foto sudah diganti",
   fotoFail:"Foto gagal diupload. Coba lagi kalau sudah ada internet.",
@@ -3451,7 +3463,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-02g";
+const APP_VERSION = "2026-12-02h";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -5161,14 +5173,41 @@ const SB = {
 };
 let online = false;
 
+/* Ein Vorgang mit mehreren Schritten (Datei hochladen, dann eintragen) gehoert der Person, die ihn begonnen hat
+   (Bruno 02g Alt-Fund 1): Ayus Wareneingang wurde unter Dilla gebucht, weil Dilla sich waehrend des Hochladens
+   anmeldete. Der Vorgang merkt sich den Zugang seiner Person und wird darunter zu Ende gebracht. */
+function vorgang(){
+  const m=me(), id=m&&m.id; let zugang=S.tokenFuer===id ? S.token : null;
+  const dran=()=>!!id && !!me() && me().id===id && (!S.tokenFuer || S.tokenFuer===id);
+  return { name:(m&&m.n)||"", dran,
+    zugang:()=>{ if(dran() && S.token) zugang=S.token; return zugang; },
+    erneuern:async()=>dran() && await erneuereSitzung() && dran(),
+    /* Hochladen unter der Person des Vorgangs, mit Zeitlimit. Storage antwortet bei abgelaufenem Zugang mit 400. */
+    async hoch(ziel, typ, blob, extra){
+      const lade=()=>mitZeitlimit(fetch(SB.url+"/storage/v1/object/"+ziel, {method:"POST",
+        headers:Object.assign({apikey:SB.key, Authorization:"Bearer "+this.zugang(), "Content-Type":typ}, extra||{}), body:blob}), 120000);
+      let r=await lade(); if(!r.ok && await this.erneuern()) r=await lade();
+      return r; } };
+}
+/* Nicht gespeichert, und inzwischen ist jemand anderes dran: nie still, mit Namen. */
+function vorgangVerloren(v, was, satz){ const t=L(); try{ alert(t[satz||"vgLost"].replace(/\{n\}/g, v.name).replace("{w}", t[was]||"")) }catch(e){} }
+/* Warum ging das Speichern schief? Ohne Antwort vom Server ist offen, ob er schon gespeichert hat. "Not saved" waere
+   dann gelogen und fuehrte zu doppelten Eintraegen (Rosa 02.12.). */
+function speicherFehler(e, eingabe){
+  const m=String(e&&e.message||"");
+  if(/^4(?!01|08|29)\d\d /.test(m)) return eingabe;
+  return /^(4\d\d|500|503) /.test(m) || navigator.onLine===false ? "saveFail" : "saveUnsure";
+}
+
 async function sbGet(pfad, zweiterVersuch){
-  const fuer=S.tokenFuer;   /* 02.12.: nie unter der Sitzung einer anderen Person wiederholen */
-  const r = await fetch(SB.url+"/rest/v1/"+pfad, {
+  const fuer=S.tokenFuer, zugang=S.token;   /* 02.12.: nie unter der Sitzung einer anderen Person wiederholen */
+  const r = await mitZeitlimit(fetch(SB.url+"/rest/v1/"+pfad, {
     headers: Object.assign({apikey:SB.key},
-      S.token ? {Authorization:"Bearer "+S.token} : {})});
+      zugang ? {Authorization:"Bearer "+zugang} : {})}), 30000);   /* Bruno 02g Alt-Fund 3: ohne Grenze hing das Wiederverbinden */
   if(r.status===401 && !zweiterVersuch && S.tokenFuer===fuer && await erneuereSitzung() && S.tokenFuer===fuer){
     return sbGet(pfad, true);       // siehe Kommentar bei sbSend
   }
+  if(r.status===401) sitzungTot(fuer, zugang);
   if(!r.ok) throw new Error(r.status);
   return r.json();
 }
@@ -5238,7 +5277,7 @@ let POST = [];
 try{ POST = JSON.parse(localStorage.getItem("tg-post")||"[]") }catch(e){}
 const postSichern = () => { try{ localStorage.setItem("tg-post", JSON.stringify(POST)) }catch(e){} };
 
-async function sbSend(pfad, koerper, methode, extra, zweiterVersuch){
+async function sbSend(pfad, koerper, methode, extra, zweiterVersuch, v){   /* v = vorgang() */
   /* Vorfuehrmodus: KEIN schreibender Aufruf geht durch. Das ist die harte
      Sperre, damit Dennis alles vorfuehren kann - auch Genehmigen oder
      PIN-Zuruecksetzen - ohne dass real jemand ausgesperrt wird oder ein
@@ -5247,12 +5286,12 @@ async function sbSend(pfad, koerper, methode, extra, zweiterVersuch){
   if(demoAktiv() && /rpc\/(anwesenheit_loeschen|anwesenheit_korrigieren|aufgabe_kommentieren|tagesbericht_speichern|tagesbericht_gesehen|urlaub|krank|attest|pin_zuruecksetzen|zimmer|starte|einchecken|auschecken|haengt_erledigt|geburtstag_setzen|geburtstag_loeschen|geburtstag_extern_setzen|geburtstag_extern_loeschen|aufgabe_erstellen|aufgabe_erledigen|aufgabe_loeschen|aufgabe_foto_setzen|beleg_hinzufuegen|beleg_loeschen|leitung_nachricht|chat_hinzufuegen|chat_erledigt|raum_notiz_hinzufuegen|raum_notiz_erledigt|wareneingang_hinzufuegen|artikel_hinzufuegen|artikel_deaktivieren|wareneingang_neu_uebernehmen|wareneingang_neu_verwerfen|wareneingang_abgeglichen|sammelrechnung_hinzufuegen|profilfoto_setzen|profilfoto_loeschen|person_anlegen|person_entfernen|person_zurueckholen|bericht_schreiben|bericht_gesehen|tagescheck_speichern|tagescheck_senden|tagescheck_gesehen|tagescheck_loeschen|abwesenheit_eintragen|ankuendigung_senden|ankuendigung_gelesen|ankuendigung_zuruecknehmen)/.test(pfad)){
     return null;
   }
-  const fuer=S.tokenFuer;   /* 02.12.: Ayus Meldung nie unter Dillas Sitzung wiederholen */
+  const fuer=S.tokenFuer, zugang=v ? v.zugang() : S.token;   /* 02.12.: Ayus Meldung nie unter Dillas Sitzung wiederholen */
   const r = await mitZeitlimit(fetch(SB.url+"/rest/v1/"+pfad, {
     method: methode||"POST",
     headers: Object.assign({
       apikey: SB.key, "Content-Type":"application/json"
-    }, extra||{}, S.token ? {Authorization:"Bearer "+S.token} : {}),
+    }, extra||{}, zugang ? {Authorization:"Bearer "+zugang} : {}),
     body: koerper===undefined ? undefined : JSON.stringify(koerper)
   }), 30000);   /* Bruno 15: kein Knopf bleibt ewig grau */
   /* Bruno 4: Der Zugangsschluessel laeuft nach einer Stunde ab. Erneuert
@@ -5260,9 +5299,10 @@ async function sbSend(pfad, koerper, methode, extra, zweiterVersuch){
      aber nicht neu geladen. Wer morgens einsteigt und um zehn etwas
      abhaken will, bekam "kein Netz" - eine Meldung, die luegt, denn das
      Netz war da. Wir erneuern still und versuchen es genau einmal noch. */
-  if(r.status===401 && !zweiterVersuch && S.tokenFuer===fuer && await erneuereSitzung() && S.tokenFuer===fuer){
-    return sbSend(pfad, koerper, methode, extra, true);
+  if(r.status===401 && !zweiterVersuch && (v ? await v.erneuern() : (S.tokenFuer===fuer && await erneuereSitzung() && S.tokenFuer===fuer))){
+    return sbSend(pfad, koerper, methode, extra, true, v);
   }
+  if(r.status===401) sitzungTot(fuer, zugang);
   if(!r.ok) throw new Error(r.status+" "+await r.text());
   /* Gefunden am 14.08.2026: Diese Zeile las immer JSON. Beim Anlegen antwortet
      der Server aber mit "201 angelegt" und LEEREM Text, wenn kein Rueckgabe-
@@ -5288,6 +5328,7 @@ function melde(art, daten){
   if(!me()){ setTimeout(()=>{ NAV=[]; go("s-login", false); showBack(); try{ alert(L().ankOkErr) }catch(_){} }, 0); return; }   /* danach: der Klick springt sonst zurueck */
   POST.push({art, daten, who: me().id}); postSichern();
   leerePostausgang();
+  setTimeout(()=>{ if(POST.length) setState("warten") }, 3000);   /* Bruno 02g Alt-Fund 3: nie "All saved", solange etwas liegt */
 }
 
 let amSenden=false;
@@ -5663,6 +5704,16 @@ function setState(w){
    gemeinsamen in-flight-Promise warten alle auf dasselbe Ergebnis, statt sich
    gegenseitig den Token zu verbrennen. */
 let _erneuerung = null;
+let sitzungEnde = null;   /* Zugang, dessen Erneuerung der Server endgueltig abgelehnt hat */
+/* Erneuerung endgueltig abgelehnt UND Zugang abgelehnt: die Person braucht ihren PIN. Vorher blieb sie scheinbar
+   angemeldet, und alles sammelte sich still auf dem Handy. Der Postausgang bleibt liegen und geht nach dem PIN raus.
+   Gefragt wird von der Uebersicht aus, nie mitten in einer Eingabe (sitzungNachholen). */
+function sitzungTot(fuer, zugang){
+  if(!zugang || sitzungEnde!==zugang || S.token!==zugang || S.tokenFuer!==fuer) return;
+  S.token=null; S.refresh=null; S.tokenFuer=null; sitzungEnde=null; pinMaskeAngeboten=false; save();
+  setState("warten");
+  setTimeout(()=>{ sitzungNachholen().catch(()=>{}) }, 0);
+}
 /* 02.12.2026 (Bruno 02f Fund 1 und Nebenfund):
    - Jeder Wartende wartet hoechstens 20 s. Vorher hing bei totem Netz alles, was auf die Erneuerung wartet, bis zum Neustart.
    - Die Anfrage selbst laeuft weiter: kommt die Antwort spaet, gilt sie noch. Der Schluessel ist beim Server sonst
@@ -5681,7 +5732,20 @@ function erneuereSitzung(){
         const r = await fetch(SB.url+"/auth/v1/token?grant_type=refresh_token",{
           method:"POST", headers:{apikey:SB.key,"Content-Type":"application/json"},
           body: JSON.stringify({refresh_token:schluessel})});
-        if(!r.ok) throw new Error(r.status);
+        if(!r.ok){
+          /* Bruno 02g Alt-Fund 2: Sagt der Server ausdruecklich, dass es diese Sitzung nicht mehr gibt, hilft kein
+             weiterer Versuch. Merken; abgemeldet wird erst, wenn auch der Zugang abgelehnt wird (sitzungTot).
+             Alles andere (Netz, 429, 5xx, Hotel-WLAN) ist voruebergehend und aendert nichts. */
+          const txt = r.status>=400 && r.status<500 && r.status!==429 ? await r.text().catch(()=>"") : "";
+          if(/refresh_token_(not_found|already_used)|session_(not_found|expired)|user_(banned|not_found)|invalid refresh token/i.test(txt)
+             && S.tokenFuer===fuer && S.refresh===schluessel){
+            /* Zweites Fenster auf demselben Handy? Dann liegt dort schon der neue Schluessel. */
+            let n=null; try{ n=JSON.parse(localStorage.getItem(KEY)||"null") }catch(e){}
+            if(n && n.tokenFuer===fuer && n.token && n.refresh && n.refresh!==schluessel){ S.token=n.token; S.refresh=n.refresh; return true; }
+            sitzungEnde = S.token;
+          }
+          throw new Error(r.status);
+        }
         const d = await r.json();
         if(!d.access_token) throw new Error("keine Sitzung");
         if(S.tokenFuer!==fuer || S.refresh!==schluessel) return false;
@@ -8525,6 +8589,7 @@ async function aufgabeSenden(){
     if(!(tag>=1 && tag<=31)){ msg.textContent=t.tkDayErr; return; }
   }
   tkSending=true; if(btn) btn.disabled=true;
+  const v=vorgang(), foto=tkPhotoBlob;
   try{
     const anGruppe = wer.startsWith("g:"), mehrere = !anGruppe && gewaehlt.length > 1;
     const koerper = anGruppe ? {p_group:wer.slice(2), p_text:text, p_mode:tkMode}
@@ -8532,26 +8597,24 @@ async function aufgabeSenden(){
                            : {p_assigned:wer, p_text:text, p_mode:tkMode};
     if(tag) koerper.p_day=tag;
     if(tkMode==="weekly") koerper.p_weekday=tkWochentag;
-    const neu = await sbSend(anGruppe ? "rpc/aufgabe_erstellen_gruppe" : mehrere ? "rpc/aufgabe_erstellen_mehrere" : "rpc/aufgabe_erstellen", koerper);
+    const neu = await sbSend(anGruppe ? "rpc/aufgabe_erstellen_gruppe" : mehrere ? "rpc/aufgabe_erstellen_mehrere" : "rpc/aufgabe_erstellen", koerper, undefined, undefined, undefined, v);
     /* neu = die neue Aufgaben-ID (die Funktion gibt sie zurueck). Damit das
        Foto ihr zugeordnet wird. Im Demo-Modus ist neu null -> kein Upload. */
     const id = (typeof neu==="string") ? neu : (neu && neu.id);
     let fotoOk=true;
-    if(id && tkPhotoBlob){
-      msg.className="lverr"; msg.textContent=t.tkPhotoWait;
+    if(id && foto){
+      if(v.dran()){ msg.className="lverr"; msg.textContent=t.tkPhotoWait; }
       try{
         const pfad = id + "/" + Math.random().toString(36).slice(2) + ".jpg";
-        const up = await fetch(SB.url+"/storage/v1/object/task-photos/"+pfad, {
-          method:"POST",
-          headers:{ apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":"image/jpeg" },
-          body: tkPhotoBlob });
-        if(up.ok){ await sbSend("rpc/aufgabe_foto_setzen", {p_task:id, p_path:pfad}); }
+        const up = await v.hoch("task-photos/"+pfad, "image/jpeg", foto);
+        if(up.ok){ await sbSend("rpc/aufgabe_foto_setzen", {p_task:id, p_path:pfad}, undefined, undefined, undefined, v); }
         else { fotoOk=false; }
       }catch(e){ fotoOk=false; }
     }
     tkSending=false; if(btn) btn.disabled=false;
     /* Bruno-Fund 2: Foto-Upload nicht stumm scheitern lassen. Aufgabe steht,
        aber der Nutzer erfaehrt, dass das Bild nicht ankam. */
+    if(!v.dran()){ if(!fotoOk) vorgangVerloren(v, "", "vgPhoto"); return; }
     if(!fotoOk){ try{ alert(t.tkPhotoFail) }catch(e){} }
     msg.className="lverr good"; msg.textContent=t.tkSent;
     /* Bruno 132 (Fund 3): Nur die Leitung sieht auf s-review etwas. Alle
@@ -8560,6 +8623,7 @@ async function aufgabeSenden(){
     go(istLeitung() ? "s-review" : "s-brief");
   }catch(e){
     tkSending=false; if(btn) btn.disabled=false;
+    if(!v.dran()){ vorgangVerloren(v, "vgTask", speicherFehler(e,"")==="saveUnsure"?"vgUnsure":"vgLost"); return; }
     msg.className="lverr"; msg.textContent=t.tkErr;
   }
 }
@@ -8596,11 +8660,12 @@ let fotoLaeuft=false;
 let fotoAufraeumen=Promise.resolve();   /* Bruno 02e Fund 1: das alte Aufraeumen darf ein schon neu gewaehltes Foto nie loeschen */
 /* 198 (Micha 02.12.2026): Supabase laesst die Datenbank keine Dateien mehr loeschen. Die App loescht sie selbst
    ueber die Storage-Schnittstelle: eigener Ordner, Leitung/Manager alle (Regeln 134). Wirft bei jedem Fehler. */
-async function fotoDateienWeg(pid, ausser){
+async function fotoDateienWeg(pid, ausser, vg){
   if(!pid || demoAktiv()) return 0;
+  const v=vg||vorgang();
   const ruf=(weg,art,k)=>mitZeitlimit(fetch(SB.url+"/storage/v1/object/"+weg, {method:art,
-    headers:{apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":"application/json"}, body:JSON.stringify(k)}), 15000);
-  const sicher=async(weg,art,k)=>{ let r=await ruf(weg,art,k); if(!r.ok && await erneuereSitzung()) r=await ruf(weg,art,k);
+    headers:{apikey:SB.key, Authorization:"Bearer "+v.zugang(), "Content-Type":"application/json"}, body:JSON.stringify(k)}), 15000);
+  const sicher=async(weg,art,k)=>{ let r=await ruf(weg,art,k); if(!r.ok && await v.erneuern()) r=await ruf(weg,art,k);
     if(!r.ok) throw new Error("storage "+r.status); return r.json(); };
   const liste=await sicher("list/profilfotos","POST",{prefix:pid, limit:100});
   const weg=(Array.isArray(liste)?liste:[]).filter(d=>d && d.name).map(d=>pid+"/"+d.name).filter(n=>n!==ausser);
@@ -8634,19 +8699,11 @@ function profilfotoGewaehlt(file){
         await fotoAufraeumen;
         if(!nochIch()){ fotoLaeuft=false; return; }   /* Bruno 02f Fund 2: inzwischen ist jemand anderes dran */
         const pfad = m.id + "/" + Math.random().toString(36).slice(2,10) + ".jpg";
-        const lade=()=>mitZeitlimit(fetch(SB.url+"/storage/v1/object/profilfotos/"+pfad, {
-          method:"POST",
-          headers:{ apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":"image/jpeg" },
-          body:b }), 30000);
-        let up=await lade();
-        /* Bruno 134 Fund 5: Storage antwortet bei abgelaufenem Token nicht
-           mit 401, sondern 400. Wie beim Krankschein: bei jedem Fehlschlag
-           einmal mit erneuerter Sitzung. */
-        if(!up.ok && await erneuereSitzung()) up=await lade();
+        const v=vorgang(), up=await v.hoch("profilfotos/"+pfad, "image/jpeg", b);
         if(!up.ok) throw new Error("upload "+up.status);
-        await sbSend("rpc/profilfoto_setzen", {p_path:pfad});
+        await sbSend("rpc/profilfoto_setzen", {p_path:pfad}, undefined, undefined, undefined, v);
         m.foto=pfad; fotoMerken(m); sag(t.fotoDone, "gut");
-        fotoAufraeumen=fotoDateienWeg(m.id, pfad).catch(()=>{});   /* altes Foto; klappt es nicht, raeumt der naechste Wechsel auf */
+        if(nochIch()) fotoAufraeumen=fotoDateienWeg(m.id, pfad).catch(()=>{});   /* altes Foto; klappt es nicht, raeumt der naechste Wechsel auf */
       }catch(e){ sag(t.fotoFail, "schlecht"); }
       fotoLaeuft=false;
     }, "image/jpeg", 0.75);
@@ -8657,21 +8714,25 @@ function profilfotoGewaehlt(file){
 /* Nach Wechsel oder Loeschen: Liste im Geraet merken, ueberall neu zeichnen. */
 function fotoMerken(m){
   try{ localStorage.setItem("tg-people", JSON.stringify(PEOPLE.map(p=>Object.assign({}, p, {img:undefined})))) }catch(e){}
-  const mf=$("#me-face"); if(mf) mf.innerHTML=avatarHtml(m);
-  const fw=$("#btn-foto-weg"); if(fw) fw.hidden=!(m.foto || (m.img && m.foto!==""));
+  const dran=!!(me() && me().id===m.id);   /* hat inzwischen jemand anderes angemeldet, bleibt deren Bild */
+  const mf=$("#me-face"); if(mf && dran) mf.innerHTML=avatarHtml(m);
+  const fw=$("#btn-foto-weg"); if(fw && dran) fw.hidden=!(m.foto || (m.img && m.foto!==""));
   renderPeople();
 }
 /* "Remove photo" (134, Elke): eigenes Foto weg, auch ein eingebautes. */
 async function profilfotoWeg(){
   const t=L(), m=me(), msg=$("#foto-msg");
-  const sag=(txt,art)=>{ if(msg){ msg.className="lverr"+(art==="gut"?" good":art==="schlecht"?" bad":""); msg.textContent=txt; } };
+  const nochIch=()=>!!(me() && m && me().id===m.id);
+  const sag=(txt,art)=>{ if(msg && nochIch()){ msg.className="lverr"+(art==="gut"?" good":art==="schlecht"?" bad":""); msg.textContent=txt; } };
   if(!m || fotoLaeuft) return;
   if(demoAktiv()){ sag(t.fotoDemo, "schlecht"); return; }
   fotoLaeuft=true; sag(t.fotoWait2);
   try{
     await fotoAufraeumen;
-    await fotoDateienWeg(m.id, null);   /* erst die Datei: "entfernt" heisst wirklich weg */
-    await sbSend("rpc/profilfoto_loeschen", {p_person:m.id});
+    if(!nochIch()){ fotoLaeuft=false; return; }
+    const v=vorgang();
+    await fotoDateienWeg(m.id, null, v);   /* erst die Datei: "entfernt" heisst wirklich weg */
+    await sbSend("rpc/profilfoto_loeschen", {p_person:m.id}, undefined, undefined, undefined, v);
     m.foto=""; fotoMerken(m); sag(t.fotoRemoved, "gut");
   }catch(e){ sag(t.fotoRemoveFail, "schlecht"); }
   fotoLaeuft=false;
@@ -8757,11 +8818,8 @@ function neueUuid(){
   const h=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");
   return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
 }
-async function unterlageHochladen(pfad, w){
-  if(!tokenGueltig()) await erneuereSitzung();
-  const lade=()=>mitZeitlimit(fetch(SB.url+"/storage/v1/object/unterlagen/"+pfad, {method:"POST",
-    headers:{apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":w.mime, "x-upsert":"false"}, body:w.blob}), 120000);
-  let r=await lade(); if(r.status===401 && await erneuereSitzung()) r=await lade();
+async function unterlageHochladen(pfad, w, v){
+  const r=await v.hoch("unterlagen/"+pfad, w.mime, w.blob, {"x-upsert":"false"});
   if(!r.ok){ let code=r.status; try{ const j=await r.json(); if(j && j.statusCode) code=j.statusCode; }catch(e){}   /* Bruno N9 */
     throw new Error("upload "+code); }
 }
@@ -8907,18 +8965,18 @@ async function dkSpeichern(){
   if(!dkDatei){ msg.className="lverr bad"; msg.textContent=t.dkNoFile; return; }
   if(!dkFuer.size){ msg.className="lverr bad"; msg.textContent=t.dkNoFor; return; }
   dkSendet=true; if(btn) btn.disabled=true; msg.className="lverr"; msg.textContent=t.dkUploading;
-  const fuer=me().id, lauf=dkLauf;
+  const fuer=me().id, lauf=dkLauf, v=vorgang(), wer=[...dkFuer];
   try{
     const w=await unterlageVorbereiten(dkDatei);
     const pfad="dok/"+neueUuid()+"."+w.ext;
-    await unterlageHochladen(pfad, w);
-    await sbSend("rpc/dokument_anlegen", {p_titel:titel, p_pfad:pfad, p_mime:w.mime, p_groesse:w.blob.size, p_fuer:[...dkFuer]});
+    await unterlageHochladen(pfad, w, v);
+    await sbSend("rpc/dokument_anlegen", {p_titel:titel, p_pfad:pfad, p_mime:w.mime, p_groesse:w.blob.size, p_fuer:wer}, undefined, undefined, undefined, v);
     if(me() && me().id===fuer && lauf===dkLauf){
       $("#dk-titel").value=""; dkDatei=null; dkFuer=new Set(); const fi=$("#dk-file"); if(fi) fi.value="";
       const fn=$("#dk-file-name"); if(fn) fn.textContent="";
       msg.className="lverr good"; msg.textContent=t.dkSaved; ladeDokumente();
     }
-  }catch(e){ if(me() && me().id===fuer){ msg.className="lverr bad"; msg.textContent=dkFehlerText(e); } }
+  }catch(e){ if(me() && me().id===fuer){ msg.className="lverr bad"; msg.textContent=dkFehlerText(e); } else vorgangVerloren(v, "vgFile", !/^(upload|gross|typ|bild)/.test(String(e&&e.message||"")) && speicherFehler(e,"")==="saveUnsure"?"vgUnsure":"vgLost"); }
   finally{ dkSendet=false; if(btn) btn.disabled=false; }
 }
 async function dkLoeschen(id){
@@ -8942,14 +9000,14 @@ async function cgAnhangGewaehlt(file){
   const t=L(), m=$("#cg-p-file-msg"); if(!file || !m || cgAnSendet || !cgStand) return;
   if(TESTLAUF || demoAktiv()){ m.className="lverr bad"; m.textContent=t.lvGetDemo; return; }
   cgAnSendet=true; m.className="lverr"; m.textContent=t.dkUploading;
-  const fuer=me()&&me().id, monat=cgPlanMonat();
+  const fuer=me()&&me().id, monat=cgPlanMonat(), v=vorgang();
   try{
     const w=await unterlageVorbereiten(file);
     const pfad="chal/"+monat.slice(0,7)+"/"+neueUuid()+"."+w.ext;
-    await unterlageHochladen(pfad, w);
-    await sbSend("rpc/challenge_anhang_setzen", {p_monat:monat, p_pfad:pfad, p_mime:w.mime});
+    await unterlageHochladen(pfad, w, v);
+    await sbSend("rpc/challenge_anhang_setzen", {p_monat:monat, p_pfad:pfad, p_mime:w.mime}, undefined, undefined, undefined, v);
     if(me() && me().id===fuer){ m.className="lverr good"; m.textContent=(cgPlanPlus>0?t.cgFileSavedLater:t.cgFileSaved); const d=$("#cg-p-file-del"); if(d) d.hidden=false; cgAnhangZeigen(); }
-  }catch(e){ if(me() && me().id===fuer){ m.className="lverr bad"; m.textContent=dkFehlerText(e); } }
+  }catch(e){ if(me() && me().id===fuer){ m.className="lverr bad"; m.textContent=dkFehlerText(e); } else vorgangVerloren(v, "vgFile", !/^(upload|gross|typ|bild)/.test(String(e&&e.message||"")) && speicherFehler(e,"")==="saveUnsure"?"vgUnsure":"vgLost"); }
   finally{ cgAnSendet=false; const fi=$("#cg-p-file"); if(fi) fi.value=""; }
 }
 async function cgAnhangWeg(){
@@ -9072,30 +9130,27 @@ async function belegSpeichern(){
   /* Ein Beleg braucht mindestens ein Foto ODER eine Notiz, sonst ist er leer. */
   if(!belegPhotoBlob && note.trim().length<2){ msg.textContent=t.blErr; return; }
   belegSending=true; if(btn) btn.disabled=true;
-  let pfad=null;
+  const v=vorgang(), foto=demoAktiv()?null:belegPhotoBlob, pdf=belegDateiTyp==="pdf";
+  const daten={p_kind:belegKind, p_category:cat, p_amount:isNaN(amt)?null:amt, p_note:note, p_photo:null, p_on_day:day};
+  let fehler=null;
   try{
     /* Foto hochladen. Im Demo NICHT (sonst verwaiste Datei im Bucket, Bruno 2).
        Bruno 1: Bei einem Finanzbeleg IST das Foto der Inhalt. Scheitert der
        Upload (z.B. Zugang nach 1h abgelaufen), Sitzung erneuern + einmal
        wiederholen; klappt es dann immer noch nicht, laut warnen und NICHT
        speichern, damit kein bildloser Beleg entsteht. */
-    if(belegPhotoBlob && !demoAktiv()){
-      const pdf = belegDateiTyp==="pdf";
+    if(foto){
       const p = Math.random().toString(36).slice(2)+(pdf?".pdf":".jpg");
-      const typ = pdf ? "application/pdf" : "image/jpeg";
-      const ziel = SB.url+"/storage/v1/object/belege/"+p;
-      let up = await fetch(ziel, {method:"POST", headers:{apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":typ}, body:belegPhotoBlob});
-      if(!up.ok && await erneuereSitzung()){
-        up = await fetch(ziel, {method:"POST", headers:{apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":typ}, body:belegPhotoBlob});
-      }
-      if(up.ok){ pfad=p; }
-      else{ belegSending=false; if(btn) btn.disabled=false; try{ alert(t.blPhotoFail) }catch(e){} return; }
+      let up=null; try{ up=await v.hoch("belege/"+p, pdf?"application/pdf":"image/jpeg", foto); }catch(e){}
+      if(up && up.ok) daten.p_photo=p; else fehler="blPhotoFail";
     }
-    await sbSend("rpc/beleg_hinzufuegen", {p_kind:belegKind, p_category:cat,
-      p_amount: isNaN(amt)?null:amt, p_note:note, p_photo:pfad, p_on_day:day});
-    belegSending=false; if(btn) btn.disabled=false;
-    go("s-belege");
-  }catch(e){ belegSending=false; if(btn) btn.disabled=false; msg.textContent=t.blErr; }
+    if(!fehler) await sbSend("rpc/beleg_hinzufuegen", daten, undefined, undefined, undefined, v);
+  }catch(e){ fehler=speicherFehler(e, "blErr"); }
+  belegSending=false; if(btn) btn.disabled=false;
+  if(!v.dran()){ if(fehler) vorgangVerloren(v, "vgReceipt", fehler==="saveUnsure"?"vgUnsure":"vgLost"); return; }
+  if(!fehler){ if(here()==="s-belegneu") go("s-belege"); return; }
+  if(fehler==="blPhotoFail"){ try{ alert(L()[fehler]) }catch(e){} return; }
+  msg.className="lverr bad"; msg.textContent=L()[fehler];
 }
 
 async function belegLoeschen(id){
@@ -9463,25 +9518,23 @@ async function weSpeichern(){
   if(!weArtikel && !(weNeu && neuName.trim().length>=1)){ msg.className="lverr"; msg.textContent=t.weErr; return; }
   const lieferant=($("#we-lieferant")||{}).value||"";
   weSending=true; if(btn) btn.disabled=true;
-  let pfad=null;
+  /* Alles VOR dem Hochladen festhalten: danach kann schon das Formular der naechsten Person offen sein. */
+  const v=vorgang(), foto=demoAktiv()?null:wePhotoBlob;
+  const daten={p_artikel: weArtikel, p_neu_name: weArtikel?null:neuName, p_lieferant: lieferant, p_sammel: weSammel, p_note: null, p_photo: null};
+  let fehler=null;
   try{
-    /* Foto hochladen (wie beim Beleg: bei abgelaufener Sitzung einmal erneuern). */
-    if(wePhotoBlob && !demoAktiv()){
+    if(foto){
       const p = Math.random().toString(36).slice(2)+".jpg";
-      const ziel = SB.url+"/storage/v1/object/wareneingang/"+p;
-      let up = await fetch(ziel, {method:"POST", headers:{apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":"image/jpeg"}, body:wePhotoBlob});
-      if(!up.ok && await erneuereSitzung()){
-        up = await fetch(ziel, {method:"POST", headers:{apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":"image/jpeg"}, body:wePhotoBlob});
-      }
-      if(up.ok){ pfad=p; }
-      else{ weSending=false; if(btn) btn.disabled=false; try{ alert(t.wePhotoFail) }catch(e){} return; }
+      let up=null; try{ up=await v.hoch("wareneingang/"+p, "image/jpeg", foto); }catch(e){}
+      if(up && up.ok) daten.p_photo=p; else fehler="wePhotoFail";
     }
-    await sbSend("rpc/wareneingang_hinzufuegen", {
-      p_artikel: weArtikel, p_neu_name: weArtikel?null:neuName,
-      p_lieferant: lieferant, p_sammel: weSammel, p_note: null, p_photo: pfad });
-    weSending=false; if(btn) btn.disabled=false;
-    go("s-brief");
-  }catch(e){ weSending=false; if(btn) btn.disabled=false; msg.className="lverr"; msg.textContent=t.weErr; }
+    if(!fehler) await sbSend("rpc/wareneingang_hinzufuegen", daten, undefined, undefined, undefined, v);
+  }catch(e){ fehler=speicherFehler(e, "weErr"); }
+  weSending=false; if(btn) btn.disabled=false;
+  if(!v.dran()){ if(fehler) vorgangVerloren(v, "vgGoods", fehler==="saveUnsure"?"vgUnsure":"vgLost"); return; }
+  if(!fehler){ if(here()==="s-weneu") go("s-brief"); return; }
+  if(fehler==="wePhotoFail"){ try{ alert(L()[fehler]) }catch(e){} return; }
+  msg.className="lverr bad"; msg.textContent=L()[fehler];
 }
 
 
@@ -10383,11 +10436,18 @@ function krankscheinGewaehlt(file){
 }
 /* Wartende Krankscheine der angemeldeten Person nachreichen: beim Oeffnen
    des Urlaubsbildschirms und wenn das Netz zurueckkommt. */
+let certLaeuft=false;
 async function krankscheineNachreichen(){
+  if(certLaeuft) return;   /* ein langsames Hochladen wurde sonst alle 30 s noch einmal gestartet */
+  certLaeuft=true;
+  try{ await krankscheineNachreichenEinmal(); } finally{ certLaeuft=false; }
+}
+async function krankscheineNachreichenEinmal(){
   const m=me(); if(!m || !tokenGueltig() || S.tokenFuer!==m.id) return;
   const alle=await certAlle(); const t=L(); let offen=0;
   for(const w of alle){
     if(w.person!==m.id) continue;
+    if(!me() || me().id!==m.id || !tokenGueltig()) return;   /* Person hat gewechselt: wartet auf sie */
     if(!w.antrag){ offen++; continue; }   /* Meldung noch nicht beim Server (Postausgang) */
     try{ await krankscheinHochladen(w.antrag, w); await certWeg(w.seq); }catch(e){ offen++; }
   }
@@ -10400,11 +10460,10 @@ async function krankscheinHochladen(antragId, w){
   const t=L(); if(!w || !w.blob) return;
   const ext = w.typ==="pdf" ? "pdf" : "jpg", typ = w.typ==="pdf" ? "application/pdf" : "image/jpeg";
   const pfad = antragId+"/"+Math.random().toString(36).slice(2)+"."+ext;
-  let up = await fetch(SB.url+"/storage/v1/object/krankschein/"+pfad, {method:"POST", headers:{apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":typ}, body:w.blob});
-  if(!up.ok && await erneuereSitzung()) up = await fetch(SB.url+"/storage/v1/object/krankschein/"+pfad, {method:"POST", headers:{apikey:SB.key, Authorization:"Bearer "+S.token, "Content-Type":typ}, body:w.blob});
+  const v=vorgang(), up = await v.hoch("krankschein/"+pfad, typ, w.blob);
   if(!up.ok) throw new Error("upload_"+up.status);
-  await sbSend("rpc/krankschein_setzen", {p_antrag:antragId, p_pfad:pfad, p_typ:typ, p_groesse:w.blob.size||null});
-  const msg=$("#sk-msg"); if(msg && here()==="s-leave"){ msg.className="lverr good"; msg.textContent=t.lvSickOk+" "+t.lvCertSent; }
+  await sbSend("rpc/krankschein_setzen", {p_antrag:antragId, p_pfad:pfad, p_typ:typ, p_groesse:w.blob.size||null}, undefined, undefined, undefined, v);
+  const msg=$("#sk-msg"); if(msg && v.dran() && here()==="s-leave"){ msg.className="lverr good"; msg.textContent=t.lvSickOk+" "+t.lvCertSent; }
 }
 function krankWhatsApp(){
   if(!skWaText) return;
@@ -11065,7 +11124,7 @@ function pinOk(){
      muessen nicht einchecken und kommen direkt auf ihre Ansicht. Nur das
      Personal checkt ein (Stempeluhr statt Jibble). Dennis, 10.09.2026. */
   if(PEOPLE[k].lead || PEOPLE[k].mgr){ go("s-brief"); return; }
-  go("s-clock");
+  go(startziel());   /* 02h: wer heute schon eingestempelt ist und nur den PIN neu tippt, landet auf der Uebersicht */
 }
 
 /* ---- Zwei Bereiche ----
