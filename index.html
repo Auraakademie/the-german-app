@@ -1294,6 +1294,13 @@
         <span style="flex:1"><span class="tt" data-t="lvH"></span>
           <span class="mt" data-t="lvLeft"></span></span>
         <span class="chev">&rsaquo;</span></button>
+      <!-- Hendra 02.12.2026: "There was a button to add new people. But I can't see it anymore." Seit 26.11. steckte
+           er unter Your leave, Team & PINs. Fuer den Manager jetzt direkt hier. Nina und Micha haben "Team & PINs". -->
+      <button class="glass next" id="tm-start" data-go="s-team" hidden style="margin-top:12px">
+        <span class="rm">+</span>
+        <span style="flex:1"><span class="tt" data-t="tmTile"></span>
+          <span class="mt" data-t="tmTileS"></span></span>
+        <span class="chev">&rsaquo;</span></button>
 
       <!-- 186 (Nina 26.11.2026): Unterlagen. Sichtbar fuer Leitung/Manager immer, sonst nur, wenn es etwas gibt. -->
       <button class="glass next" id="dk-open" data-go="s-docs" hidden style="margin-top:12px">
@@ -3440,7 +3447,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-02a";
+const APP_VERSION = "2026-12-02b";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -10917,7 +10924,7 @@ function sitzungZuruecksetzen(){
        const tn=$("#tm-name"); if(tn){ tn.value=""; delete tn.dataset.tmid; delete tn.dataset.tmv; delete tn.dataset.tmt; }
        for(const k of ["#tm-deps","#tm-jobs","#tm-alle","#tm-weg","#tm-pin"]){ const el=$(k); if(el) el.innerHTML=""; }
        const tp=$("#tm-pin"), tw=$("#tm-weg-wrap"), tm=$("#tm-msg"), tt=$("#tm-tile");
-       if(tp) tp.hidden=true; if(tw) tw.hidden=true; if(tm) tm.textContent=""; if(tt) tt.hidden=true; }catch(e){}
+       if(tp) tp.hidden=true; if(tw) tw.hidden=true; if(tm) tm.textContent=""; if(tt) tt.hidden=true; const ts=$("#tm-start"); if(ts) ts.hidden=true; }catch(e){}
   try{ dkLauf++; cgAnLauf++; cgAnZLauf++; dkDatei=null; dkFuer=new Set(); dkGruppen=null; dkGeholtFuer=null;
        for(const k of ["#dk-list","#dk-fuer","#cg-anhang"]){ const el=$(k); if(el) el.innerHTML=""; }
        for(const k of ["#dk-msg","#dk-count","#dk-file-name","#cg-p-file-msg"]){ const el=$(k); if(el) el.textContent=""; }
@@ -11100,6 +11107,7 @@ function renderRooms(){
      (Dennis 01./02.10.). Wichtig: haette man den Reiter ganz versteckt, kaeme
      die Leitung nicht mehr an den PIN-Reset. */
   dkKachel();
+  { const ts=$("#tm-start"); if(ts) ts.hidden = TESTLAUF || !(darfTeam() && me().mgr); }
   const lvo=$("#lv-open");
   if(lvo){
     lvo.hidden = TESTLAUF;
