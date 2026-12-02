@@ -2072,6 +2072,14 @@
       <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
       <h1 data-t="ankNewH"></h1>
       <p class="sub" data-t="ankNewS"></p>
+      <!-- 195 (Nina 02.12.): an alle ODER an ausgewaehlte Personen. Erst wer, dann was. -->
+      <p class="eyebrow" data-t="ankWerH" style="margin-top:16px"></p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="reason" data-ankwer="alle" data-t="ankWerAlle"></button>
+        <button class="reason" data-ankwer="wahl" data-t="ankWerWahl"></button>
+      </div>
+      <div id="ank-personen" hidden style="margin-top:10px"></div>
+      <p class="lverr" id="ank-wahlzahl" style="margin-top:6px;white-space:pre-line"></p>
       <label class="lvlab" for="ank-text" data-t="ankText"></label>
       <textarea class="lvin" id="ank-text" rows="5" maxlength="500" style="resize:none"></textarea>
       <p class="lverr" id="ank-zahl" style="margin-top:6px;text-align:right"></p>
@@ -2539,12 +2547,15 @@ const T={
   chName:"Patient name", chCat:"Waiting for...", chDoc:"Which doctor? (optional)", chNote:"Note (what is it about?)",
   chSave:"Add to list", chDone:"Resolved", chNone:"Nothing open. All answered.",
   chNameErr:"Enter a patient name.", chErr:"Could not save. Try again.",
-  ankH:"Announcement", ankVon:"From {n}", ankEarlier:"All announcements ({n})", ankAllH:"Announcements", ankAllNone:"No announcements in the last 14 days.",
+  ankH:"Announcement", ankMsgH:"Message for you", ankVon:"From {n}",
+  ankWerH:"Who gets it?", ankWerAlle:"Everyone", ankWerWahl:"Choose people", ankWerErr:"Please tap \"Everyone\" or \"Choose people\".",
+  ankWahlNone:"Please tap at least one name.", ankWahlZahl:"{n} chosen", ankNoOne:"Nobody from your choice can get it. Please choose again.",
+  ankAskWahl:"Send this to {n}?\n\n{t}", ankAn:"To: {n} (✓ = read)", ankSendWahl:"Send to chosen people", ankSendLeer:"Send", ankLeitungSieht:"{n} can also see this message.", ankSiehtGelesen:"{n} will see that you have read it.", ankEarlier:"All announcements ({n})", ankAllH:"Announcements", ankAllNone:"No announcements in the last 14 days.",
   ankHealth:"Is this about a colleague's health? Then write only \u201cnot available\u201d.\n\nSend anyway?",
-  ankNoPush:"Not everyone gets a notification. Tell the others in person.", ankCheck:"Maybe it was sent. Look at the list below before you send again.", ankSentKurz:"Sent. Look at the list below.", ankOk:"I have read it", ankTile:"Announcement to everyone", ankTileS:"everyone gets a notification",
-  ankNewH:"Announcement to everyone", ankNewS:"For news everyone must know: a meeting, a new rule, a day the clinic is closed. Write the day and date, not \u201ctomorrow\u201d. No health details about colleagues.",
-  ankText:"Your announcement", ankSend:"Send to everyone", ankAsk:"Send this to everyone now?\n\n{t}",
-  ankSent:"Sent. {n} people see it in the app. {p} get a notification.", ankTooShort:"Please write at least a few words.",
+  ankNoPush:"No phone notification: {k} of {n}. Please also tell them directly.", ankCheck:"Maybe it was sent. Look at the list below before you send again.", ankSentKurz:"Sent. Look at the list below.", ankOk:"I have read it", ankTile:"Announcement or message", ankTileS:"to everyone or to chosen people",
+  ankNewH:"Announcement or message", ankNewS:"For a meeting, a new rule, a day the clinic is closed. Write the day and date, not \u201ctomorrow\u201d. No health details about colleagues.",
+  ankText:"Your text", ankSend:"Send to everyone", ankAsk:"Send this to everyone now?\n\n{t}",
+  ankSent:"Sent. People: {n}. With phone notification: {p}.", ankTooShort:"Please write at least a few words.",
   ankTooMany:"You already sent 5 announcements today. Please try again tomorrow.",
   ankNotAllowed:"Only management can send announcements.",
   ankErr:"Not sent. Check the internet and tap Send again. Your text is still here.",
@@ -3002,12 +3013,15 @@ const T={
   chName:"Nama pasien", chCat:"Menunggu...", chDoc:"Dokter mana? (opsional)", chNote:"Catatan (tentang apa?)",
   chSave:"Tambah ke daftar", chDone:"Selesai", chNone:"Tidak ada yang terbuka. Semua terjawab.",
   chNameErr:"Masukkan nama pasien.", chErr:"Gagal menyimpan. Coba lagi.",
-  ankH:"Pengumuman", ankVon:"Dari {n}", ankEarlier:"Semua pengumuman ({n})", ankAllH:"Pengumuman", ankAllNone:"Tidak ada pengumuman dalam 14 hari terakhir.",
+  ankH:"Pengumuman", ankMsgH:"Pesan untuk Anda", ankVon:"Dari {n}",
+  ankWerH:"Siapa yang menerima?", ankWerAlle:"Semua orang", ankWerWahl:"Pilih orang", ankWerErr:"Mohon ketuk \"Semua orang\" atau \"Pilih orang\".",
+  ankWahlNone:"Mohon ketuk minimal satu nama.", ankWahlZahl:"{n} orang dipilih", ankNoOne:"Tidak ada yang bisa menerima dari pilihan Anda. Mohon pilih lagi.",
+  ankAskWahl:"Kirim ini ke {n}?\n\n{t}", ankAn:"Untuk: {n} (✓ = sudah dibaca)", ankSendWahl:"Kirim ke orang yang dipilih", ankSendLeer:"Kirim", ankLeitungSieht:"{n} juga bisa melihat pesan ini.", ankSiehtGelesen:"{n} akan tahu bahwa Anda sudah membacanya.", ankEarlier:"Semua pengumuman ({n})", ankAllH:"Pengumuman", ankAllNone:"Tidak ada pengumuman dalam 14 hari terakhir.",
   ankHealth:"Apakah ini tentang kesehatan rekan kerja? Tulis \u201ctidak tersedia\u201d saja.\n\nTetap kirim?",
-  ankNoPush:"Tidak semua orang mendapat notifikasi. Beri tahu yang lain secara langsung.", ankCheck:"Mungkin sudah terkirim. Lihat daftar di bawah sebelum kirim lagi.", ankSentKurz:"Terkirim. Lihat daftar di bawah.", ankOk:"OK, sudah dibaca", ankTile:"Pengumuman untuk semua", ankTileS:"semua mendapat notifikasi",
-  ankNewH:"Pengumuman untuk semua", ankNewS:"Untuk info yang harus diketahui semua: rapat, aturan baru, hari klinik tutup. Tulis hari dan tanggal, bukan \u201cbesok\u201d. Jangan tulis info kesehatan tentang rekan kerja.",
-  ankText:"Pengumuman Anda", ankSend:"Kirim ke semua", ankAsk:"Kirim ini ke semua sekarang?\n\n{t}",
-  ankSent:"Terkirim. {n} orang melihatnya di aplikasi. {p} orang mendapat notifikasi.", ankTooShort:"Mohon tulis minimal beberapa kata.",
+  ankNoPush:"Tanpa notifikasi HP: {k} dari {n}. Mohon beri tahu juga secara langsung.", ankCheck:"Mungkin sudah terkirim. Lihat daftar di bawah sebelum kirim lagi.", ankSentKurz:"Terkirim. Lihat daftar di bawah.", ankOk:"OK, sudah dibaca", ankTile:"Pengumuman atau pesan", ankTileS:"untuk semua atau orang yang dipilih",
+  ankNewH:"Pengumuman atau pesan", ankNewS:"Untuk rapat, aturan baru, hari klinik tutup. Tulis hari dan tanggal, bukan \u201cbesok\u201d. Jangan tulis info kesehatan tentang rekan kerja.",
+  ankText:"Teks Anda", ankSend:"Kirim ke semua", ankAsk:"Kirim ini ke semua sekarang?\n\n{t}",
+  ankSent:"Terkirim. Penerima: {n} orang. Dapat notifikasi HP: {p} orang.", ankTooShort:"Mohon tulis minimal beberapa kata.",
   ankTooMany:"Anda sudah mengirim 5 pengumuman hari ini. Silakan coba lagi besok.",
   ankNotAllowed:"Hanya manajemen yang bisa mengirim pengumuman.",
   ankErr:"Belum terkirim. Periksa internet lalu tekan Kirim lagi. Teks Anda masih ada.",
@@ -3426,7 +3440,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-01e";
+const APP_VERSION = "2026-12-02a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -3494,6 +3508,7 @@ function tr(){
   renderPeople(); renderGroups(); renderRooms();
   if(cur!==null) openSop(cur,curKind,true);
   if(curRoom!==null) openRoom(curRoom,true);
+  try{ if(here()==="s-ankneu") ankWerZeichnen(); }catch(e){}   /* 195: Senden-Knopf passt zur Auswahl, auch nach Sprachwechsel */
   $("#save").textContent=L().saved;
 }
 /* Foto einer Person als HTML fuer einen .avatar-Kasten. Reihenfolge:
@@ -6468,7 +6483,28 @@ async function neuigkeitGelesen(id, ziel, btn){
    announcements" (Hilde: OK darf nichts loeschen). Push mit neutralem Titel. Die drei
    sehen "x of y tapped OK" und koennen entfernen. Jeder Versand hat eine eigene Kennung:
    doppelt angekommen = einmal gespeichert (Bruno M1). Fehler nie still. */
-let ankLauf=0, ankSending=false, ankEntwurf=null, ankAlle=[];
+let ankLauf=0, ankSending=false, ankEntwurf=null, ankAlle=[], ankWer=null, ankWahl=new Set();
+/* 195: Auswahl aus der Namensliste. Ohne mich, ohne Vorfuehrkonto, nach Abteilung, dann Name. */
+function ankKandidaten(){ const m=me(); return (PEOPLE||[]).filter(p=>p && p.id && !p.demo && !p.entw && !(m && p.id===m.id))
+  .slice().sort((a,b)=>String(a.dep).localeCompare(String(b.dep)) || String(a.n).localeCompare(String(b.n))); }
+function ankWerZeichnen(){
+  const t=L();
+  document.querySelectorAll("#s-ankneu [data-ankwer]").forEach(b=>b.classList.toggle("on", b.dataset.ankwer===ankWer));
+  const box=$("#ank-personen"), z=$("#ank-wahlzahl"); if(!box) return;
+  box.hidden = ankWer!=="wahl";
+  if(ankWer==="wahl"){
+    let dep=null;
+    box.innerHTML = ankKandidaten().map(p=>{
+      const kopf = p.dep!==dep ? `<p class="eyebrow" style="margin:14px 0 6px">${escHtml(String(p.dep||"").replace(/^./,c=>c.toUpperCase()))}</p>` : "";
+      dep=p.dep;
+      return kopf+`<button class="reason${ankWahl.has(p.id)?" on":""}" data-ankperson="${escHtml(p.id)}" style="margin-bottom:6px">${escHtml(p.n)}<small style="display:block;font-weight:400;color:var(--ink-3)">${escHtml((p.r&&(S.lang==="id"?p.r.id:p.r.en))||"")}</small></button>`;
+    }).join("");
+  } else box.innerHTML="";
+  const lt=(PEOPLE||[]).filter(p=>p.lead && !p.demo && !(me() && p.id===me().id)).map(p=>p.n);
+  if(z) z.textContent = ankWer==="wahl" ? t.ankWahlZahl.replace("{n}", ankWahl.size)+(lt.length?"\n"+t.ankLeitungSieht.replace("{n}", lt.join(S.lang==="id"?" dan ":" and ")):"") : "";   /* Elke 195 Fund 1 */
+  const kn=$("#ank-send [data-t='ankSend']"); if(kn) kn.textContent = ankWer==="alle" ? t.ankSend : (ankWer==="wahl" ? t.ankSendWahl : t.ankSendLeer);   /* Rosa 195 */
+}
+function ankPersonTippen(id){ if(ankWahl.has(id)) ankWahl.delete(id); else ankWahl.add(id); ankWerZeichnen(); }
 const ANK_GESUND=/\b(sick|ill|illness|fever|flu|covid|hospital|doctor'?s note|medical|surgery|pregnan\w*|sakit|demam|rumah sakit|izin sakit|surat dokter|opname|operasi|hamil|krank)\b/i;
 function ankNeueKennung(){ try{ if(crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
   return "10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^(Math.random()*16>>c/4)).toString(16)); }
@@ -6481,7 +6517,7 @@ function ankZeit(x){
 function ankEintrag(r, mitOk){
   const t=L();
   return `<div class="eintrag"><div class="txt" style="overflow-wrap:anywhere;padding-left:0"><b>${escHtml(t.ankVon.replace("{n}", r.von_name||""))}</b> <small style="color:var(--ink-3)">${escHtml(ankZeit(r.created_at))}</small><br><span style="white-space:pre-wrap">${escHtml(r.text)}</span></div>
-    ${mitOk?`<div class="zkreihe"><button class="zk" data-ankok="${escHtml(r.id)}">${escHtml(t.ankOk)}</button></div>`:""}</div>`;
+    ${mitOk?`<div class="zkreihe"><button class="zk" data-ankok="${escHtml(r.id)}">${escHtml(t.ankOk)}</button></div>${r.an_alle===false?`<small style="display:block;margin-top:6px;color:var(--ink-3)">${escHtml(t.ankSiehtGelesen.replace("{n}", r.von_name||""))}</small>`:""}`:""}</div>`;
 }
 async function zeigeAnkuendigungen(){
   const box=$("#ank-box"), tile=$("#ank-tile"), fr=$("#ank-frueher"); if(!box) return;
@@ -6498,7 +6534,7 @@ async function zeigeAnkuendigungen(){
   if(fr){ fr.hidden=!ankAlle.length; fr.textContent=t.ankEarlier.replace("{n}", ankAlle.length); }
   if(here()==="s-ankalle") zeichneAnkAlle();   /* Bruno R2 N-a: vor dem frueh-Aussteigen */
   if(!offen.length){ box.hidden=true; box.innerHTML=""; return; }
-  box.innerHTML = `<p class="eyebrow" style="margin:0 0 6px">${escHtml(t.ankH)}</p>` + offen.map(r=>ankEintrag(r,true)).join("");
+  box.innerHTML = `<p class="eyebrow" style="margin:0 0 6px">${escHtml(offen.every(r=>r.an_alle===false)?t.ankMsgH:t.ankH)}</p>` + offen.map(r=>ankEintrag(r,true)).join("");
   box.hidden=false;
 }
 function zeichneAnkAlle(){
@@ -6521,7 +6557,7 @@ function ankZaehlen(){
 function zeichneAnkNeu(){
   const msg=$("#ank-msg"), h=$("#ank-hilfe"); if(msg){ msg.className="lverr"; msg.textContent=""; } if(h){ h.hidden=true; h.innerHTML=""; }
   const ta=$("#ank-text"); if(ta) ta.oninput=()=>{ ankZaehlen(); };
-  ankZaehlen(); ladeAnkListe().catch(()=>{});
+  ankWerZeichnen(); ankZaehlen(); ladeAnkListe().catch(()=>{});
 }
 function ankHilfeZeigen(m){
   const t=L(), h=$("#ank-hilfe"); if(!h) return;
@@ -6535,11 +6571,11 @@ function ankHilfeZeigen(m){
 }
 function ankErfolg(n){
   const t=L(), ta=$("#ank-text"), msg=$("#ank-msg"), btn=$("#ank-send");
-  if(ta) ta.value=""; ankZaehlen(); ankEntwurf=null;
+  if(ta) ta.value=""; ankZaehlen(); ankEntwurf=null; ankWer=null; ankWahl=new Set(); ankWerZeichnen();
   const an=n&&typeof n.an==="number"?n.an:"—", pu=n&&typeof n.push==="number"?n.push:"—";
   msg.className="lverr good";
   if(n && n.neu===false){ msg.textContent=t.ankSentKurz; }
-  else msg.textContent=t.ankSent.replace("{n}",an).replace("{p}",pu)+(typeof an==="number"&&typeof pu==="number"&&pu<an?" "+t.ankNoPush:"");
+  else msg.textContent=t.ankSent.replace("{n}",an).replace("{p}",pu)+(typeof an==="number"&&typeof pu==="number"&&pu<an?" "+t.ankNoPush.replace("{k}",an-pu).replace("{n}",an):"");
   if(btn){ btn.classList.add("on"); setTimeout(()=>btn.classList.remove("on"),1500); }
 }
 async function ankSenden(){
@@ -6547,15 +6583,21 @@ async function ankSenden(){
   if(ankSending || !ta) return;
   const text=ta.value.trim();
   msg.className="lverr"; msg.textContent=""; if(h){ h.hidden=true; h.innerHTML=""; }
+  if(!ankWer){ msg.textContent=t.ankWerErr; return; }
+  const an = ankWer==="wahl" ? [...ankWahl].filter(id=>ankKandidaten().some(p=>p.id===id)) : null;
+  if(an && !an.length){ msg.textContent=t.ankWahlNone; return; }
   if(text.length<3){ msg.textContent=t.ankTooShort; return; }
   if(ANK_GESUND.test(text) && !confirm(t.ankHealth)) return;            /* Elke 1: Rueckfrage, keine Sperre */
-  if(!confirm(t.ankAsk.replace("{t}", text.length>120?text.slice(0,120)+"…":text))) return;
-  /* Kennung haengt am Text (Bruno R2 H1): anderer Text = neuer Versand, gleicher Text = derselbe. */
-  if(!ankEntwurf || ankEntwurf.text!==text) ankEntwurf={id:ankNeueKennung(), text};
+  const kurz = text.length>120?text.slice(0,120)+"…":text;
+  const namen = an ? ankKandidaten().filter(p=>an.includes(p.id)).map(p=>p.n).join(", ") : "";
+  if(!confirm(an ? t.ankAskWahl.replace("{n}", namen).replace("{t}", kurz) : t.ankAsk.replace("{t}", kurz))) return;
+  /* Kennung haengt an Text UND Empfaengern (Bruno R2 H1): anderes = neuer Versand, gleiches = derselbe. */
+  const sig = text+"|"+(an?an.slice().sort().join(","):"alle");
+  if(!ankEntwurf || ankEntwurf.sig!==sig) ankEntwurf={id:ankNeueKennung(), sig};
   const kennung=ankEntwurf.id;
   ankSending=true; if(btn) btn.disabled=true;
   try{
-    const n=await mitZeitlimit(sbSend("rpc/ankuendigung_senden", {p_id:kennung, p_text:text}), 35000);
+    const n=await mitZeitlimit(sbSend("rpc/ankuendigung_senden", an ? {p_id:kennung, p_text:text, p_an:an} : {p_id:kennung, p_text:text}), 35000);
     ankErfolg(n);
     ladeAnkListe().catch(()=>{});
   }catch(e){
@@ -6563,6 +6605,7 @@ async function ankSenden(){
     if(/too_many/.test(m)) msg.textContent=t.ankTooMany;
     else if(/not_allowed/.test(m)) msg.textContent=t.ankNotAllowed;
     else if(/bad_text/.test(m)) msg.textContent=t.ankTooShort;
+    else if(/no_one/.test(m)) msg.textContent=t.ankNoOne;
     else{
       /* Bruno M1: Zeitueberschreitung heisst nicht "nicht gesendet". Erst in der Liste nachsehen. */
       let da=false; try{ const l=await ladeAnkListe(); da=Array.isArray(l) && l.some(r=>r.id===kennung); }catch(_){}
@@ -6579,7 +6622,7 @@ async function ladeAnkListe(){
   if(!rows.length){ box.innerHTML=`<p class="lverr">${escHtml(t.ankNone)}</p>`; return rows; }
   box.innerHTML=rows.map(r=>`<div class="lvitem" style="align-items:flex-start${r.zurueck?";opacity:.55":""}"><div class="d" style="min-width:0;overflow-wrap:anywhere">
       ${r.zurueck?"":`<b style="white-space:pre-wrap;font-weight:500">${escHtml(r.text)}</b>`}
-      <small>${escHtml(t.ankVon.replace("{n}", r.von_name||""))} · ${escHtml(ankZeit(r.created_at))} · ${r.zurueck?escHtml(t.ankBacked):escHtml(t.ankRead.replace("{g}",r.gelesen).replace("{a}",r.an_anzahl))}</small></div>
+      <small>${escHtml(t.ankVon.replace("{n}", r.von_name||""))} · ${escHtml(ankZeit(r.created_at))} · ${r.zurueck?escHtml(t.ankBacked):(r.an_alle===false&&r.an_namen?escHtml(t.ankAn.replace("{n}",r.an_namen)):escHtml(t.ankRead.replace("{g}",r.gelesen).replace("{a}",r.an_anzahl)))}</small></div>
       ${r.darf_zurueck?`<button class="zk" data-ankback="${escHtml(r.id)}" style="flex:none">${escHtml(t.ankBack)}</button>`:""}</div>`).join("");
   return rows;
 }
@@ -11754,6 +11797,8 @@ document.addEventListener("click",e=>{
   const ako=e.target.closest("[data-ankok]"); if(ako){ ankGelesen(ako.dataset.ankok, ako); return; }
   const akb=e.target.closest("[data-ankback]"); if(akb){ ankZurueck(akb.dataset.ankback, akb); return; }
   if(e.target.closest("#ank-send")){ ankSenden(); return; }
+  const akw=e.target.closest("[data-ankwer]"); if(akw){ ankWer=akw.dataset.ankwer; ankWerZeichnen(); return; }
+  const akp=e.target.closest("[data-ankperson]"); if(akp){ ankPersonTippen(akp.dataset.ankperson); return; }
   /* 157 Team */
   const tmd=e.target.closest("[data-tmdep]"); if(tmd){ tmDep=tmd.dataset.tmdep; tmJob=null; zeichneTmDeps(); return; }
   const tmj=e.target.closest("[data-tmjob]"); if(tmj){ tmJob=tmj.dataset.tmjob; zeichneTmJobs(); return; }
