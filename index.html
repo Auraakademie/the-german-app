@@ -3447,7 +3447,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-02b";
+const APP_VERSION = "2026-12-02d";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -5204,6 +5204,8 @@ async function ladePersonen(){
     if(S.meId && !PEOPLE.some(p=>p.id===S.meId)){ vergissGeraet(); NAV=[]; go("s-login", false); showBack(); }
     renderPeople();
     setState("db");
+    /* Bruno 02.12.2026: "Offline" blieb auf der Team-Seite stehen, obwohl das Netz wieder da war. */
+    try{ if(here()==="s-team"){ zeichneTmAlle(); if(!TMJOBS) zeichneTeam().catch(()=>{}); } }catch(e){}
   }catch(e){
     online = false;
     setState("lokal");
@@ -5275,7 +5277,10 @@ function melde(art, daten){
      er gehoert. Sonst kann ein offline gesetzter Haken von Ayu spaeter unter
      Karen rausgehen, wenn Karen am selben Tresen-Handy anmeldet - und genau
      das soll der PIN ja verhindern. */
-  POST.push({art, daten, who: me() ? me().id : null}); postSichern();
+  /* Niemand angemeldet: nichts annehmen, sondern zur Namensliste (Bruno 02.12.). Ein Eintrag ohne Person
+     ging sonst spaeter unter der naechsten raus, die sich anmeldet. */
+  if(!me()){ NAV=[]; go("s-login", false); showBack(); return; }
+  POST.push({art, daten, who: me().id}); postSichern();
   leerePostausgang();
 }
 
@@ -5284,6 +5289,9 @@ let amSenden=false;
    meldete dann ab, waehrend der erste Haken noch unterwegs war, und der zweite blieb liegen.
    Jetzt warten alle Aufrufer auf denselben Lauf, und der Lauf nimmt Nachzuegler mit. */
 let postLauf=null, postNochmal=false, nichtIchLaeuft=false;
+/* Bruno 02.12.2026 (02c): Zaehlt laufende Abmeldungen (Zurueck zur Namensliste, "Not me", Tresen-Schalter).
+   Solange eine laeuft, darf geraetKennt() niemanden wieder hineinholen. */
+let abmeldungen=0;
 function leerePostausgang(){
   if(postLauf){ postNochmal=true; return postLauf; }
   postLauf=(async()=>{
@@ -5306,13 +5314,14 @@ async function leerePostausgangEinmal(){
   try{
     /* Nur die eigenen Eintraege senden. Fremde (von jemandem, der vorher an
        diesem Handy war) bleiben liegen, bis diese Person sich wieder
-       anmeldet. Eintraege ohne Kennung sind alt und gelten als eigene. */
+       anmeldet. Eintraege ohne Kennung gehoeren niemandem sicher und gehen nie
+       raus (Bruno 02.12.2026; frueher galten sie als eigene). */
     let i=0;
     while(i < POST.length){
       const e = POST[i];
       /* Kein myId (Identitaet noch nicht gesetzt) ODER fremder Eintrag:
-         liegen lassen. Nur eindeutig eigene und alte ohne Kennung gehen raus. */
-      if(e.who && e.who !== myId){ i++; continue }
+         liegen lassen. Nur eindeutig eigene gehen raus. */
+      if(!myId || e.who !== myId){ i++; continue }
       /* Hat inzwischen jemand anderes angemeldet, gehoert die Sitzung im
          Speicher nicht mehr zu diesen Eintraegen (Bruno 8. Runde, Fund 1):
          Ayus Check-in ging sonst unter Ichas Sitzung raus. Dann aufhoeren,
@@ -5335,7 +5344,7 @@ async function leerePostausgangEinmal(){
       }
       POST.splice(i,1); postSichern();   /* nur den gesendeten streichen */
     }
-    const mineLeft = POST.some(e => !e.who || !myId || e.who===myId);
+    const mineLeft = !myId || POST.some(e => e.who===myId);
     setState(mineLeft ? "warten" : "db");
     return true;
   }catch(err){
@@ -5677,7 +5686,7 @@ async function geraetKennt(){
      bleibt es dabei (Bruno 7. Runde, Fund 2): Vorher lief diese Funktion bei
      totem Netz erst nach 15 Sekunden und setzte Icha still auf Ayu zurueck -
      Ichas Check-in blieb liegen, ihr naechster Haken ging als Ayu raus. */
-  if(LOGIN_NR > 0) return false;
+  if(LOGIN_NR > 0 || abmeldungen > 0) return false;
   if(S.meId && S.meId !== S.geraet) return false;
   const i = PEOPLE.findIndex(p=>p.id===S.geraet || p.n===S.geraetName);
   if(i<0) return false;
@@ -5690,17 +5699,29 @@ async function geraetKennt(){
      hinein. Wer ihr Handy aufhebt, sieht die Namensliste und dann die
      PIN-Maske, nicht das Cockpit (Bruno Notfall 22.10., Fund d1). */
   if(PEOPLE[i].rev){ vergissGeraet(); return false; }
+  const geraetVorher = S.geraet;
   if(S.refresh) await erneuereSitzung();
   if(!S.token) return false;
+  /* Waehrend des Wartens kann jemand zur Namensliste gegangen sein, einen Namen getippt haben oder abgemeldet
+     worden sein. Dann gilt dieser Anlauf nicht mehr (Bruno 02.12., "Geister-Startseite": Startseite offen,
+     niemand angemeldet, die naechste Person schickte die Meldung unter ihrem Namen). */
+  if(abmeldungen>0 || LOGIN_NR>0 || S.geraet!==geraetVorher || (S.meId && S.meId!==S.geraet)) return false;
   /* Steht die Person schon irgendwo in der App (hat vor dem Ende des Ladens
      Start my day gedrueckt, einen Ablauf geoeffnet, einen Grund getippt),
      bleibt sie dort (Bruno 12. Runde, Fund 2). Vorher: raus auf die
      Tagesliste, Grund geloescht, keine Meldung. */
   const akt = document.querySelector(".screen.on");
+  if(akt && akt.id==="s-pin") return false;   /* jemand steht vor dem PIN: nichts anfassen, kein Verlauf am PIN vorbei */
   const schonDrin = S.meId === PEOPLE[i].id && akt && akt.id !== "s-login";
   /* Ist die App ueber die Push-Erinnerung schon in den Bericht gesprungen,
      fuehrt Zurueck zur Uebersicht, nicht zur Namensliste (Bruno 31e, Fund 2). */
-  if(schonDrin){ setzeMe(i); rolleMerken(i); save(); NAV = akt.id==="s-report" ? ["s-login","s-brief"] : ["s-login"]; showBack(); return true; }
+  /* Bruno 02.12.2026: Wer vor dem Ende des Ladens schon in einen Unterbildschirm getippt hat, behaelt seinen
+     Verlauf. Vorher stand hier immer ["s-login"]: der Zurueck-Pfeil meldete ab, statt zur Startseite zu fuehren. */
+  if(schonDrin){ setzeMe(i); rolleMerken(i); save();
+    NAV = (akt.id==="s-brief" || akt.id==="s-clock") ? ["s-login"]
+        : (akt.id!=="s-report" && NAV.length>1 && NAV[0]==="s-login") ? NAV
+        : ["s-login","s-brief"];
+    showBack(); return true; }
   setzeMe(i); rolleMerken(i); save(); tr(); renderRooms();
   go(startziel(), false);
   /* Der Zurueck-Pfeil muss zur Namensliste fuehren, auch nach dem
@@ -10869,8 +10890,8 @@ function geteiltUmschalten(){
     try{ entwVergessen(); }catch(e){}   /* Bruno 182 M1: am Tresen nie ein Entwicklerzugang */
     /* Erst die offenen Haken der aktuellen Person rausschicken, DANN alles
        leeren (wie "Nicht ich", Bruno-Fund 3), damit nichts haengen bleibt. */
-    S.geteilt = true;
-    mitZeitlimit(leerePostausgang(), 5000).catch(()=>{}).finally(()=>{ vergissGeraet(); zeichneGeteilt(); go("s-login", false); });   /* Bruno 27b: wie back() */
+    S.geteilt = true; abmeldungen++;
+    mitZeitlimit(leerePostausgang(), 5000).catch(()=>{}).finally(()=>{ abmeldungen--; vergissGeraet(); zeichneGeteilt(); go("s-login", false); });   /* Bruno 27b: wie back() */
   } else {
     S.geteilt = false; save(); zeichneGeteilt(); go("s-login", false);
   }
@@ -11368,11 +11389,13 @@ function back(){
      PIN-Bildschirm. */
   if(me() && (me().rev || brauchtPin(me())) && (ziel === "s-login" || ziel === "s-pin")){
     tkAllesFestmachen();   /* Bruno 27b H2: wartende Haken noch unter dieser Sitzung in den Postausgang */
-    const wer=me() && me().id; NAV=[]; go("s-login", false); showBack();
+    const wer=me() && me().id; abmeldungen++; NAV=[]; go("s-login", false); showBack();
     /* Hoechstens 5 s auf den Postausgang warten, dann abmelden - auch wenn
        das Netz haengt. Tippt inzwischen jemand anderes seinen Namen, hat der
        Wechsel die Sitzung schon sauber uebernommen, dann nichts mehr tun. */
-    mitZeitlimit(leerePostausgang(), 5000).catch(()=>{}).finally(()=>{ if(me() && me().id===wer){ vergissGeraet(); tr(); } });
+    mitZeitlimit(leerePostausgang(), 5000).catch(()=>{}).finally(()=>{ abmeldungen--; if(me() && me().id===wer){ vergissGeraet(); tr();
+      /* nie eine offene Seite ohne angemeldete Person */
+      if(here()!=="s-login" && here()!=="s-pin"){ NAV=[]; go("s-login", false); showBack(); } } });
     return;
   }
   go(ziel, false);
@@ -11923,8 +11946,8 @@ document.addEventListener("click",e=>{
        WLAN kam "Not me" sonst eine Minute nicht zurueck. Was nicht raus ist, bleibt mit der Kennung
        der Person liegen und geht bei ihrer naechsten Anmeldung. Doppeltipp: nur einmal abmelden. */
     if(nichtIchLaeuft) return; nichtIchLaeuft=true;
-    const wer=me() && me().id;
-    mitZeitlimit(leerePostausgang(), 5000).catch(()=>{}).finally(()=>{ nichtIchLaeuft=false;
+    const wer=me() && me().id; abmeldungen++;
+    mitZeitlimit(leerePostausgang(), 5000).catch(()=>{}).finally(()=>{ nichtIchLaeuft=false; abmeldungen--;
       if(!me() || me().id===wer){ vergissGeraet(); tr(); go("s-login"); } });
     return;
   }
