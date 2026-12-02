@@ -2668,7 +2668,9 @@ const T={
   saveFail:"Not saved. Please check the internet and try again.",
   saveUnsure:"Bad internet: not sure it was saved. Please check before you enter it again.",
   vgLost:"For {n}: {w} was not saved. Please tell {n} to do it again in the app.",
-  vgUnsure:"For {n}: not sure if {w} was saved (bad internet). Please tell {n} to check.",
+  vgUnsure:"For {n}: not sure if {w} was saved (bad internet). Please tell {n} to check first.",
+  vgMine:"Not saved: {w}. Please do it again in the app.",
+  vgMineUnsure:"Bad internet: not sure if {w} was saved. Please check before you enter it again.",
   vgPhoto:"For {n}: the task was sent, but without the photo. Please tell {n}.",
   vgGoods:"the delivery", vgReceipt:"the invoice", vgTask:"the task", vgFile:"the file",
   chCatNone:"— pick one (optional) —", chDocNone:"— no doctor —",
@@ -2758,6 +2760,7 @@ const T={
   lvSickFrom:"First day away", lvSickDays:"How many days?",
   lvSickSend:"Tell Hendra",
   lvSickNote:"Do not upload your doctor's letter here. Show it to Hendra, or send it to him in WhatsApp.",
+  lvSickWait:"Saved on this phone. Not sent to Hendra yet. Please keep the app open.",
   lvSickOk:"Saved. Hendra sees it in the app. Get well.",
   lvSickWaBtn:"Also tell Hendra on WhatsApp",
   lvSickNum:"Please enter a number from 1 to 30.",
@@ -3140,9 +3143,11 @@ const T={
   saveFail:"Belum tersimpan. Mohon periksa internet dan coba lagi.",
   saveUnsure:"Internet buruk: belum pasti tersimpan. Mohon periksa dulu sebelum mengisi lagi.",
   vgLost:"Untuk {n}: {w} tidak tersimpan. Mohon sampaikan ke {n} supaya diulang di aplikasi.",
-  vgUnsure:"Untuk {n}: belum pasti {w} tersimpan (internet buruk). Mohon sampaikan ke {n} supaya diperiksa.",
+  vgUnsure:"Untuk {n}: belum pasti apakah {w} sudah tersimpan (internet buruk). Mohon sampaikan ke {n} supaya diperiksa dulu.",
+  vgMine:"Tidak tersimpan: {w}. Mohon ulangi di aplikasi.",
+  vgMineUnsure:"Internet buruk: belum pasti apakah {w} sudah tersimpan. Mohon periksa dulu sebelum mengisi lagi.",
   vgPhoto:"Untuk {n}: tugas sudah terkirim, tetapi tanpa foto. Mohon beri tahu {n}.",
-  vgGoods:"barang masuk", vgReceipt:"faktur", vgTask:"tugas", vgFile:"file",
+  vgGoods:"catatan barang masuk", vgReceipt:"faktur", vgTask:"tugas", vgFile:"file",
   chCatNone:"— pilih (opsional) —", chDocNone:"— tanpa dokter —",
   chCats:{ask_doctor:"Tanya dokter",waiting_doctor:"Menunggu dokter",waiting_patient:"Menunggu pasien",other:"Lainnya"},
   tkPhoto:"Tambah foto", tkPhotoWait:"Mengirim foto…", tkWhoPick:"Memuat nama…",
@@ -3230,6 +3235,7 @@ const T={
   lvSickFrom:"Mulai tanggal", lvSickDays:"Berapa hari?",
   lvSickSend:"Beri tahu Hendra",
   lvSickNote:"Surat dokter tidak perlu diunggah di sini. Cukup tunjukkan ke Hendra, atau kirim lewat WhatsApp.",
+  lvSickWait:"Tersimpan di HP ini. Belum terkirim ke Hendra. Mohon biarkan aplikasi tetap terbuka.",
   lvSickOk:"Tersimpan. Hendra melihatnya di aplikasi. Semoga cepat sembuh.",
   lvSickWaBtn:"Beri tahu Hendra juga lewat WhatsApp",
   lvSickNum:"Masukkan angka 1 sampai 30.",
@@ -3458,12 +3464,13 @@ let S={lang:"en",mode:null,me:null,started:null,done:[],blocked:{},steps:{},nope
 try{const r=localStorage.getItem(KEY); if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-  const el=document.getElementById("save"); if(el)el.textContent=T[S.lang].saved;
+  let liegt=false; try{ liegt=POST.some(e=>e && e.who) }catch(e){}   /* POST gibt es beim allerersten save() noch nicht */
+  const el=document.getElementById("save"); if(el)el.textContent=liegt ? (T[S.lang].stateWaiting||T[S.lang].saved) : T[S.lang].saved;
 }
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-02h";
+const APP_VERSION = "2026-12-02i";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -5179,7 +5186,7 @@ let online = false;
 function vorgang(){
   const m=me(), id=m&&m.id; let zugang=S.tokenFuer===id ? S.token : null;
   const dran=()=>!!id && !!me() && me().id===id && (!S.tokenFuer || S.tokenFuer===id);
-  return { name:(m&&m.n)||"", dran,
+  return { name:(m&&m.n)||"", dran, demo:demoAktiv(), offline:navigator.onLine===false,
     zugang:()=>{ if(dran() && S.token) zugang=S.token; return zugang; },
     erneuern:async()=>dran() && await erneuereSitzung() && dran(),
     /* Hochladen unter der Person des Vorgangs, mit Zeitlimit. Storage antwortet bei abgelaufenem Zugang mit 400. */
@@ -5191,12 +5198,18 @@ function vorgang(){
 }
 /* Nicht gespeichert, und inzwischen ist jemand anderes dran: nie still, mit Namen. */
 function vorgangVerloren(v, was, satz){ const t=L(); try{ alert(t[satz||"vgLost"].replace(/\{n\}/g, v.name).replace("{w}", t[was]||"")) }catch(e){} }
+/* Dieselbe Person, aber die Seite ist schon zu: die rote Zeile saehe niemand (Bruno 02h Fund 3). */
+function meldeFehler(seite, msg, schluessel, was){
+  const t=L();
+  if(here()===seite && msg && !/PhotoFail$/.test(schluessel)){ msg.className="lverr bad"; msg.textContent=t[schluessel]; return; }
+  try{ alert(here()===seite ? t[schluessel] : t[schluessel==="saveUnsure"?"vgMineUnsure":"vgMine"].replace("{w}", t[was]||"")) }catch(e){}
+}
 /* Warum ging das Speichern schief? Ohne Antwort vom Server ist offen, ob er schon gespeichert hat. "Not saved" waere
    dann gelogen und fuehrte zu doppelten Eintraegen (Rosa 02.12.). */
-function speicherFehler(e, eingabe){
+function speicherFehler(e, eingabe, v){   /* offline zaehlt nur, wenn es schon VOR dem Absenden so war (Bruno 02h Fund 5) */
   const m=String(e&&e.message||"");
   if(/^4(?!01|08|29)\d\d /.test(m)) return eingabe;
-  return /^(4\d\d|500|503) /.test(m) || navigator.onLine===false ? "saveFail" : "saveUnsure";
+  return /^(4\d\d|500|503) /.test(m) || (v && v.offline) ? "saveFail" : "saveUnsure";
 }
 
 async function sbGet(pfad, zweiterVersuch){
@@ -5283,7 +5296,7 @@ async function sbSend(pfad, koerper, methode, extra, zweiterVersuch, v){   /* v 
      PIN-Zuruecksetzen - ohne dass real jemand ausgesperrt wird oder ein
      Datensatz entsteht. Lesen (select) bleibt erlaubt, damit die Ansichten
      etwas zeigen. */
-  if(demoAktiv() && /rpc\/(anwesenheit_loeschen|anwesenheit_korrigieren|aufgabe_kommentieren|tagesbericht_speichern|tagesbericht_gesehen|urlaub|krank|attest|pin_zuruecksetzen|zimmer|starte|einchecken|auschecken|haengt_erledigt|geburtstag_setzen|geburtstag_loeschen|geburtstag_extern_setzen|geburtstag_extern_loeschen|aufgabe_erstellen|aufgabe_erledigen|aufgabe_loeschen|aufgabe_foto_setzen|beleg_hinzufuegen|beleg_loeschen|leitung_nachricht|chat_hinzufuegen|chat_erledigt|raum_notiz_hinzufuegen|raum_notiz_erledigt|wareneingang_hinzufuegen|artikel_hinzufuegen|artikel_deaktivieren|wareneingang_neu_uebernehmen|wareneingang_neu_verwerfen|wareneingang_abgeglichen|sammelrechnung_hinzufuegen|profilfoto_setzen|profilfoto_loeschen|person_anlegen|person_entfernen|person_zurueckholen|bericht_schreiben|bericht_gesehen|tagescheck_speichern|tagescheck_senden|tagescheck_gesehen|tagescheck_loeschen|abwesenheit_eintragen|ankuendigung_senden|ankuendigung_gelesen|ankuendigung_zuruecknehmen)/.test(pfad)){
+  if((v ? v.demo : demoAktiv()) && /rpc\/(anwesenheit_loeschen|anwesenheit_korrigieren|aufgabe_kommentieren|tagesbericht_speichern|tagesbericht_gesehen|urlaub|krank|attest|pin_zuruecksetzen|zimmer|starte|einchecken|auschecken|haengt_erledigt|geburtstag_setzen|geburtstag_loeschen|geburtstag_extern_setzen|geburtstag_extern_loeschen|aufgabe_erstellen|aufgabe_erledigen|aufgabe_loeschen|aufgabe_foto_setzen|beleg_hinzufuegen|beleg_loeschen|leitung_nachricht|chat_hinzufuegen|chat_erledigt|raum_notiz_hinzufuegen|raum_notiz_erledigt|wareneingang_hinzufuegen|artikel_hinzufuegen|artikel_deaktivieren|wareneingang_neu_uebernehmen|wareneingang_neu_verwerfen|wareneingang_abgeglichen|sammelrechnung_hinzufuegen|profilfoto_setzen|profilfoto_loeschen|person_anlegen|person_entfernen|person_zurueckholen|bericht_schreiben|bericht_gesehen|tagescheck_speichern|tagescheck_senden|tagescheck_gesehen|tagescheck_loeschen|abwesenheit_eintragen|ankuendigung_senden|ankuendigung_gelesen|ankuendigung_zuruecknehmen)/.test(pfad)){
     return null;
   }
   const fuer=S.tokenFuer, zugang=v ? v.zugang() : S.token;   /* 02.12.: Ayus Meldung nie unter Dillas Sitzung wiederholen */
@@ -5460,15 +5473,18 @@ async function sendeEinen(e){
   }
   if(e.art==="krank"){
     const id = await sbSend("rpc/krank_melden", {p_von:d.von, p_tage:d.tage});
+    { const sm=$("#sk-msg"); if(sm && here()==="s-leave" && me() && me().id===e.who){ sm.className="lverr good"; sm.textContent=L().lvSickOk; } }
     /* Krankschein nachreichen: die Datei wartet in IndexedDB an ihrer
        Laufnummer. Die Meldung bekommt ihre Nummer gemerkt; hochgeladen wird
        nur unter der Sitzung der Person, der die Datei gehoert. */
     if(d.cert && typeof id==="string"){
       const w = await certHolen(d.cert);
       if(w){ w.antrag=id; await certMerken(w); }
-      if(w && me() && me().id===w.person){
+      if(w && me() && me().id===w.person && !certLaeuft){   /* laeuft schon ein Hochladen, holt der 30-s-Takt es nach */
+        certLaeuft=true;
         try{ await krankscheinHochladen(id, w); await certWeg(d.cert); }
         catch(err){ const msg=$("#sk-msg"); if(msg && here()==="s-leave"){ msg.className="lverr bad"; msg.textContent=L().lvCertFail; } }
+        finally{ certLaeuft=false; }
       }
     }
     return;
@@ -8623,8 +8639,8 @@ async function aufgabeSenden(){
     go(istLeitung() ? "s-review" : "s-brief");
   }catch(e){
     tkSending=false; if(btn) btn.disabled=false;
-    if(!v.dran()){ vorgangVerloren(v, "vgTask", speicherFehler(e,"")==="saveUnsure"?"vgUnsure":"vgLost"); return; }
-    msg.className="lverr"; msg.textContent=t.tkErr;
+    if(!v.dran()){ vorgangVerloren(v, "vgTask", speicherFehler(e,"",v)==="saveUnsure"?"vgUnsure":"vgLost"); return; }
+    meldeFehler("s-tasknew", msg, speicherFehler(e,"tkErr",v), "vgTask");
   }
 }
 
@@ -8976,7 +8992,7 @@ async function dkSpeichern(){
       const fn=$("#dk-file-name"); if(fn) fn.textContent="";
       msg.className="lverr good"; msg.textContent=t.dkSaved; ladeDokumente();
     }
-  }catch(e){ if(me() && me().id===fuer){ msg.className="lverr bad"; msg.textContent=dkFehlerText(e); } else vorgangVerloren(v, "vgFile", !/^(upload|gross|typ|bild)/.test(String(e&&e.message||"")) && speicherFehler(e,"")==="saveUnsure"?"vgUnsure":"vgLost"); }
+  }catch(e){ if(me() && me().id===fuer){ msg.className="lverr bad"; msg.textContent=dkFehlerText(e); } else vorgangVerloren(v, "vgFile", !/^(upload|gross|typ|bild)/.test(String(e&&e.message||"")) && speicherFehler(e,"",v)==="saveUnsure"?"vgUnsure":"vgLost"); }
   finally{ dkSendet=false; if(btn) btn.disabled=false; }
 }
 async function dkLoeschen(id){
@@ -9007,7 +9023,7 @@ async function cgAnhangGewaehlt(file){
     await unterlageHochladen(pfad, w, v);
     await sbSend("rpc/challenge_anhang_setzen", {p_monat:monat, p_pfad:pfad, p_mime:w.mime}, undefined, undefined, undefined, v);
     if(me() && me().id===fuer){ m.className="lverr good"; m.textContent=(cgPlanPlus>0?t.cgFileSavedLater:t.cgFileSaved); const d=$("#cg-p-file-del"); if(d) d.hidden=false; cgAnhangZeigen(); }
-  }catch(e){ if(me() && me().id===fuer){ m.className="lverr bad"; m.textContent=dkFehlerText(e); } else vorgangVerloren(v, "vgFile", !/^(upload|gross|typ|bild)/.test(String(e&&e.message||"")) && speicherFehler(e,"")==="saveUnsure"?"vgUnsure":"vgLost"); }
+  }catch(e){ if(me() && me().id===fuer){ m.className="lverr bad"; m.textContent=dkFehlerText(e); } else vorgangVerloren(v, "vgFile", !/^(upload|gross|typ|bild)/.test(String(e&&e.message||"")) && speicherFehler(e,"",v)==="saveUnsure"?"vgUnsure":"vgLost"); }
   finally{ cgAnSendet=false; const fi=$("#cg-p-file"); if(fi) fi.value=""; }
 }
 async function cgAnhangWeg(){
@@ -9145,12 +9161,11 @@ async function belegSpeichern(){
       if(up && up.ok) daten.p_photo=p; else fehler="blPhotoFail";
     }
     if(!fehler) await sbSend("rpc/beleg_hinzufuegen", daten, undefined, undefined, undefined, v);
-  }catch(e){ fehler=speicherFehler(e, "blErr"); }
+  }catch(e){ fehler=speicherFehler(e, "blErr", v); }
   belegSending=false; if(btn) btn.disabled=false;
   if(!v.dran()){ if(fehler) vorgangVerloren(v, "vgReceipt", fehler==="saveUnsure"?"vgUnsure":"vgLost"); return; }
   if(!fehler){ if(here()==="s-belegneu") go("s-belege"); return; }
-  if(fehler==="blPhotoFail"){ try{ alert(L()[fehler]) }catch(e){} return; }
-  msg.className="lverr bad"; msg.textContent=L()[fehler];
+  meldeFehler("s-belegneu", msg, fehler, "vgReceipt");
 }
 
 async function belegLoeschen(id){
@@ -9529,12 +9544,11 @@ async function weSpeichern(){
       if(up && up.ok) daten.p_photo=p; else fehler="wePhotoFail";
     }
     if(!fehler) await sbSend("rpc/wareneingang_hinzufuegen", daten, undefined, undefined, undefined, v);
-  }catch(e){ fehler=speicherFehler(e, "weErr"); }
+  }catch(e){ fehler=speicherFehler(e, "weErr", v); }
   weSending=false; if(btn) btn.disabled=false;
   if(!v.dran()){ if(fehler) vorgangVerloren(v, "vgGoods", fehler==="saveUnsure"?"vgUnsure":"vgLost"); return; }
   if(!fehler){ if(here()==="s-weneu") go("s-brief"); return; }
-  if(fehler==="wePhotoFail"){ try{ alert(L()[fehler]) }catch(e){} return; }
-  msg.className="lverr bad"; msg.textContent=L()[fehler];
+  meldeFehler("s-weneu", msg, fehler, "vgGoods");
 }
 
 
@@ -10400,7 +10414,8 @@ async function krankSenden(){
     await certMerken(skCertWartet); }
   melde("krank", {von:von, tage:skTage, cert:certLauf});
 
-  msg.className="lverr good"; msg.textContent=t.lvSickOk;
+  /* Erst die Wahrheit: es liegt auf dem Handy. "Hendra sees it" setzt sendeEinen, wenn der Server es hat. */
+  msg.className="lverr"; msg.textContent=t.lvSickWait;
   const knopf=$("#sk-send"); if(knopf) knopf.disabled=true;
   setTimeout(()=>{ const b=$("#sk-send"); if(b) b.disabled=false }, 4000);
   const wa=$("#sk-wa"); if(wa) wa.hidden=false;
@@ -10499,7 +10514,9 @@ function tagesgrenze(){
        an der Bali-Mitternacht liegt, nicht an der UTC-Mitternacht. */
     const tag = new Date(new Date(S.startedAt).getTime()+8*3600000).toISOString().slice(0,10);
     const heute = heuteISO();
-    if(tag!==heute){ S.started=null; S.startedAt=null; save(); }
+    if(tag!==heute){ S.started=null; S.startedAt=null; save();
+      /* Bruno 02h Fund 1: App ueber Nacht offen. Ohne das fehlte morgens "Start my day", und "End of shift" blieb stehen. */
+      try{ zeigeStartLeiste() }catch(e){} }
   }
 }
 function grenzenSetzen(){
@@ -11124,6 +11141,7 @@ function pinOk(){
      muessen nicht einchecken und kommen direkt auf ihre Ansicht. Nur das
      Personal checkt ein (Stempeluhr statt Jibble). Dennis, 10.09.2026. */
   if(PEOPLE[k].lead || PEOPLE[k].mgr){ go("s-brief"); return; }
+  try{ tagesgrenze() }catch(e){}   /* Stempel von gestern zaehlt nicht (Bruno 02h Fund 2) */
   go(startziel());   /* 02h: wer heute schon eingestempelt ist und nur den PIN neu tippt, landet auf der Uebersicht */
 }
 
@@ -12081,6 +12099,9 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#hoe-skip")){ hoeWeiter(); return; }
   if(e.target.closest("#hoe-save")){ hoeSpeichern(); return; }
   if(e.target.closest("#btn-endday")){
+    /* Ohne Stempel von heute kein "End of shift": das schriebe Kommen = Gehen, also 0 Stunden. */
+    try{ tagesgrenze() }catch(_){}
+    if(!S.started && !(S.lead||S.mgr)){ zeigeStartLeiste(); try{ $("#start-leiste").scrollIntoView({block:"center"}) }catch(_){} return; }
     /* 27a (Paket A, Bruno 27b H1/M3): ERST ausstempeln, dann am Empfang nach der Uebergabe-Notiz
        fragen (wenn heute noch keine von dieser Person da ist). Wer die Frage liegen laesst, ist
        trotzdem ausgestempelt. Ein angefangener Text aus dem Feld wird mitgenommen, samt Kennung. */
