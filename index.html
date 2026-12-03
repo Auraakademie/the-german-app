@@ -1467,10 +1467,7 @@
 
       <p class="eyebrow" data-t="lvAsk"></p>
       <div class="glass" style="padding:16px">
-        <div class="lvrow">
-          <button class="dep on" data-lk="holiday" data-t="lvHoliday"></button>
-          <button class="dep" data-lk="religion" data-t="lvReligion"></button>
-        </div>
+        <!-- Nina 03.12.2026: "Religious" weg, nur noch Holiday. Alte Eintraege in der DB bleiben und heissen hier auch Holiday. -->
         <label class="lvlab" data-t="lvFrom"></label>
         <input class="lvin" type="date" id="lv-from">
         <label class="lvlab" data-t="lvTo"></label>
@@ -1520,7 +1517,6 @@
           <div class="lvrow" style="margin-top:12px">
             <button class="dep on" data-efk="sick" data-t="st_sick"></button>
             <button class="dep" data-efk="holiday" data-t="lvHoliday"></button>
-            <button class="dep" data-efk="religion" data-t="lvReligion"></button>
           </div>
           <label class="lvlab" data-t="lvFrom"></label>
           <input class="lvin" type="date" id="ef-from">
@@ -2694,7 +2690,7 @@ const T={
   leadTxt:"You have no checklist. Below you can look up every routine in the clinic, and see how the day is going.",
   lvH:"Your leave", lvLeft:"days left", lvAsk:"Request leave",
   lvAdminT:"Team & PINs", lvAdminS:"team leave and PIN reset",
-  lvHoliday:"Holiday", lvReligion:"Religious",
+  lvHoliday:"Holiday",
   lvFrom:"From", lvTo:"Until", lvSend:"Send request",
   lvMine:"Your requests", lvNone:"No requests yet",
   lvDay:"day", lvDays:"days",
@@ -2760,6 +2756,14 @@ const T={
   lvSickFrom:"First day away", lvSickDays:"How many days?",
   lvSickSend:"Tell Hendra",
   lvSickNote:"Do not upload your doctor's letter here. Show it to Hendra, or send it to him in WhatsApp.",
+  lvSickNo:"Sick report not saved. Please call Hendra now.",
+  lvSickCert:"Your doctor's letter was not sent. Please show it to Hendra.",
+  lvSickWhy:{
+   "You already reported those days.":"Not sent again. You already reported one or more of these days. Need more days? Please tell Hendra.",
+   "More than 30 days: please talk to Hendra.":"Sick report not saved. More than 30 days is not possible in the app. Please call Hendra.",
+   "That is too long ago. Please talk to Hendra.":"Sick report not saved. The first day is too long ago. Please talk to Hendra.",
+   "That date is too far ahead.":"Sick report not saved. The first day is too far ahead. Please check the date and send again.",
+   "Please say how many days.":"Sick report not saved. Please choose how many days and send again."},
   lvSickWait:"Saved on this phone. Not sent to Hendra yet. Please keep the app open.",
   lvSickOk:"Saved. Hendra sees it in the app. Get well.",
   lvSickWaBtn:"Also tell Hendra on WhatsApp",
@@ -3169,7 +3173,7 @@ const T={
   leadTxt:"Anda tidak punya daftar tugas. Di bawah Anda bisa melihat semua prosedur klinik dan bagaimana hari ini berjalan.",
   lvH:"Cuti Anda", lvLeft:"hari tersisa", lvAsk:"Ajukan cuti",
   lvAdminT:"Tim & PIN", lvAdminS:"cuti tim dan atur ulang PIN",
-  lvHoliday:"Cuti tahunan", lvReligion:"Cuti keagamaan",
+  lvHoliday:"Cuti tahunan",
   lvFrom:"Dari", lvTo:"Sampai", lvSend:"Kirim pengajuan",
   lvMine:"Pengajuan Anda", lvNone:"Belum ada pengajuan",
   lvDay:"hari", lvDays:"hari",
@@ -3235,6 +3239,14 @@ const T={
   lvSickFrom:"Mulai tanggal", lvSickDays:"Berapa hari?",
   lvSickSend:"Beri tahu Hendra",
   lvSickNote:"Surat dokter tidak perlu diunggah di sini. Cukup tunjukkan ke Hendra, atau kirim lewat WhatsApp.",
+  lvSickNo:"Laporan sakit belum tersimpan. Mohon telepon Hendra sekarang.",
+  lvSickCert:"Surat dokter belum terkirim. Mohon tunjukkan ke Hendra.",
+  lvSickWhy:{
+   "You already reported those days.":"Tidak dikirim lagi. Satu atau beberapa hari ini sudah dilaporkan. Perlu tambahan hari? Mohon beri tahu Hendra.",
+   "More than 30 days: please talk to Hendra.":"Laporan sakit belum tersimpan. Lebih dari 30 hari tidak bisa lewat aplikasi. Mohon telepon Hendra.",
+   "That is too long ago. Please talk to Hendra.":"Laporan sakit belum tersimpan. Tanggal mulai sudah terlalu lama. Mohon bicara dengan Hendra.",
+   "That date is too far ahead.":"Laporan sakit belum tersimpan. Tanggal mulai masih terlalu jauh. Mohon cek tanggalnya, lalu kirim lagi.",
+   "Please say how many days.":"Laporan sakit belum tersimpan. Mohon pilih jumlah hari, lalu kirim lagi."},
   lvSickWait:"Tersimpan di HP ini. Belum terkirim ke Hendra. Mohon biarkan aplikasi tetap terbuka.",
   lvSickOk:"Tersimpan. Hendra melihatnya di aplikasi. Semoga cepat sembuh.",
   lvSickWaBtn:"Beri tahu Hendra juga lewat WhatsApp",
@@ -3470,7 +3482,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-02i";
+const APP_VERSION = "2026-12-03a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -3495,6 +3507,9 @@ function rolleMerken(i){ const p=PEOPLE[i]; S.lead=(p&&p.lead)?1:0; S.mgr=(p&&p.
 /* Wohin nach dem Anmelden/Wieder-Oeffnen: Leitung und Manager (Nina, Micha,
    Hendra) ohne Check-in direkt in ihre Ansicht; Personal auf die Stempeluhr,
    solange noch nicht eingecheckt. */
+/* Dennis 03.12.2026: "Hendra soll doch auch Start my day haben, der muss ja trotzdem bezahlt werden." Loest die Ausnahme vom
+   10.09. ab. Nicht stempeln nur die Inhaber (Nina, Micha). Hendra landet weiter auf der Uebersicht, dort mit Startleiste. */
+function ohneStempel(){ return !!(S.lead && !S.mgr); }
 function startziel(){ return (S.lead||S.mgr) ? "s-brief" : (S.started ? "s-brief" : "s-clock"); }
 const list=k=>k==="task"?TASKS:GUIDES;
 
@@ -5186,7 +5201,7 @@ let online = false;
 function vorgang(){
   const m=me(), id=m&&m.id; let zugang=S.tokenFuer===id ? S.token : null;
   const dran=()=>!!id && !!me() && me().id===id && (!S.tokenFuer || S.tokenFuer===id);
-  return { name:(m&&m.n)||"", dran, demo:demoAktiv(), offline:navigator.onLine===false,
+  return { id, name:(m&&m.n)||"", dran, demo:demoAktiv(), offline:navigator.onLine===false,
     zugang:()=>{ if(dran() && S.token) zugang=S.token; return zugang; },
     erneuern:async()=>dran() && await erneuereSitzung() && dran(),
     /* Hochladen unter der Person des Vorgangs, mit Zeitlimit. Storage antwortet bei abgelaufenem Zugang mit 400. */
@@ -5399,7 +5414,11 @@ async function leerePostausgangEinmal(){
         /* Der Server lehnt genau diesen Eintrag ab (4xx, z.B. Ablauf geloescht):
            liegen lassen, Rest geht raus (Bruno 13, N2). Netzfehler und 5xx
            brechen weiter ab, die treffen alle Eintraege gleich. */
-        if(/^4\d\d /.test(m)){ i++; continue }
+        if(/^4\d\d /.test(m)){
+          /* Eine Krankmeldung, die der Server endgueltig ablehnt, darf nicht still liegen bleiben (Bruno 02i): sagen, warum, und raus. */
+          if(e.art==="krank" && /^400 /.test(m) && /P0001/.test(m) && me() && me().id===e.who && abmeldungen===0
+             && here()!=="s-login" && here()!=="s-pin"){ POST.splice(i,1); postSichern(); krankAbgelehnt(e, err); continue }
+          i++; continue }
         throw err;
       }
       POST.splice(i,1); postSichern();   /* nur den gesendeten streichen */
@@ -5429,6 +5448,15 @@ async function laufFuer(sopId){
   return d;
 }
 
+/* Die Saetze je Grund stehen in lvSickWhy (Rosa 03.12.). Unbekannter Grund = lvSickNo, nie Servertext auf dem Handy. */
+function krankAbgelehnt(e, err){
+  const t=L(), grund=invServerText(err)||"", mitBrief=!!(e.daten && e.daten.cert);
+  const satz=(t.lvSickWhy[grund]||t.lvSickNo)+(mitBrief ? " "+t.lvSickCert : "");
+  if(mitBrief) certWeg(e.daten.cert).catch(()=>{});
+  const sm=$("#sk-msg");
+  if(sm && here()==="s-leave"){ sm.className="lverr bad"; sm.textContent=satz; }
+  else setTimeout(()=>{ try{ alert(satz) }catch(_){} }, 0);
+}
 async function sendeEinen(e){
   const d=e.daten;
   if(e.art==="schritt"){
@@ -5483,7 +5511,7 @@ async function sendeEinen(e){
       if(w && me() && me().id===w.person && !certLaeuft){   /* laeuft schon ein Hochladen, holt der 30-s-Takt es nach */
         certLaeuft=true;
         try{ await krankscheinHochladen(id, w); await certWeg(d.cert); }
-        catch(err){ const msg=$("#sk-msg"); if(msg && here()==="s-leave"){ msg.className="lverr bad"; msg.textContent=L().lvCertFail; } }
+        catch(err){ const msg=$("#sk-msg"); if(msg && here()==="s-leave" && me() && me().id===w.person){ msg.className="lverr bad"; msg.textContent=L().lvCertFail; } }
         finally{ certLaeuft=false; }
       }
     }
@@ -6632,6 +6660,19 @@ function ankWerZeichnen(){
 }
 function ankPersonTippen(id){ if(ankWahl.has(id)) ankWahl.delete(id); else ankWahl.add(id); ankWerZeichnen(); }
 const ANK_GESUND=/\b(sick|ill|illness|fever|flu|covid|hospital|doctor'?s note|medical|surgery|pregnan\w*|sakit|demam|rumah sakit|izin sakit|surat dokter|opname|operasi|hamil|krank)\b/i;
+/* 199: Kennung pro Eintrag. Gleicher Inhalt innerhalb von 30 Minuten noch einmal = derselbe Eintrag, der Server legt nichts
+   doppelt an. Nach bestaetigtem Speichern ist sie vergessen, dann ist gleicher Inhalt ein neuer Eintrag. */
+const KENNUNGEN={};
+/* Das Foto gehoert zum Inhalt (Bruno 03a): Rechnung A nur mit Foto "not sure", dann Rechnung B mit anderem Foto war sonst
+   fuer den Server dieselbe und fehlte still. Jedes gewaehlte Bild bekommt eine Nummer, dasselbe Bild behaelt sie. */
+const FOTONR=new WeakMap(); let fotoZaehler=0;
+function fotoNr(b){ if(!b) return 0; if(!FOTONR.has(b)) FOTONR.set(b, ++fotoZaehler); return FOTONR.get(b); }
+function kennungFuer(art, v, inhalt, foto){
+  const sig=(v.id||"")+"|"+fotoNr(foto)+"|"+JSON.stringify(inhalt), k=KENNUNGEN[art];
+  if(!k || k.sig!==sig || Date.now()-k.seit>1800000) KENNUNGEN[art]={id:neueUuid(), sig, seit:Date.now()};
+  return KENNUNGEN[art].id;
+}
+function kennungFertig(art, id){ if(KENNUNGEN[art] && KENNUNGEN[art].id===id) KENNUNGEN[art]=null; }
 function ankNeueKennung(){ try{ if(crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
   return "10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^(Math.random()*16>>c/4)).toString(16)); }
 function ankZeit(x){
@@ -8613,10 +8654,12 @@ async function aufgabeSenden(){
                            : {p_assigned:wer, p_text:text, p_mode:tkMode};
     if(tag) koerper.p_day=tag;
     if(tkMode==="weekly") koerper.p_weekday=tkWochentag;
+    koerper.p_id=kennungFuer("aufgabe", v, koerper, foto);
     const neu = await sbSend(anGruppe ? "rpc/aufgabe_erstellen_gruppe" : mehrere ? "rpc/aufgabe_erstellen_mehrere" : "rpc/aufgabe_erstellen", koerper, undefined, undefined, undefined, v);
     /* neu = die neue Aufgaben-ID (die Funktion gibt sie zurueck). Damit das
        Foto ihr zugeordnet wird. Im Demo-Modus ist neu null -> kein Upload. */
     const id = (typeof neu==="string") ? neu : (neu && neu.id);
+    kennungFertig("aufgabe", koerper.p_id);
     let fotoOk=true;
     if(id && foto){
       if(v.dran()){ msg.className="lverr"; msg.textContent=t.tkPhotoWait; }
@@ -9148,6 +9191,7 @@ async function belegSpeichern(){
   belegSending=true; if(btn) btn.disabled=true;
   const v=vorgang(), foto=demoAktiv()?null:belegPhotoBlob, pdf=belegDateiTyp==="pdf";
   const daten={p_kind:belegKind, p_category:cat, p_amount:isNaN(amt)?null:amt, p_note:note, p_photo:null, p_on_day:day};
+  daten.p_id=kennungFuer("beleg", v, daten, foto);
   let fehler=null;
   try{
     /* Foto hochladen. Im Demo NICHT (sonst verwaiste Datei im Bucket, Bruno 2).
@@ -9160,7 +9204,7 @@ async function belegSpeichern(){
       let up=null; try{ up=await v.hoch("belege/"+p, pdf?"application/pdf":"image/jpeg", foto); }catch(e){}
       if(up && up.ok) daten.p_photo=p; else fehler="blPhotoFail";
     }
-    if(!fehler) await sbSend("rpc/beleg_hinzufuegen", daten, undefined, undefined, undefined, v);
+    if(!fehler){ await sbSend("rpc/beleg_hinzufuegen", daten, undefined, undefined, undefined, v); kennungFertig("beleg", daten.p_id); }
   }catch(e){ fehler=speicherFehler(e, "blErr", v); }
   belegSending=false; if(btn) btn.disabled=false;
   if(!v.dran()){ if(fehler) vorgangVerloren(v, "vgReceipt", fehler==="saveUnsure"?"vgUnsure":"vgLost"); return; }
@@ -9536,6 +9580,7 @@ async function weSpeichern(){
   /* Alles VOR dem Hochladen festhalten: danach kann schon das Formular der naechsten Person offen sein. */
   const v=vorgang(), foto=demoAktiv()?null:wePhotoBlob;
   const daten={p_artikel: weArtikel, p_neu_name: weArtikel?null:neuName, p_lieferant: lieferant, p_sammel: weSammel, p_note: null, p_photo: null};
+  daten.p_id=kennungFuer("ware", v, daten, foto);
   let fehler=null;
   try{
     if(foto){
@@ -9543,7 +9588,7 @@ async function weSpeichern(){
       let up=null; try{ up=await v.hoch("wareneingang/"+p, "image/jpeg", foto); }catch(e){}
       if(up && up.ok) daten.p_photo=p; else fehler="wePhotoFail";
     }
-    if(!fehler) await sbSend("rpc/wareneingang_hinzufuegen", daten, undefined, undefined, undefined, v);
+    if(!fehler){ await sbSend("rpc/wareneingang_hinzufuegen", daten, undefined, undefined, undefined, v); kennungFertig("ware", daten.p_id); }
   }catch(e){ fehler=speicherFehler(e, "weErr", v); }
   weSending=false; if(btn) btn.disabled=false;
   if(!v.dran()){ if(fehler) vorgangVerloren(v, "vgGoods", fehler==="saveUnsure"?"vgUnsure":"vgLost"); return; }
@@ -9943,9 +9988,9 @@ async function blattHolen(){
     };
     const zeilen = [];
     zeilen.push(["Employee","Role","Department","Year","Entitlement",
-                 "Religion taken","Holiday taken","Total taken","Remaining"].map(q).join(";"));
+                 "Holiday taken","Remaining"].map(q).join(";"));
     alle.forEach(r=>zeilen.push([r.name, r.role_en, r.department, r.year, r.days_total,
-      r.religion_genommen, r.holiday_genommen, r.genommen, r.frei].map(q).join(";")));
+      r.genommen, r.frei].map(q).join(";")));
 
     zeilen.push("");
     zeilen.push(["Employee","Type","From","Until","Days","Status"].map(q).join(";"));
@@ -10343,7 +10388,6 @@ async function efEntfernen(id, name){
 function artText(kind){
   const t=L();
   if(kind==="sick")     return t.st_sick;
-  if(kind==="religion") return t.lvReligion;
   return t.lvHoliday;
 }
 
@@ -11142,6 +11186,7 @@ function pinOk(){
      Personal checkt ein (Stempeluhr statt Jibble). Dennis, 10.09.2026. */
   if(PEOPLE[k].lead || PEOPLE[k].mgr){ go("s-brief"); return; }
   try{ tagesgrenze() }catch(e){}   /* Stempel von gestern zaehlt nicht (Bruno 02h Fund 2) */
+  setTimeout(()=>{ stempelHolen().catch(()=>{}) }, 0);
   go(startziel());   /* 02h: wer heute schon eingestempelt ist und nur den PIN neu tippt, landet auf der Uebersicht */
 }
 
@@ -11662,7 +11707,8 @@ function go(id, push){
     const ni=$("#nichtich"); if(ni) ni.hidden = brauchtPin(me()); }
   if(id==="s-bdayedit"){ ladeGeburtstagEdit().catch(()=>{}); }
   if(id==="s-attend"){ attTag=heuteISO(); ladeAnwesenheit().catch(()=>{}); }
-  if(id==="s-brief"){ zeigeStartLeiste(); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
+  if(id==="s-clock") stempelHolen().catch(()=>{});   /* Bruno 03a: eigenes Handy, ohne PIN geoeffnet */
+  if(id==="s-brief"){ zeigeStartLeiste(); stempelHolen().catch(()=>{}); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
   if(id==="s-tasknew"){ zeichneAufgabeNeu(); }
   if(id==="s-belege"){ ladeBelege().catch(()=>{}); }
   if(id==="s-belegneu"){ zeichneBelegNeu(); }
@@ -11725,12 +11771,35 @@ document.addEventListener("input",e=>{
 
 /* Die Leiste "noch nicht gestartet" auf der Uebersicht: nur Personal, nur
    ohne Stempel. Leitung und Hendra stempeln nicht (Dennis 10.09.2026). */
+/* Bruno 02i: Am Tresen sah Ayu abends "End of shift" erst, wenn sie noch einmal "Clock in" tippte. Jetzt fragt die App den
+   Server: heute eingestempelt und noch nicht ausgestempelt? Dann gilt das auch auf diesem Geraet. Nur eigene Zeile (RLS). */
+let stempelHoltFuer=null;
+let stempelAusUm=null;   /* gerade ausgestempelt: eine Antwort von davor darf den Stempel nicht zurueckholen */
+async function stempelHolen(){
+  const m=me(), tag=heuteISO();
+  if(!m || S.started || ohneStempel() || TESTLAUF || demoAktiv() || m.entw || !tokenGueltig() || stempelHoltFuer===m.id) return;
+  if(POST.some(e=>e && e.who===m.id && (e.art==="auschecken" || e.art==="einchecken"))) return;
+  stempelHoltFuer=m.id;
+  try{
+    const r=await sbGet("attendance?select=check_in,check_out&person_id=eq."+m.id+"&on_day=eq."+tag);
+    const z=Array.isArray(r) && r[0];
+    if(!z || !z.check_in || z.check_out) return;
+    if(!me() || me().id!==m.id || S.started || heuteISO()!==tag || !tokenGueltig()) return;
+    if(POST.some(e=>e && e.who===m.id && e.art==="auschecken") || stempelAusUm===tag+m.id) return;
+    const j=new Date(z.check_in);
+    S.started=String(j.getHours()).padStart(2,"0")+":"+String(j.getMinutes()).padStart(2,"0"); S.startedAt=j.toISOString(); save();
+    zeigeStartLeiste();
+    if(here()==="s-clock") go("s-brief");
+    else if(here()==="s-brief") renderGroups();
+  }catch(e){}
+  finally{ if(stempelHoltFuer===m.id) stempelHoltFuer=null; }
+}
 function zeigeStartLeiste(){
   const el=$("#start-leiste"); if(!el) return;
-  el.hidden = !!(S.lead||S.mgr||S.started||TESTLAUF);
+  el.hidden = !!(ohneStempel()||S.started||TESTLAUF);
   /* Bruno 05a, Fund 1: "End of shift" ohne Stempel schriebe Kommen = Gehen =
      jetzt (111) und fraesse den echten Stempel. Im Guck-Modus also weg. */
-  const ed=$("#btn-endday"); if(ed) ed.hidden = !(S.lead||S.mgr) && !S.started;
+  const ed=$("#btn-endday"); if(ed) ed.hidden = !ohneStempel() && !S.started;
 }
 /* Feierabend = Auschecken. Landet ueber den Postausgang in der Datenbank
    (offline-sicher). Danach S.started leeren, damit morgen frisch
@@ -11740,6 +11809,7 @@ function schichtAusstempeln(){
     tkAllesFestmachen();
     const alt=$("#ho-text"); if(alt){ alt.value=""; delete alt.dataset.hotext; delete alt.dataset.hoid; }
     melde("auschecken", {at:new Date().toISOString()});
+    stempelAusUm = heuteISO()+((me()||{}).id||"");
     { const wer = me() && me().id, tag = heuteISO();
       mitStandort(pos=>{ if(pos && pos.lat!=null && me() && me().id===wer) melde("standort", {art:"out", lat:pos.lat, lng:pos.lng, tag}); }); }
     S.started=null; S.startedAt=null; save();
@@ -11814,10 +11884,6 @@ document.addEventListener("click",e=>{
   const p=e.target.closest("[data-p]");
   if(p){ pinStart(+p.dataset.p); return }
   const pk=e.target.closest("[data-k]"); if(pk){ pinKey(pk.dataset.k); return }
-  const lk=e.target.closest("[data-lk]");
-  if(lk){ lvArt=lk.dataset.lk;
-    $$("[data-lk]").forEach(b=>b.classList.toggle("on", b===lk));
-    return }
   if(e.target.closest("#lv-send")){ urlaubSenden(); return }
   const efk=e.target.closest("[data-efk]");
   if(efk){ efArt=efk.dataset.efk; $$("[data-efk]").forEach(b=>b.classList.toggle("on", b===efk)); efRechnen(); return }
@@ -12101,7 +12167,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#btn-endday")){
     /* Ohne Stempel von heute kein "End of shift": das schriebe Kommen = Gehen, also 0 Stunden. */
     try{ tagesgrenze() }catch(_){}
-    if(!S.started && !(S.lead||S.mgr)){ zeigeStartLeiste(); try{ $("#start-leiste").scrollIntoView({block:"center"}) }catch(_){} return; }
+    if(!S.started && !ohneStempel()){ zeigeStartLeiste(); try{ $("#start-leiste").scrollIntoView({block:"center"}) }catch(_){} return; }
     /* 27a (Paket A, Bruno 27b H1/M3): ERST ausstempeln, dann am Empfang nach der Uebergabe-Notiz
        fragen (wenn heute noch keine von dieser Person da ist). Wer die Frage liegen laesst, ist
        trotzdem ausgestempelt. Ein angefangener Text aus dem Feld wird mitgenommen, samt Kennung. */
