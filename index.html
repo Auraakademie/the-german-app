@@ -1023,6 +1023,11 @@
         <div data-t="briefNotStarted" style="margin-bottom:12px"></div>
         <button class="cta" id="btn-clock-brief" data-t="clockIn"></button>
       </div>
+      <!-- 201 (Nina 03.12.2026): nur Hendra, unbezahlt, nur wenn er mal weg muss. -->
+      <div class="glass note" id="weg-box" hidden style="margin-bottom:14px">
+        <div id="weg-text" style="margin-bottom:12px"></div>
+        <button class="cta" id="btn-weg-ende" data-t="wegEnde"></button>
+      </div>
 
       <!-- 27a (Paket A): Vorfrage zu den Mitteilungen nach "Start my day". Erst unsere Frage,
            dann die des Handys. Wer "Not now" sagt, wird drei Tage nicht wieder gefragt. -->
@@ -1320,6 +1325,7 @@
           <span class="mt" data-t="hiTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
 
+      <button class="ghost" id="btn-weg" data-t="wegStart" hidden style="margin-top:26px"></button>
       <button class="ghost" id="btn-endday" data-t="endDay" style="margin-top:26px"></button>
 
       <!-- Eigenes Foto, selbst wechselbar (134, Nina 07.11.2026). Vorher
@@ -2645,7 +2651,10 @@ const T={
   zfNewH:"Report an incident", zfNewS:"Something went wrong today? Write it here. Only Nina and Dr. Michael read it. It does not go into the daily report.",
   zfArtH:"What happened?", zf_not_paid:"Patient did not pay", zf_complaint:"Complaint", zf_voucher:"We gave a voucher", zf_injury:"Someone was hurt", zf_other:"Something else",
   zfText:"What happened? Who? What did you do next?", zfPh:"Example: Mrs X did not pay for her filling. She will pay on Monday.", zfHurt:"You or a colleague was hurt? Write what happened, where, and what you did. No diagnosis, no injury details, no medicine, no sick days.",
-  zfNewSTeam:"Something went wrong today? Write it here. Only Hendra gets it. Hendra decides if Nina and Dr. Michael need to know.",
+  wegStart:"I have to leave for a while", wegEnde:"I am back", wegSeit:"You left at {u}. This time is not paid. Tap when you are back.",
+  wegFrage:"Are you leaving the clinic for a while? This time is not paid.", wegEndeFrage:"You are still marked as away. End your shift now? The time since you left is not paid.",
+  wegZeile:"Away {a} to {b}, not paid", wegZeileOffen:"Away since {a}, not back yet, not paid", wegDel:"Remove", wegDelFrage:"Remove this away time? Then it counts as paid work time.", wegMonat:"away, not paid",
+  zfNewSTeam:"Something went wrong today? Write it here. Only Hendra gets it. Hendra decides if Nina and Dr. Michael need to know. Is it about Hendra, or is Hendra not there? Please talk to Nina.",
   zfSaveTeam:"Send to Hendra", zfSentTeam:"Sent to Hendra. Below you see when Hendra has read it.",
   zfListTileSH:"reports from the team", zfListSH:"Reports from doctors, reception and Dilla. Only you decide which reports Nina and Dr. Michael get.",
   zfKeep:"Mark as seen", zfWeiter:"Send on to Nina and Dr. Michael", zfWeg:"Sent on to Nina and Dr. Michael",
@@ -3133,7 +3142,10 @@ const T={
   zfNewH:"Laporkan kejadian", zfNewS:"Ada yang tidak beres hari ini? Tulis di sini. Hanya Nina dan Dr. Michael yang membaca. Tidak masuk ke laporan harian.",
   zfArtH:"Apa yang terjadi?", zf_not_paid:"Pasien belum bayar", zf_complaint:"Keluhan", zf_voucher:"Kami memberi voucher", zf_injury:"Ada yang terluka", zf_other:"Hal lain",
   zfText:"Apa yang terjadi? Siapa? Apa yang sudah Anda lakukan?", zfPh:"Contoh: Ibu X belum bayar tambalannya. Dia akan bayar hari Senin.", zfHurt:"Anda atau rekan kerja terluka? Tulis apa yang terjadi, di mana, dan apa yang Anda lakukan. Tanpa diagnosis, tanpa detail luka, tanpa obat, tanpa jumlah hari sakit.",
-  zfNewSTeam:"Ada yang tidak beres hari ini? Tulis di sini. Hanya dikirim ke Hendra. Hendra yang memutuskan apakah Nina dan Dr. Michael perlu tahu.",
+  wegStart:"Saya harus pergi sebentar", wegEnde:"Saya sudah kembali", wegSeit:"Anda pergi sejak {u}. Waktu ini tidak dibayar. Ketuk saat Anda sudah kembali.",
+  wegFrage:"Anda akan meninggalkan klinik sebentar? Waktu ini tidak dibayar.", wegEndeFrage:"Anda masih tercatat sedang pergi. Akhiri shift sekarang? Waktu sejak Anda pergi tidak dibayar.",
+  wegZeile:"Pergi {a} sampai {b}, tidak dibayar", wegZeileOffen:"Pergi sejak {a}, belum kembali, tidak dibayar", wegDel:"Hapus", wegDelFrage:"Hapus catatan pergi ini? Waktu ini akan dihitung sebagai jam kerja yang dibayar.", wegMonat:"pergi, tidak dibayar",
+  zfNewSTeam:"Ada yang tidak beres hari ini? Tulis di sini. Hanya dikirim ke Hendra. Hendra yang memutuskan apakah Nina dan Dr. Michael perlu tahu. Kalau ini tentang Hendra, atau Hendra tidak ada, silakan bicara dengan Nina.",
   zfSaveTeam:"Kirim ke Hendra", zfSentTeam:"Terkirim ke Hendra. Di bawah Anda lihat kalau Hendra sudah membacanya.",
   zfListTileSH:"laporan dari tim", zfListSH:"Laporan dari dokter, resepsionis, dan Dilla. Hanya Anda yang memutuskan apa yang diteruskan ke Nina dan Dr. Michael.",
   zfKeep:"Tandai sudah dibaca", zfWeiter:"Teruskan ke Nina dan Dr. Michael", zfWeg:"Sudah diteruskan ke Nina dan Dr. Michael",
@@ -3492,7 +3504,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-03b";
+const APP_VERSION = "2026-12-03c";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -3944,6 +3956,7 @@ async function ladeAnwesenheitMonat(){
      Fehlt die Funktion (alte DB), bleibt alles wie bisher. */
   let flex=new Set();
   try{ const f=await mitZeitlimit(sbGet("rpc/flexible_personen"), 8000); flex=new Set((f||[]).map(x=>typeof x==="string"?x:(x && (x.flexible_personen||x.id)))); }catch(e){}
+  const weg={}; try{ const w=await mitZeitlimit(sbGet("rpc/weg_monat?p_monat="+monat), 8000); (Array.isArray(w)?w:[]).forEach(x=>{ weg[x.person_id]=x; }); }catch(e){}   /* 201 */
   if(amMonat!==monat) return;
   amDaten={monat, rows:rows||[], flex, stand:new Date()};
   const mitDaten=(rows||[]).filter(r=>r.tage>0||r.ohne_stempel>0);
@@ -3965,6 +3978,7 @@ async function ladeAnwesenheitMonat(){
       else if(bewertet>0) z2.push(t.amOnTime);
       if(r.ueber_min) z2.push(`${t.amOver} ${minText(r.ueber_min)}`);
       if(r.vor_fenster_min) z2.push(`${minText(r.vor_fenster_min)} ${t.amNotCounted}`);
+      if(weg[r.person_id] && weg[r.person_id].minuten>0) z2.push(`${minText(weg[r.person_id].minuten)} ${t.wegMonat}`);
       if(!bewertet && !r.zu_spaet && r.ohne_plan>0) z2.push(t.amNoPlanInfo);   /* nur, wenn wirklich Plan fehlt (Bruno 31b, Fund 2) */
       return `<div class="lvitem"><div class="d"><b>${escHtml(r.name)}</b>
       <small style="display:block">${z1.join(" \u00b7 ")}</small>
@@ -4054,6 +4068,12 @@ let attTag=null, attLauf=0;
    ueber ein aufgeklapptes "Change"-Formular (die getippte Zeit waere weg) und
    nie ueber einen juengeren Lauf nach Save, Remove stamp oder Blaettern
    (Bruno 131 Nachpruefung, die zwei niedrigen Funde). */
+async function wegLoeschen(id, btn){
+  try{ if(!confirm(L().wegDelFrage)) return; }catch(e){ return; }
+  btn.disabled=true;
+  try{ await sbSend("rpc/weg_loeschen", {p_id:id}); }catch(e){ btn.disabled=false; try{ alert(L().rnErr) }catch(_){}; return; }
+  ladeAnwesenheit().catch(()=>{});
+}
 async function ladeAnwesenheit(still){
   const box=$("#att-list"); if(!box) return;
   const t=L(); if(!attTag) attTag=heuteISO();
@@ -4069,14 +4089,16 @@ async function ladeAnwesenheit(still){
   let rows=[];
   try{ rows=await sbGet("rpc/anwesenheit_tag?p_tag="+tag); }
   catch(e){ if(attTag===tag && lauf===attLauf && !tippt()){ box.innerHTML=`<p class="lverr">${t.rsOffline}</p>`; box.dataset.tag=""; } return }
+  let weg=[]; try{ weg=await mitZeitlimit(sbGet("rpc/weg_tag?p_tag="+tag), 8000); if(!Array.isArray(weg)) weg=[]; }catch(e){ weg=null; }   /* 201 */
   if(attTag!==tag || lauf!==attLauf || tippt()) return;
+  const wegText=id=> weg===null ? "" : weg.filter(w=>w.person_id===id).map(w=>`<small style="display:block">${escHtml((w.zurueck?t.wegZeile:t.wegZeileOffen).replace("{a}",w.weg).replace("{b}",w.zurueck))}${w.darf_loeschen?` <button class="pinrst" data-wegdel="${escHtml(w.id)}">${escHtml(t.wegDel)}</button>`:""}</small>`).join("");
   box.dataset.tag=tag;
   const darf=istLeitung();
   box.innerHTML = rows.length ? rows.map(r=>`
     <div class="lvitem" style="flex-wrap:wrap">
       <div class="d"><b>${escHtml(r.name)}</b>
         <small>${r.kam ? t.attKam+" "+r.kam+ortText(r.in_m,r.in_lat,r.in_lng)+(r.ging?" \u00b7 "+t.attGing+" "+r.ging+ortText(r.out_m,r.out_lat,r.out_lng):(r.ohne_ging?` \u00b7 <span class="warn" style="display:inline">${t.attNoOut}</span>`:""))+(r.stunden!=null?" \u00b7 "+r.stunden+" "+t.attStd:"")+(r.ueber_min?" \u00b7 +"+minText(r.ueber_min)+" "+t.amOver:"") : t.attNoStamp}${r.korrigiert_von?`<br><span class="warn">${t.attCorrected} ${escHtml(r.korrigiert_von)}${r.orig_kam?" ("+t.attWas+" "+r.orig_kam+(r.orig_ging?"\u2013"+r.orig_ging:"")+")":""}</span>`:""}</small>
-      </div>
+${wegText(r.person_id)}</div>
       ${darf?`<button class="pinrst" data-attedit="${r.person_id}">${t.attEdit}</button>
       <div class="rvfix" id="attedit-${r.person_id}" hidden style="width:100%;margin-top:6px;gap:6px;flex-wrap:wrap">
         <input class="lvin" type="time" data-akam="${r.person_id}" data-war="${r.kam||""}" value="${r.kam||""}" style="flex:1;min-width:110px">
@@ -5539,6 +5561,7 @@ async function sendeEinen(e){
      falsch gestellte Uhr hebt sich auf (Bruno 13.11. abends, M4). */
   if(e.art==="einchecken"){ await sbSend("rpc/einchecken", gewartet ? {p_lat:null, p_lng:null, p_at:d.at, p_jetzt:new Date().toISOString()} : {p_lat:null, p_lng:null}); return; }
   if(e.art==="auschecken"){ await sbSend("rpc/auschecken", gewartet ? {p_lat:null, p_lng:null, p_at:d.at, p_jetzt:new Date().toISOString()} : {p_lat:null, p_lng:null}); return; }
+  if(e.art==="weg" || e.art==="zurueck"){ await sbSend(e.art==="weg"?"rpc/weg_start":"rpc/weg_ende", {p_id:d.id, p_at:d.at, p_jetzt:new Date().toISOString()}); return; }   /* 201 */
   if(e.art==="stimmung"){ await sbSend("rpc/stimmung_abgeben", {p_wert:d.wert, p_tag:d.tag||null}); return; }
   if(e.art==="standort"){ await sbSend("rpc/stempel_ort", d.tag ? {p_art:d.art, p_lat:d.lat, p_lng:d.lng, p_tag:d.tag} : {p_art:d.art, p_lat:d.lat, p_lng:d.lng}); return; }
   if(e.art==="zimmer"){
@@ -11741,7 +11764,7 @@ function go(id, push){
   if(id==="s-bdayedit"){ ladeGeburtstagEdit().catch(()=>{}); }
   if(id==="s-attend"){ attTag=heuteISO(); ladeAnwesenheit().catch(()=>{}); }
   if(id==="s-clock") stempelHolen().catch(()=>{});   /* Bruno 03a: eigenes Handy, ohne PIN geoeffnet */
-  if(id==="s-brief"){ zeigeStartLeiste(); stempelHolen().catch(()=>{}); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
+  if(id==="s-brief"){ zeigeStartLeiste(); stempelHolen().catch(()=>{}); wegHolen().catch(()=>{}); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
   if(id==="s-tasknew"){ zeichneAufgabeNeu(); }
   if(id==="s-belege"){ ladeBelege().catch(()=>{}); }
   if(id==="s-belegneu"){ zeichneBelegNeu(); }
@@ -11821,13 +11844,44 @@ async function stempelHolen(){
     if(POST.some(e=>e && e.who===m.id && e.art==="auschecken") || stempelAusUm===tag+m.id) return;
     const j=new Date(z.check_in);
     S.started=String(j.getHours()).padStart(2,"0")+":"+String(j.getMinutes()).padStart(2,"0"); S.startedAt=j.toISOString(); save();
-    zeigeStartLeiste();
+    zeigeStartLeiste(); wegHolen().catch(()=>{});
     if(here()==="s-clock") go("s-brief");
     else if(here()==="s-brief") renderGroups();
   }catch(e){}
   finally{ if(stempelHoltFuer===m.id) stempelHoltFuer=null; }
 }
+/* ---- 201: Hendra kurz weg. S.weg = {id, at, wer, tag}. Beides geht ueber den Postausgang, also auch ohne Netz. ---- */
+function wegJetzt(){ const w=S.weg, m=me(); return (w && m && m.mgr && S.started && w.wer===m.id && w.tag===heuteISO()) ? w : null; }
+function zeigeWeg(){
+  const t=L(), w=wegJetzt(), box=$("#weg-box"), b=$("#btn-weg"), m=me();
+  if(box) box.hidden=!w;
+  if(w){ const j=new Date(w.at), x=$("#weg-text"); if(x) x.textContent=t.wegSeit.replace("{u}", String(j.getHours()).padStart(2,"0")+":"+String(j.getMinutes()).padStart(2,"0")); }
+  if(b) b.hidden = !(m && m.mgr && !m.lead && S.started && !w && !demoAktiv() && !TESTLAUF);
+}
+function wegStarten(){
+  const m=me(); if(!m || !m.mgr || !S.started || wegJetzt()) return;
+  try{ if(!confirm(L().wegFrage)) return; }catch(e){ return; }
+  const at=new Date().toISOString(), id=neueUuid();
+  S.weg={id, at, wer:m.id, tag:heuteISO()}; save(); melde("weg", {id, at}); zeigeWeg();
+  const bx=$("#weg-box"); try{ if(bx) bx.scrollIntoView({block:"center"}) }catch(e){}
+}
+function wegBeenden(){
+  const w=wegJetzt(); if(!w) return;
+  wegZuletzt=w.id; S.weg=null; save(); melde("zurueck", {id:w.id, at:new Date().toISOString()}); zeigeWeg();
+}
+async function wegHolen(){   /* zweites Handy oder Neustart */
+  const m=me(); if(!m || !m.mgr || m.lead || !S.started || wegJetzt() || demoAktiv() || TESTLAUF || !tokenGueltig()) return;
+  const liegt=()=>POST.some(e=>e && e.who===m.id && (e.art==="weg" || e.art==="zurueck"));
+  if(liegt()) return;
+  const vorher=S.weg;
+  let r=null; try{ r=await sbGet("rpc/weg_offen"); }catch(e){ return; }
+  const z=Array.isArray(r) && r[0];
+  if(!z || !me() || me().id!==m.id || !S.started || S.weg!==vorher || liegt() || wegZuletzt===z.id) return;
+  S.weg={id:z.id, at:z.weg_at, wer:m.id, tag:heuteISO()}; save(); zeigeWeg();
+}
+let wegZuletzt=null;   /* gerade beendet: eine Antwort von davor holt die Abwesenheit nicht zurueck */
 function zeigeStartLeiste(){
+  setTimeout(()=>{ try{ zeigeWeg() }catch(e){} }, 0);
   const el=$("#start-leiste"); if(!el) return;
   el.hidden = !!(ohneStempel()||S.started||TESTLAUF);
   /* Bruno 05a, Fund 1: "End of shift" ohne Stempel schriebe Kommen = Gehen =
@@ -11840,6 +11894,7 @@ function zeigeStartLeiste(){
    Empfang erst ueber die Uebergabe-Frage (s-hoende) kommt. */
 function schichtAusstempeln(){
     tkAllesFestmachen();
+    wegBeenden();   /* noch weg? Dann endet die Abwesenheit mit dem Feierabend */
     const alt=$("#ho-text"); if(alt){ alt.value=""; delete alt.dataset.hotext; delete alt.dataset.hoid; }
     melde("auschecken", {at:new Date().toISOString()});
     stempelAusUm = heuteISO()+((me()||{}).id||"");
@@ -12133,6 +12188,7 @@ document.addEventListener("click",e=>{
   const es=e.target.closest("[data-esave]"); if(es){ datumAendern(es.dataset.esave); return }
   const ak=e.target.closest("[data-attedit]"); if(ak){ const ed=$("#attedit-"+ak.dataset.attedit); if(ed) ed.hidden=!ed.hidden; return }
   const as=e.target.closest("[data-attsave]"); if(as){ anwesenheitSpeichern(as.dataset.attsave, as.dataset.atag); return }
+  const wd=e.target.closest("[data-wegdel]"); if(wd){ wegLoeschen(wd.dataset.wegdel, wd); return; }
   const ad=e.target.closest("[data-attdel]"); if(ad){ const row=ad.closest(".lvitem"), b=row&&row.querySelector("b"); anwesenheitLoeschen(ad.dataset.attdel, b?b.textContent:"", ad.dataset.atag); return }
   if(e.target.closest("#krank-prev")){ krankJahr=(krankJahr||parseInt(heuteISO().slice(0,4),10))-1; ladeKrank().catch(()=>{}); return }
   if(e.target.closest("#krank-next")){ krankJahr=(krankJahr||parseInt(heuteISO().slice(0,4),10))+1; ladeKrank().catch(()=>{}); return }
@@ -12198,7 +12254,10 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#rs-today")){ rsVon=montagVon(heuteISO()); ladeRoster().catch(()=>{}); return; }
   if(e.target.closest("#hoe-skip")){ hoeWeiter(); return; }
   if(e.target.closest("#hoe-save")){ hoeSpeichern(); return; }
+  if(e.target.closest("#btn-weg")){ wegStarten(); return; }
+  if(e.target.closest("#btn-weg-ende")){ wegBeenden(); return; }
   if(e.target.closest("#btn-endday")){
+    if(wegJetzt()){ try{ if(!confirm(L().wegEndeFrage)) return; }catch(_){ return; } }
     /* Ohne Stempel von heute kein "End of shift": das schriebe Kommen = Gehen, also 0 Stunden. */
     try{ tagesgrenze() }catch(_){}
     if(!S.started){ zeigeStartLeiste(); try{ $("#start-leiste").scrollIntoView({block:"center"}) }catch(_){} return; }
