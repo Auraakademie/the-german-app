@@ -1060,6 +1060,12 @@
            und Hendra (unveraendert). Beim Personal stehen beide unter den Tageslisten.
            startAnordnen() setzt die zwei Kacheln je Rolle an eine der beiden Marken. -->
       <span id="anker-oben" hidden></span>
+      <!-- 203 (Nina 08.12.2026): Jahrestag heute, nur Nina, Micha und Hendra. -->
+      <button class="glass next" id="jb-heute" data-go="s-jahre" hidden style="margin-bottom:12px">
+        <span class="rm">&#9733;</span>
+        <span style="flex:1"><span class="tt" data-t="jbHeuteH"></span>
+          <span class="mt" id="jb-heute-s"></span></span>
+        <span class="chev">&rsaquo;</span></button>
       <!-- 156 (Nina 16.11.2026): Zwischenfaelle. Hendra meldet, nur Nina und Micha lesen.
            Ganz oben, "direkt am Eingang". -->
       <button class="glass next" id="zf-send" data-go="s-zfneu" hidden style="margin-bottom:12px">
@@ -1507,6 +1513,12 @@
           <span class="rm">+</span>
           <span style="flex:1"><span class="tt" data-t="tmTile"></span>
             <span class="mt" data-t="tmTileS"></span></span>
+          <span class="chev">&rsaquo;</span></button>
+        <!-- 203 (Nina 08.12.2026): wer ist wie lange bei uns -->
+        <button class="glass next" id="jb-tile" data-go="s-jahre" hidden style="margin-bottom:14px">
+          <span class="rm">&#9733;</span>
+          <span style="flex:1"><span class="tt" data-t="jbTile"></span>
+            <span class="mt" data-t="jbTileS"></span></span>
           <span class="chev">&rsaquo;</span></button>
         <p class="lverr" id="lv-tab-msg"></p>
         <div id="lv-tabelle"></div>
@@ -2043,6 +2055,16 @@
         <p class="sub" data-t="tmGoneS"></p>
         <div id="tm-weg"></div>
       </div>
+    </section>
+
+    <!-- 203: Arbeitsbeginn und Jahrestage (nur Nina, Micha, Hendra) -->
+    <section class="screen" id="s-jahre">
+      <button class="back" data-go="s-leave">&#8249; <span data-t="back"></span></button>
+      <h1 data-t="jbH"></h1>
+      <p class="sub" data-t="jbS"></p>
+      <div id="jb-bald"></div>
+      <p class="eyebrow" data-t="jbAllH" style="margin-top:22px"></p>
+      <div id="jb-liste"></div>
     </section>
 
     <!-- 156: Zwischenfaelle lesen (Nina, Micha) -->
@@ -2635,6 +2657,13 @@ const T={
   tcZMorgen:"{tag}: ready {b} \u00b7 not ready {n} \u00b7 not checked {u}", tcZGeraet:"Equipment: with a problem {o} \u00b7 not usable {a} \u00b7 to check {p}",
   tcZOffen:"Open issues: {o} \u00b7 critical {k} \u00b7 for Dr. Michael {m} \u00b7 late {f}", tcZHeute:"Today: new {n} \u00b7 solved {g}",
   neuH:"New in the app", neuShow:"Show me", neuOk:"OK",
+  jbTile:"Years with us", jbTileS:"start dates and work anniversaries",
+  jbH:"Years with us", jbS:"Only Nina, Dr. Michael and Hendra see this page. On the morning of a work anniversary, you three get a reminder.",
+  jbSoonH:"Next 30 days", jbAllH:"Everyone", jbSince:"since {d}", jbLess1:"less than 1 year", jbYear1:"1 year", jbYears:"{n} years",
+  jbNone:"No start date yet", jbAdd:"Add date", jbEdit:"Change", jbSave:"Save", jbDel:"Remove date", jbCancel:"Cancel",
+  jbDelAsk:"Remove the start date?", jbBad:"Please choose a date. It cannot be in the future.", jbErr:"NOT saved. Check the internet and try again.",
+  jbToday:"Today: {j} with us", jbTomorrow:"Tomorrow: {j} with us", jbInDays:"In {n} days ({d}): {j} with us",
+  jbHeuteH:"Work anniversary today", jbNoPeople:"No staff found.", jbRetry:"Try again",
   tmTile:"Staff: add or remove", tmTileS:"new people, people who left",
   tmH:"Staff", tmS:"Add new people. Remove people who left. Only Nina, Dr. Michael and Hendra see this page.",
   tmNewH:"New person", tmName:"Name, as the team calls this person", tmNameHint:"For doctors, write \"Dr.\" first. Example: Dr. Cindy. Use the same name as in the roster.",
@@ -3127,6 +3156,13 @@ const T={
   tcZMorgen:"{tag}: siap {b} \u00b7 belum siap {n} \u00b7 belum dicek {u}", tcZGeraet:"Alat: bermasalah {o} \u00b7 tidak bisa dipakai {a} \u00b7 perlu dicek {p}",
   tcZOffen:"Belum selesai: {o} \u00b7 kritis {k} \u00b7 untuk Dr. Michael {m} \u00b7 terlambat {f}", tcZHeute:"Hari ini: baru {n} \u00b7 selesai {g}",
   neuH:"Baru di aplikasi", neuShow:"Tunjukkan", neuOk:"OK",
+  jbTile:"Masa kerja", jbTileS:"tanggal mulai kerja dan anniversary kerja",
+  jbH:"Masa kerja", jbS:"Hanya Nina, Dr. Michael, dan Hendra yang melihat halaman ini. Pada pagi hari anniversary kerja, Anda bertiga mendapat pengingat.",
+  jbSoonH:"30 hari ke depan", jbAllH:"Semua staf", jbSince:"sejak {d}", jbLess1:"kurang dari 1 tahun", jbYear1:"1 tahun", jbYears:"{n} tahun",
+  jbNone:"Belum ada tanggal mulai", jbAdd:"Tambah tanggal", jbEdit:"Ubah", jbSave:"Simpan", jbDel:"Hapus tanggal", jbCancel:"Batal",
+  jbDelAsk:"Hapus tanggal mulai kerja?", jbBad:"Silakan pilih tanggal. Tanggal tidak boleh di masa depan.", jbErr:"BELUM tersimpan. Cek internet lalu coba lagi.",
+  jbToday:"Hari ini: {j} bersama kami", jbTomorrow:"Besok: {j} bersama kami", jbInDays:"Dalam {n} hari ({d}): {j} bersama kami",
+  jbHeuteH:"Anniversary kerja hari ini", jbNoPeople:"Tidak ada staf.", jbRetry:"Coba lagi",
   tmTile:"Staf: tambah atau nonaktifkan", tmTileS:"staf baru, staf yang sudah berhenti kerja",
   tmH:"Staf", tmS:"Tambah staf baru. Nonaktifkan staf yang sudah berhenti kerja. Hanya Nina, Dr. Michael, dan Hendra yang melihat halaman ini.",
   tmNewH:"Staf baru", tmName:"Nama panggilan di tim", tmNameHint:"Untuk dokter, tulis \"Dr.\" di depan. Contoh: Dr. Cindy. Pakai nama yang sama seperti di jadwal kerja.",
@@ -3506,7 +3542,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-03d";
+const APP_VERSION = "2026-12-08a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -3548,7 +3584,8 @@ function setMode(m){document.documentElement.setAttribute("data-mode",m);S.mode=
 setMode(S.mode || "dark");
 
 function tr(){
-  setTimeout(()=>{ try{ zfTexte() }catch(e){} }, 0);   /* Saetze je Rolle nach dem Sprachwechsel neu setzen */
+  setTimeout(()=>{ try{ zfTexte() }catch(e){} }, 0);
+  setTimeout(()=>{ try{ if(here()==="s-jahre") zeichneJahre() }catch(e){} }, 0);   /* 203: Saetze in der neuen Sprache */   /* Saetze je Rolle nach dem Sprachwechsel neu setzen */
   $$("[data-t]").forEach(e=>{const v=L()[e.dataset.t]; if(v!=null)e.innerHTML=v});
   /* Aufgabenliste hat eigene Texte ("from Nina"), also neu zeichnen (Bruno 26a, Fund 1). */
   try{ if(typeof ladeMeineAufgaben==="function" && me()) ladeMeineAufgaben().catch(()=>{}); }catch(e){}
@@ -6876,6 +6913,84 @@ function tmFehler(e, name){
   if(/job_bad/.test(m)) return t.tmErrJob;
   if(/department_bad/.test(m)) return t.tmErrDep;
   return t.tmErr;
+}
+/* ================= 203 Arbeitsbeginn (Nina 08.12.2026) =================
+   "so haben wir eine Uebersicht wer wie lange bei uns ist und koennen immer gratulieren".
+   Nur Leitung und Manager (darfTeam), der Server prueft dasselbe. Daten liegen in einer gesperrten Tabelle. */
+let JB=null, jbLauf=0, jbOffen=null, jbSendet=false;
+window.addEventListener("online", ()=>{ try{ if(here()==="s-jahre" && !JB) ladeJahre().catch(()=>{}); }catch(e){} });   /* Bruno L2: Netz zurueck, Liste kommt von selbst */
+function jbDatum(d){ if(!d) return ""; const x=String(d).split("-"); return x[2]+"."+x[1]+"."+x[0]; }
+function jbJahre(n){ const t=L(); return n===1 ? t.jbYear1 : t.jbYears.replace("{n}", n); }
+function jbWann(r){
+  const t=L(), j=jbJahre(r.jahre_dann);
+  if(r.tage_bis===0) return t.jbToday.replace("{j}", j);
+  if(r.tage_bis===1) return t.jbTomorrow.replace("{j}", j);
+  return t.jbInDays.replace("{n}", r.tage_bis).replace("{d}", jbDatum(r.naechster)).replace("{j}", j);
+}
+async function ladeJahre(){
+  const t=L(), box=$("#jb-liste"), wer=me()&&me().id, lauf=++jbLauf; if(!box) return;
+  if(!darfTeam() || !tokenGueltig()){ box.innerHTML=""; const b=$("#jb-bald"); if(b) b.innerHTML=""; return; }
+  if(!JB) box.innerHTML=`<p class="sub">${escHtml(t.tmLoading)}</p>`;
+  let rows;
+  try{ rows=await mitZeitlimit(sbGet("rpc/arbeitsbeginn_liste"), 15000); }
+  catch(e){ if(lauf===jbLauf && me() && me().id===wer && !JB) box.innerHTML=`<p class="lverr">${escHtml(t.tmOffline)}</p><button class="pinrst" data-jbretry="1">${escHtml(t.jbRetry)}</button>`; return; }   /* Bruno L2: nie still haengen */
+  if(lauf!==jbLauf || !me() || me().id!==wer) return;
+  JB=Array.isArray(rows)?rows:[]; zeichneJahre();
+}
+function zeichneJahre(){
+  const t=L(), box=$("#jb-liste"), bald=$("#jb-bald"); if(!box || !JB) return;
+  const nah=JB.filter(r=>r.seit && r.tage_bis!==null && r.tage_bis<=30).sort((a,b)=>a.tage_bis-b.tage_bis);
+  if(bald) bald.innerHTML = nah.length ? `<p class="eyebrow" style="margin-top:18px">${escHtml(t.jbSoonH)}</p>`
+    + nah.map(r=>`<div class="lvitem"><div class="d"><b>${escHtml(r.name)}</b><small>${escHtml(jbWann(r))}</small></div></div>`).join("") : "";
+  box.innerHTML = JB.length ? JB.map(r=>{
+    const offen = jbOffen===r.person_id;
+    const zeile = r.seit ? t.jbSince.replace("{d}", jbDatum(r.seit)) + " \u00b7 " + (r.jahre>0 ? jbJahre(r.jahre) : t.jbLess1) : t.jbNone;
+    return `<div class="lvitem" style="flex-wrap:wrap"><div class="d" style="flex:1"><b>${escHtml(r.name)}</b><small>${escHtml(zeile)}</small></div>
+      ${offen ? "" : `<button class="pinrst" data-jbedit="${escHtml(r.person_id)}">${escHtml(r.seit ? t.jbEdit : t.jbAdd)}</button>`}
+      ${offen ? `<div style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:8px">
+        <input type="date" class="lvin" id="jb-in" value="${escHtml(r.seit||"")}" min="1980-01-01" max="${heuteISO()}" style="flex:1 1 170px">
+        <button class="pinrst" data-jbsave="${escHtml(r.person_id)}">${escHtml(t.jbSave)}</button>
+        ${r.seit ? `<button data-jbdel="${escHtml(r.person_id)}" style="background:none;border:0;padding:6px 0;color:var(--ink-3);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${escHtml(t.jbDel)}</button>` : ""}
+        <button data-jbcancel="1" style="background:none;border:0;padding:6px 0;color:var(--ink-3);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${escHtml(t.jbCancel)}</button>
+        <p class="lverr" id="jb-msg" style="flex:1 1 100%;margin:0"></p></div>` : ""}
+    </div>`;
+  }).join("") : `<p class="sub">${escHtml(t.jbNoPeople)}</p>`;
+}
+async function jbSpeichern(id, loeschen){
+  const t=L(), inp=$("#jb-in"), msg=$("#jb-msg"); if(jbSendet) return;
+  let d=null;
+  if(!loeschen){
+    d = inp ? inp.value : "";
+    if(!/^\d{4}-\d\d-\d\d$/.test(d||"") || d>heuteISO() || d<"1980-01-01"){ if(msg){ msg.className="lverr bad"; msg.textContent=t.jbBad; } return; }
+  } else { try{ if(!confirm(t.jbDelAsk)) return; }catch(e){ return; } }
+  const wer=me() && me().id; jbSendet=true;
+  document.querySelectorAll("[data-jbsave],[data-jbdel]").forEach(b=>b.disabled=true);
+  try{ await mitZeitlimit(sbSend("rpc/arbeitsbeginn_setzen", {p_person:id, p_seit:d}), 15000); }
+  catch(e){
+    /* Bruno L3: Antwort zu spaet? Erst nachsehen, ob der Server es doch hat. */
+    if(String(e && e.message)==="timeout"){   /* nur wenn die Antwort zu spaet kam; ohne Netz sofort ehrlich */
+      for(const warte of [2500, 5000]){
+        await new Promise(z=>setTimeout(z, warte));
+        try{ const rr=await mitZeitlimit(sbGet("rpc/arbeitsbeginn_liste"), 10000); const z=(Array.isArray(rr)?rr:[]).find(x=>x.person_id===id);
+          if(z && (z.seit||null)===d && me() && me().id===wer){ jbSendet=false; jbOffen=null; JB=rr; zeichneJahre(); zeigeJubilaeum().catch(()=>{}); return; } }catch(_){}
+      }
+    }
+    jbSendet=false; document.querySelectorAll("[data-jbsave],[data-jbdel]").forEach(b=>b.disabled=false);
+    const m=$("#jb-msg"); if(m && me() && me().id===wer){ m.className="lverr bad"; m.textContent = /date_bad/.test(String(e && e.message)) ? t.jbBad : t.jbErr; }
+    return;
+  }
+  jbSendet=false; if(!(me() && me().id===wer)) return;
+  jbOffen=null; await ladeJahre(); zeigeJubilaeum().catch(()=>{});
+}
+async function zeigeJubilaeum(){   /* Startseite: Jahrestag heute */
+  const b=$("#jb-heute"); if(!b) return;
+  if(!me() || !darfTeam() || TESTLAUF || !tokenGueltig()){ b.hidden=true; return; }
+  const wer=me().id; let rows;
+  try{ rows=await sbGet("rpc/arbeitsbeginn_liste"); }catch(e){ return; }
+  if(!me() || me().id!==wer || !darfTeam()){ b.hidden=true; return; }
+  const h=(Array.isArray(rows)?rows:[]).filter(r=>r.seit && r.tage_bis===0 && r.person_id!==wer);   /* Bruno L1: die eigene Ueberraschung nicht verraten */
+  const s=$("#jb-heute-s"); if(s) s.textContent=h.map(r=>r.name+" \u00b7 "+jbJahre(r.jahre_dann)).join(", ");
+  b.hidden=!h.length;
 }
 async function zeichneTeam(){
   const t=L(), lauf=++tmLauf, msg=$("#tm-msg");
@@ -11698,6 +11813,7 @@ function go(id, push){
      Handy im indonesischen Mobilfunknetz. */
   if(id==="s-leave"){
     { const tt=$("#tm-tile"); if(tt) tt.hidden=!darfTeam(); }
+    { const jt=$("#jb-tile"); if(jt) jt.hidden=!darfTeam(); }
     /* Nina 26.10.2026: "Wenn man etwas anklickt, sieht man erstmal ganz viele
        andere Sachen und muss scrollen." Fuer den Manager steht die Team-Arbeit
        (To decide, Decided, Sheet) oben, der eigene Urlaub darunter. Fuer das
@@ -11766,7 +11882,7 @@ function go(id, push){
   if(id==="s-bdayedit"){ ladeGeburtstagEdit().catch(()=>{}); }
   if(id==="s-attend"){ attTag=heuteISO(); ladeAnwesenheit().catch(()=>{}); }
   if(id==="s-clock") stempelHolen().catch(()=>{});   /* Bruno 03a: eigenes Handy, ohne PIN geoeffnet */
-  if(id==="s-brief"){ zeigeStartLeiste(); stempelHolen().catch(()=>{}); wegHolen().catch(()=>{}); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
+  if(id==="s-brief"){ zeigeStartLeiste(); stempelHolen().catch(()=>{}); wegHolen().catch(()=>{}); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeJubilaeum().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
   if(id==="s-tasknew"){ zeichneAufgabeNeu(); }
   if(id==="s-belege"){ ladeBelege().catch(()=>{}); }
   if(id==="s-belegneu"){ zeichneBelegNeu(); }
@@ -11778,6 +11894,7 @@ function go(id, push){
   if(id==="s-ankalle"){ zeichneAnkAlle(); zeigeAnkuendigungen().catch(()=>{}); }
   if(id==="s-zfneu"){ zeichneZfNeu(); }
   if(id==="s-team"){ zeichneTeam().catch(()=>{}); }
+  if(id==="s-jahre"){ JB=null; jbOffen=null; ladeJahre().catch(()=>{}); }
   if(id==="s-hbneu"){ zeichneHbNeu(); }
   if(id==="s-hilfe"){ ladeHilfe().catch(()=>{}); }
   if(id==="s-hbliste"){ ladeHbListe().catch(()=>{}); }
@@ -12118,6 +12235,11 @@ document.addEventListener("click",e=>{
   const tmj=e.target.closest("[data-tmjob]"); if(tmj){ tmJob=tmj.dataset.tmjob; zeichneTmJobs(); return; }
   if(e.target.closest("#tm-save")){ tmSpeichern(); return; }
   const tmw=e.target.closest("[data-tmweg]"); if(tmw){ tmEntfernen(tmw.dataset.tmweg, tmw); return; }
+  const jbe=e.target.closest("[data-jbedit]"); if(jbe){ jbOffen=jbe.dataset.jbedit; zeichneJahre(); const i=$("#jb-in"); try{ if(i) i.focus(); }catch(_){} return; }
+  const jbs=e.target.closest("[data-jbsave]"); if(jbs){ jbSpeichern(jbs.dataset.jbsave, false); return; }
+  const jbd=e.target.closest("[data-jbdel]"); if(jbd){ jbSpeichern(jbd.dataset.jbdel, true); return; }
+  if(e.target.closest("[data-jbretry]")){ ladeJahre().catch(()=>{}); return; }
+  if(e.target.closest("[data-jbcancel]")){ jbOffen=null; zeichneJahre(); return; }
   const tmb=e.target.closest("[data-tmback]"); if(tmb){ tmZurueck(tmb.dataset.tmback, tmb.dataset.tmname, tmb); return; }
   /* Wareneingang */
   if(e.target.closest("#we-photo-btn")){ const pi=$("#we-photo-input"); if(pi) pi.click(); return; }
