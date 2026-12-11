@@ -1075,6 +1075,17 @@
         <span style="flex:1"><span class="tt" data-t="jbHeuteH"></span>
           <span class="mt" id="jb-heute-s"></span></span>
         <span class="chev">&rsaquo;</span></button>
+      <!-- 207 (Dennis 11.12.2026): Bestellliste. Alle fordern an, Dilla/Iza/Deo/Hendra/Leitung bestellen. -->
+      <button class="glass next" id="bs-send" data-go="s-bestell" hidden style="margin-bottom:12px">
+        <span class="rm">+</span>
+        <span style="flex:1"><span class="tt" data-t="bsTile"></span>
+          <span class="mt" data-t="bsTileS"></span></span>
+        <span class="chev">&rsaquo;</span></button>
+      <button class="glass next" id="bs-open" data-go="s-bestliste" hidden style="margin-bottom:12px">
+        <span class="rm" id="bs-badge">&mdash;</span>
+        <span style="flex:1"><span class="tt" data-t="bsListTile"></span>
+          <span class="mt" data-t="bsListTileS"></span></span>
+        <span class="chev">&rsaquo;</span></button>
       <!-- 156 (Nina 16.11.2026): Zwischenfaelle. Hendra meldet, nur Nina und Micha lesen.
            Ganz oben, "direkt am Eingang". -->
       <button class="glass next" id="zf-send" data-go="s-zfneu" hidden style="margin-bottom:12px">
@@ -1973,6 +1984,40 @@
       </div>
     </section>
 
+    <!-- 207: Etwas anfordern -->
+    <section class="screen" id="s-bestell">
+      <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
+      <h1 data-t="bsNewH"></h1>
+      <p class="sub" data-t="bsNewS"></p>
+      <label class="lvlab" data-t="bsWhat" style="margin-top:16px"></label>
+      <input class="lvin" id="bs-such" type="text" maxlength="120" autocomplete="off">
+      <div id="bs-treffer" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      <div class="glass ho" id="bs-wahl" hidden style="margin-top:10px"></div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <div style="flex:0 0 110px"><label class="lvlab" data-t="bsQty"></label>
+          <input class="lvin" id="bs-menge" type="number" inputmode="decimal" min="0" step="any" value="1"></div>
+        <div style="flex:1"><label class="lvlab" data-t="bsUnit"></label>
+          <input class="lvin" id="bs-einheit" type="text" maxlength="30" autocomplete="off"></div>
+      </div>
+      <label class="lvlab" data-t="bsNote" style="margin-top:14px"></label>
+      <textarea class="lvin" id="bs-notiz" rows="3" maxlength="500" style="resize:none"></textarea>
+      <label style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px"><input type="checkbox" id="bs-dringend" style="width:22px;height:22px"><span data-t="bsUrgent"></span></label>
+      <button class="bigcheck" id="bs-save" style="margin-top:20px"><span class="bx"></span><span data-t="bsSave"></span></button>
+      <p class="lverr" id="bs-msg"></p>
+      <div id="bs-mine-wrap" hidden>
+        <p class="eyebrow" data-t="bsMineH" style="margin-top:24px"></p>
+        <div id="bs-mine"></div>
+      </div>
+    </section>
+
+    <!-- 207: Bestellliste fuer die, die bestellen -->
+    <section class="screen" id="s-bestliste">
+      <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
+      <h1 data-t="bsListH"></h1>
+      <p class="sub" data-t="bsListS"></p>
+      <div id="bs-liste" style="margin-top:14px"></div>
+    </section>
+
     <!-- 161: Hilfe. Inhalt aus der Datenbank (hilfe_abschnitt), je Person gefiltert. -->
     <section class="screen" id="s-hilfe">
       <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
@@ -2691,6 +2736,21 @@ const T={
   tmDone:"%s is in the app now.", tmPinIs:"Start PIN for %s: %p. Say it in person, never in a chat. At the first sign-in, %s chooses a new PIN.", tmNoPin:"Security signs in without a PIN.",
   tmAllH:"Everyone in the app", tmRemove:"Remove", tmRemoveAsk:"Remove %s from the app? After this, %s cannot sign in. Work hours and leave days stay saved. You can undo this under \"Removed\".",
   tmGoneH:"Removed", tmGoneS:"These people cannot sign in. Removed by mistake? Tap \"Bring back\".", tmBack:"Bring back", tmBackAsk:"Bring %s back into the app?", tmBackDone:"%s can sign in again. PIN forgotten? Use Reset PIN.", tmBackRoster:"Careful: another person now has this name in the roster. Shifts from the roster do not reach %s. Remove %s again and add with a letter, for example \"%s S\".", tmBy:"removed by", tmNotAllowed:"Only Nina or Dr. Michael can do this.",
+  bsTile:"Request something", bsTileS:"material, medicine, things we need",
+  bsListTile:"Order list", bsListTileS:"requests from the team: order, arrived",
+  bsNewH:"Request something", bsNewS:"Write what we need. The people who buy for the clinic see it. You get a message when it is ordered and when it arrives.",
+  bsWhat:"What do we need?", bsSearchPh:"Type 2 letters, e.g. glove", bsNotInList:"Not in the list? Just keep typing the name.", bsNoHit:"Not in the list. You can still send it with this name.",
+  bsSearchOff:"Offline. You can still type the name.", bsChange:"Change", bsQty:"How many?", bsUnit:"Unit", bsUnitPh:"e.g. box, bottle, pcs",
+  bsNote:"Note (optional)", bsNotePh:"e.g. for Room 2, brand, size. Only what the order needs. No health info about colleagues.", bsUrgent:"Urgent", bsUrgentTag:"URGENT",
+  bsSave:"Send request", bsSent:"Sent. Below you see when it is ordered.", bsErr:"NOT sent. Check the internet and tap Send again. Your text is still here.",
+  bsErrName:"Please write what we need.", bsErrQty:"Please write how many.", bsMineH:"Your requests", bsMineNone:"No requests yet.",
+  bsWithdraw:"Withdraw", bsWithdrawAsk:"Withdraw this request? Tap OK to withdraw it.",
+  bsStOpen:"waiting", bsStOrdered:"ordered", bsStArrived:"arrived", bsStNo:"not ordered", bsStWithdrawn:"withdrawn",
+  bsListH:"Order list", bsListS:"Requests from the team. Tap \"Ordered\" when you order, \"Arrived\" when it is here.",
+  bsGrpOpen:"To order", bsGrpOrdered:"Ordered, waiting", bsGrpDone:"Done, last 60 days", bsNone:"No requests.",
+  bsBtnOrdered:"Ordered", bsBtnArrived:"Arrived", bsBtnNo:"Will not order", bsReasonPh:"Why not? (the person who asked sees this)", bsNoConfirm:"Will not order",
+  bsCancel:"Cancel", bsReasonErr:"Please write a short reason.",
+  bsChanged:"Someone else changed this just now. Check the list again.", bsTooLate:"Already ordered. Please talk to the person who ordered it.",
   zfSendTile:"Report an incident", zfSendTileS:"not paid, complaint, voucher, someone hurt",
   zfListTile:"Incidents", zfListTileS:"not paid, complaints, vouchers, someone hurt",
   zfNewH:"Report an incident", zfNewS:"Something went wrong today? Write it here. Only Nina and Dr. Michael read it. It does not go into the daily report.",
@@ -3192,6 +3252,21 @@ const T={
   tmDone:"%s sekarang ada di aplikasi.", tmPinIs:"PIN awal untuk %s: %p. Sampaikan langsung, jangan lewat chat. Saat pertama kali masuk ke aplikasi, %s memilih PIN sendiri.", tmNoPin:"Security masuk ke aplikasi tanpa PIN.",
   tmAllH:"Semua orang di aplikasi", tmRemove:"Nonaktifkan", tmRemoveAsk:"Nonaktifkan %s? Setelah ini, %s tidak bisa masuk ke aplikasi. Jam kerja dan cuti tetap tersimpan. Bisa diaktifkan lagi di bawah, di \"Nonaktif\".",
   tmGoneH:"Nonaktif", tmGoneS:"Orang-orang ini tidak bisa masuk ke aplikasi. Salah pilih? Ketuk \"Aktifkan lagi\".", tmBack:"Aktifkan lagi", tmBackAsk:"Aktifkan %s lagi?", tmBackDone:"%s bisa masuk ke aplikasi lagi. Lupa PIN? Pakai Reset PIN.", tmBackRoster:"Perhatian: nama ini sekarang dipakai orang lain di jadwal kerja. Jadwal dari roster tidak sampai ke %s. Nonaktifkan %s lagi, lalu tambahkan dengan satu huruf, misalnya \"%s S\".", tmBy:"dinonaktifkan oleh", tmNotAllowed:"Hanya Nina atau Dr. Michael yang bisa melakukan ini.",
+  bsTile:"Minta barang", bsTileS:"bahan, obat, barang yang kita perlu",
+  bsListTile:"Daftar pesanan", bsListTileS:"permintaan dari tim: pesan, sudah datang",
+  bsNewH:"Minta barang", bsNewS:"Tulis apa yang kita perlu. Yang bertugas membeli barang akan melihatnya. Anda dapat notifikasi saat barang dipesan dan saat sudah datang.",
+  bsWhat:"Apa yang kita perlu?", bsSearchPh:"Ketik 2 huruf, mis. glove", bsNotInList:"Tidak ada di daftar? Ketik saja namanya.", bsNoHit:"Tidak ada di daftar. Anda tetap bisa mengirim dengan nama ini.",
+  bsSearchOff:"Offline. Anda tetap bisa mengetik namanya.", bsChange:"Ganti", bsQty:"Jumlah", bsUnit:"Satuan", bsUnitPh:"mis. box, botol, pcs",
+  bsNote:"Catatan (opsional)", bsNotePh:"mis. untuk Room 2, merek, ukuran. Hanya yang perlu untuk pesanan. Tanpa info kesehatan rekan kerja.", bsUrgent:"Mendesak", bsUrgentTag:"MENDESAK",
+  bsSave:"Kirim permintaan", bsSent:"Terkirim. Di bawah ini Anda bisa lihat kapan barangnya dipesan.", bsErr:"BELUM terkirim. Cek internet lalu ketuk Kirim lagi. Teks Anda masih di sini.",
+  bsErrName:"Silakan tulis apa yang kita perlu.", bsErrQty:"Silakan tulis berapa banyak.", bsMineH:"Permintaan Anda", bsMineNone:"Belum ada permintaan.",
+  bsWithdraw:"Tarik permintaan", bsWithdrawAsk:"Tarik permintaan ini? Ketuk OK untuk menarik.",
+  bsStOpen:"menunggu", bsStOrdered:"sudah dipesan", bsStArrived:"sudah datang", bsStNo:"tidak dipesan", bsStWithdrawn:"ditarik",
+  bsListH:"Daftar pesanan", bsListS:"Permintaan dari tim. Ketuk \"Sudah dipesan\" saat Anda memesan, \"Sudah datang\" saat barangnya ada.",
+  bsGrpOpen:"Perlu dipesan", bsGrpOrdered:"Sudah dipesan, menunggu", bsGrpDone:"Selesai, 60 hari terakhir", bsNone:"Tidak ada permintaan.",
+  bsBtnOrdered:"Sudah dipesan", bsBtnArrived:"Sudah datang", bsBtnNo:"Tidak akan dipesan", bsReasonPh:"Kenapa tidak? (yang minta bisa melihat ini)", bsNoConfirm:"Tidak akan dipesan",
+  bsCancel:"Batal", bsReasonErr:"Silakan tulis alasan singkat.",
+  bsChanged:"Baru saja diubah orang lain. Cek daftar lagi.", bsTooLate:"Sudah dipesan. Silakan bicara dengan yang memesannya.",
   zfSendTile:"Laporkan kejadian", zfSendTileS:"belum bayar, keluhan, voucher, ada yang terluka",
   zfListTile:"Laporan kejadian", zfListTileS:"belum bayar, keluhan, voucher, ada yang terluka",
   zfNewH:"Laporkan kejadian", zfNewS:"Ada yang tidak beres hari ini? Tulis di sini. Hanya Nina dan Dr. Michael yang membaca. Tidak masuk ke laporan harian.",
@@ -3561,7 +3636,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-12a";
+const APP_VERSION = "2026-12-12c";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -6101,6 +6176,161 @@ async function uebergabeGesehen(id, btn){
   catch(e){ if(btn) btn.disabled=false; try{ alert(L().rnErr) }catch(_){}; hoSeenLauf=false; return; }
   hoSeenLauf=false;
   ladeUebergabe().catch(()=>{});
+}
+
+/* ================= 207 Bestellliste (Dennis 11.12.2026) =================
+   Ersetzt Pharmacare-Tabelle und Bestellungen per WhatsApp. Rolle kommt vom Server (bestell_rolle):
+   'bestellt' = darf bestellen (Dilla, Iza, Deo, Hendra, Leitung), 'fordert' = alle anderen. Gibt es 207 nicht, bleiben die Kacheln weg.
+   Senden direkt mit eigener Kennung (Doppel-Tipp und verlorene Antwort zaehlen einmal). Keine Preise. */
+let bsRolle=null, bsLauf=0, bsWahl=null, bsSendet=false, bsSuchLauf=0, bsSuchTimer=null, bsOffenId=null, BSSTAND={};
+/* Bruno 12b S1/S3: beim Personenwechsel ALLES der Bestellliste weg (Formular, gewaehlter Artikel, Kennung, Listen). */
+function bsLeeren(){
+  bsLauf++; bsSuchLauf++; bsWahl=null; bsSendet=false; bsOffenId=null; bsRolle=null; BSSTAND={};
+  try{ clearTimeout(bsSuchTimer); }catch(e){}
+  const su=$("#bs-such"); if(su){ su.value=""; delete su.dataset.bssig; delete su.dataset.bsid; }
+  for(const k of ["#bs-einheit","#bs-notiz"]){ const el=$(k); if(el) el.value=""; }
+  const m=$("#bs-menge"); if(m) m.value="1"; const d=$("#bs-dringend"); if(d) d.checked=false;
+  const sv=$("#bs-save"); if(sv) sv.disabled=false;
+  for(const k of ["#bs-treffer","#bs-wahl","#bs-mine","#bs-liste"]){ const el=$(k); if(el) el.innerHTML=""; }
+  const w=$("#bs-wahl"); if(w) w.hidden=true; const mw=$("#bs-mine-wrap"); if(mw) mw.hidden=true;
+  const ms=$("#bs-msg"); if(ms){ ms.textContent=""; ms.className="lverr"; }
+  const s1=$("#bs-send"), s2=$("#bs-open"); if(s1) s1.hidden=true; if(s2) s2.hidden=true;
+}
+async function zeigeBestellung(){
+  const s=$("#bs-send"), o=$("#bs-open"); if(s) s.hidden=true; if(o) o.hidden=true;
+  if(!me() || demoAktiv() || TESTLAUF || !tokenGueltig()) return;
+  const lauf=++bsLauf, wer=me().id; let rolle=null, n=null;
+  try{ rolle = await sbGet("rpc/bestell_rolle"); }catch(e){ return; }
+  if(rolle==="bestellt"){ try{ n = await sbGet("rpc/bestellung_offen"); }catch(e){ n=null; } }
+  if(lauf!==bsLauf || !me() || me().id!==wer) return;
+  bsRolle=rolle;
+  if(s) s.hidden = !(rolle==="bestellt" || rolle==="fordert");
+  if(o) o.hidden = !(rolle==="bestellt" && n!==null);
+  const b=$("#bs-badge"); if(b) b.textContent = n ? n : "\u2713";
+}
+function bsZahl(x){ const n=Number(x); return Number.isInteger(n) ? String(n) : String(Math.round(n*100)/100); }
+function bsStatusText(z){
+  const t=L(), wann=d=>d?nachrichtZeit(d):"";
+  if(z.status==="offen") return t.bsStOpen;
+  if(z.status==="bestellt") return t.bsStOrdered+(z.bestellt_at?" \u00b7 "+wann(z.bestellt_at):"")+(z.bearbeitet?" \u00b7 "+z.bearbeitet:"");
+  if(z.status==="angekommen") return t.bsStArrived+(z.erledigt_at?" \u00b7 "+wann(z.erledigt_at):"");
+  if(z.status==="abgelehnt") return t.bsStNo+(z.grund?": "+z.grund:"");
+  return t.bsStWithdrawn;
+}
+function zeichneBsNeu(){
+  const t=L(), such=$("#bs-such"), msg=$("#bs-msg");
+  if(such) such.placeholder=t.bsSearchPh; const ein=$("#bs-einheit"); if(ein) ein.placeholder=t.bsUnitPh;
+  const no=$("#bs-notiz"); if(no) no.placeholder=t.bsNotePh;
+  if(msg && !bsSendet){ msg.textContent=""; msg.className="lverr"; }
+  bsWahlZeigen(); ladeBsMeine().catch(()=>{});
+}
+function bsWahlZeigen(){
+  const t=L(), box=$("#bs-wahl"); if(!box) return;
+  if(!bsWahl){ box.hidden=true; box.innerHTML=""; return; }
+  box.hidden=false;
+  box.innerHTML=`<b>${escHtml(bsWahl.name)}</b>${bsWahl.zusatz?`<div class="sub">${escHtml(bsWahl.zusatz)}</div>`:""}
+    <button data-bsweg="1" style="background:none;border:0;padding:6px 0;color:var(--ink-3);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${escHtml(t.bsChange)}</button>`;
+}
+async function bsSuchen(){
+  const t=L(), such=$("#bs-such"), box=$("#bs-treffer"); if(!such || !box) return;
+  const q=such.value.trim(), lauf=++bsSuchLauf;
+  if(bsWahl && q!==bsWahl.name){ bsWahl=null; bsWahlZeigen(); }
+  if(q.length<2 || bsWahl){ box.innerHTML=""; return; }
+  let rows=[]; try{ rows = await mitZeitlimit(sbGet("rpc/bestell_artikel_suche?p_text="+encodeURIComponent(q)), 10000) || []; }catch(e){ if(lauf===bsSuchLauf) box.innerHTML=`<p class="lverr">${escHtml(t.bsSearchOff)}</p>`; return; }
+  if(lauf!==bsSuchLauf) return;
+  box.innerHTML = rows.slice(0,8).map(r=>`<button class="reason" data-bsart="${escHtml(r.id)}" data-bsname="${escHtml(r.name)}" data-bseinh="${escHtml(r.einheit||"")}" data-bszusatz="${escHtml([r.marke,r.spezifikation].filter(Boolean).join(" \u00b7 "))}">${escHtml(r.name)}${r.marke?` <small style="opacity:.7">${escHtml(r.marke)}</small>`:""}</button>`).join("")
+    + `<p class="sub" style="margin:2px 0 0">${escHtml(rows.length ? t.bsNotInList : t.bsNoHit)}</p>`;
+}
+function bsArtikelWaehlen(btn){
+  bsWahl={id:btn.dataset.bsart, name:btn.dataset.bsname, zusatz:btn.dataset.bszusatz};
+  const such=$("#bs-such"); if(such) such.value=bsWahl.name;
+  const ein=$("#bs-einheit"); if(ein && btn.dataset.bseinh) ein.value=btn.dataset.bseinh;
+  const box=$("#bs-treffer"); if(box) box.innerHTML="";
+  bsWahlZeigen();
+}
+async function bsSenden(){
+  const t=L(), such=$("#bs-such"), msg=$("#bs-msg"), btn=$("#bs-save"); if(!such || bsSendet) return;
+  msg.className="lverr"; msg.textContent="";
+  const name=such.value.trim(), menge=Number(String(($("#bs-menge")||{}).value||"").replace(",","."));
+  if(bsWahl && name!==bsWahl.name){ bsWahl=null; bsWahlZeigen(); }   /* Bruno 12b S6: Name geaendert -> freier Text, nicht der alte Artikel */
+  if(!bsWahl && name.length<2){ msg.textContent=t.bsErrName; such.focus(); return; }
+  if(!(menge>0 && menge<=100000)){ msg.textContent=t.bsErrQty; return; }
+  const einheit=(($("#bs-einheit")||{}).value||"").trim(), notiz=(($("#bs-notiz")||{}).value||"").trim(), dringend=!!(($("#bs-dringend")||{}).checked);
+  const sig=[bsWahl?bsWahl.id:name,menge,einheit,notiz,dringend].join("|");
+  if(such.dataset.bssig!==sig){ such.dataset.bssig=sig; such.dataset.bsid=neueKennung(); }
+  const wer=me() && me().id; bsSendet=true; if(btn) btn.disabled=true;
+  try{
+    await mitZeitlimit(sbSend("rpc/bestellung_anlegen", {p_id:such.dataset.bsid, p_artikel:bsWahl?bsWahl.id:null, p_name:bsWahl?null:name, p_menge:menge, p_einheit:einheit||null, p_notiz:notiz||null, p_dringend:dringend}), 15000);
+    if(!(me() && me().id===wer)) return;
+    such.value=""; delete such.dataset.bssig; delete such.dataset.bsid; bsWahl=null;
+    ["#bs-einheit","#bs-notiz"].forEach(q=>{ const el=$(q); if(el) el.value=""; }); { const m=$("#bs-menge"); if(m) m.value="1"; const d=$("#bs-dringend"); if(d) d.checked=false; }
+    const tr=$("#bs-treffer"); if(tr) tr.innerHTML="";
+    bsWahlZeigen(); ladeBsMeine().catch(()=>{});
+    msg.className="lverr good"; msg.textContent=t.bsSent;
+  }catch(e){ if(me() && me().id===wer){ msg.className="lverr bad"; msg.textContent=t.bsErr; } }
+  finally{ bsSendet=false; if(btn) btn.disabled=false; }
+}
+function bsZeile(z, alsBesteller){
+  const t=L(), menge=bsZahl(z.menge)+(z.einheit?" "+z.einheit:"");
+  const kopf=`<b>${z.dringend?`<span style="color:var(--gold)">${escHtml(t.bsUrgentTag)}</span> `:""}${escHtml(z.name)}</b> &middot; ${escHtml(menge)}`;
+  const unter=[alsBesteller?z.wer:null, nachrichtZeit(z.created_at), bsStatusText(z)].filter(Boolean).join(" \u00b7 ");
+  let knoepfe="";
+  if(alsBesteller && (z.status==="offen" || z.status==="bestellt")){
+    if(bsOffenId===z.id){
+      knoepfe=`<div style="flex:1 1 100%;display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <input class="lvin" id="bs-grund" maxlength="300" placeholder="${escHtml(t.bsReasonPh)}">
+        <div style="display:flex;gap:16px;align-items:center"><button class="pinrst" data-bsnein="${escHtml(z.id)}">${escHtml(t.bsNoConfirm)}</button>
+        <button data-bsabbr="1" style="background:none;border:0;padding:6px 0;color:var(--ink-3);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${escHtml(t.bsCancel)}</button></div></div>`;
+    } else {
+      knoepfe=`<div style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:8px">
+        ${z.status==="offen"?`<button class="pinrst" data-bsst="bestellt" data-bsid="${escHtml(z.id)}">${escHtml(t.bsBtnOrdered)}</button>`:""}
+        <button class="pinrst" data-bsst="angekommen" data-bsid="${escHtml(z.id)}">${escHtml(t.bsBtnArrived)}</button>
+        <button data-bsneinoffen="${escHtml(z.id)}" style="background:none;border:0;padding:6px 0;color:var(--ink-3);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${escHtml(t.bsBtnNo)}</button></div>`;
+    }
+  }
+  if(!alsBesteller && z.status==="offen") knoepfe=`<div style="flex:1 1 100%;margin-top:6px"><button data-bszurueck="${escHtml(z.id)}" style="background:none;border:0;padding:6px 0;color:var(--ink-3);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer">${escHtml(t.bsWithdraw)}</button></div>`;
+  const fertig = z.status!=="offen" && z.status!=="bestellt";
+  return `<div class="lvitem" style="flex-wrap:wrap${fertig?";opacity:.6":""}"><div class="d" style="flex:1 1 100%">${kopf}
+    ${z.notiz?`<br><span>${escHtml(z.notiz)}</span>`:""}<small><br>${escHtml(unter)}</small></div>${knoepfe}</div>`;
+}
+async function ladeBsMeine(){
+  const t=L(), wrap=$("#bs-mine-wrap"), box=$("#bs-mine"), wer=me()&&me().id; if(!wrap||!box) return;
+  let liste=null; try{ liste = await sbGet("rpc/bestellung_liste"); }catch(e){ liste=null; }
+  if(!me() || me().id!==wer) return;
+  if(!Array.isArray(liste)){ wrap.hidden=true; return; }
+  wrap.hidden=false;
+  const meine=liste.filter(z=>z.von_mir).slice(0,20);
+  box.innerHTML = meine.length ? meine.map(z=>bsZeile(z,false)).join("") : `<p class="lverr">${escHtml(t.bsMineNone)}</p>`;
+}
+async function ladeBsListe(){
+  const t=L(), box=$("#bs-liste"), wer=me()&&me().id; if(!box) return;
+  let liste;
+  try{ liste = await mitZeitlimit(sbGet("rpc/bestellung_liste"), 15000); }
+  catch(e){ if(me() && me().id===wer) box.innerHTML=`<p class="lverr">${escHtml(t.tmOffline)}</p><button class="pinrst" data-bsretry="1">${escHtml(t.jbRetry)}</button>`; return; }
+  if(!me() || me().id!==wer) return;
+  liste=Array.isArray(liste)?liste:[];
+  BSSTAND={}; liste.forEach(z=>{ BSSTAND[z.id]=z.status; });
+  liste.sort((a,b)=> (!!b.dringend - !!a.dringend) || (a.created_at<b.created_at?1:-1));   /* dringend zuerst, dann neueste */
+  const gr=[["offen",t.bsGrpOpen],["bestellt",t.bsGrpOrdered],["fertig",t.bsGrpDone]];
+  const html=gr.map(([k,h])=>{ const z=liste.filter(x=>k==="fertig" ? !(x.status==="offen"||x.status==="bestellt") : x.status===k);
+    return z.length ? `<p class="eyebrow" style="margin-top:18px">${escHtml(h)} (${z.length})</p>`+z.map(x=>bsZeile(x,true)).join("") : ""; }).join("");
+  box.innerHTML = html || `<p class="lverr">${escHtml(t.bsNone)}</p>`;
+}
+let bsStatusLaeuft=false;
+async function bsStatus(id, status, grund){
+  const t=L(); if(bsStatusLaeuft) return; bsStatusLaeuft=true;
+  try{ await mitZeitlimit(sbSend("rpc/bestellung_status", {p_id:id, p_status:status, p_grund:grund||null, p_vorher:BSSTAND[id]||null}), 15000); bsOffenId=null; }
+  catch(e){ const f=String(e&&e.message);   /* Bruno 12b S2/S5: jemand anderes war schneller -> sagen und neu laden */
+    if(/veraendert|schritt|not_found/.test(f)) bsOffenId=null;
+    try{ alert(/grund_fehlt/.test(f)?t.bsReasonErr:/veraendert|schritt|not_found/.test(f)?t.bsChanged:t.rnErr) }catch(_){} }
+  finally{ bsStatusLaeuft=false; }
+  ladeBsListe().catch(()=>{}); zeigeBestellung().catch(()=>{});
+}
+async function bsZurueck(id){
+  const t=L(); try{ if(!confirm(t.bsWithdrawAsk)) return; }catch(e){ return; }
+  try{ await sbSend("rpc/bestellung_zurueckziehen", {p_id:id}); }
+  catch(e){ const spaet=/zu_spaet/.test(String(e&&e.message)); try{ alert(spaet?t.bsTooLate:t.rnErr) }catch(_){}; if(spaet) ladeBsMeine().catch(()=>{}); return; }
+  ladeBsMeine().catch(()=>{});
 }
 
 /* ================= 156 Zwischenfaelle (Nina 16.11.2026) =================
@@ -11283,6 +11513,7 @@ function sitzungZuruecksetzen(){
        for(const k of ["#lv-free","#lv-sub","#lv-year"]){ const e=$(k); if(e) e.textContent=""; }
        const ll=$("#lv-list"); if(ll) ll.innerHTML=""; const rg=$("#lv-ring"); if(rg) rg.style.strokeDashoffset="207.3"; }catch(e){}
   try{ invLeeren(); }catch(e){}   /* 177: Inventur nie fuer die naechste Person */
+  try{ bsLeeren(); }catch(e){}   /* 207, Bruno 12b S1: Bestell-Formular und Listen nie fuer die naechste Person */
   try{ cgLeeren(); }catch(e){}   /* 181: Challenge-Stand nie fuer die naechste Person */
   /* 154 (Elke): Uebergabe-Notizen und halb getippter Entwurf gehen nicht an die naechste Person. */
   try{ hoLauf++; hoSendet=false; const hs=$("#ho-send"); if(hs) hs.disabled=false;   /* Bruno N1 */
@@ -11917,7 +12148,7 @@ function go(id, push){
   if(id==="s-bdayedit"){ ladeGeburtstagEdit().catch(()=>{}); }
   if(id==="s-attend"){ attTag=heuteISO(); ladeAnwesenheit().catch(()=>{}); }
   if(id==="s-clock") stempelHolen().catch(()=>{});   /* Bruno 03a: eigenes Handy, ohne PIN geoeffnet */
-  if(id==="s-brief"){ zeigeStartLeiste(); stempelHolen().catch(()=>{}); wegHolen().catch(()=>{}); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeJubilaeum().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
+  if(id==="s-brief"){ zeigeStartLeiste(); stempelHolen().catch(()=>{}); wegHolen().catch(()=>{}); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeBestellung().catch(()=>{}); zeigeJubilaeum().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
   if(id==="s-tasknew"){ zeichneAufgabeNeu(); }
   if(id==="s-belege"){ ladeBelege().catch(()=>{}); }
   if(id==="s-belegneu"){ zeichneBelegNeu(); }
@@ -11928,6 +12159,8 @@ function go(id, push){
   if(id==="s-ankneu"){ zeichneAnkNeu(); }
   if(id==="s-ankalle"){ zeichneAnkAlle(); zeigeAnkuendigungen().catch(()=>{}); }
   if(id==="s-zfneu"){ zeichneZfNeu(); }
+  if(id==="s-bestell"){ zeichneBsNeu(); }
+  if(id==="s-bestliste"){ bsOffenId=null; ladeBsListe().catch(()=>{}); }
   if(id==="s-team"){ zeichneTeam().catch(()=>{}); }
   if(id==="s-jahre"){ JB=null; jbOffen=null; ladeJahre().catch(()=>{}); }
   if(id==="s-hbneu"){ zeichneHbNeu(); }
@@ -11975,6 +12208,7 @@ document.addEventListener("change",e=>{
 });
 /* Live-Suche in der Artikel-Liste beim Wareneingang. */
 document.addEventListener("input",e=>{
+  if(e.target && e.target.id==="bs-such"){ clearTimeout(bsSuchTimer); bsSuchTimer=setTimeout(()=>{ bsSuchen().catch(()=>{}); }, 300); }
   if(e.target && e.target.id==="we-search"){ renderWeList(e.target.value); }
   if(e.target && e.target.id==="hi-such"){ zeichneHilfe(); }
 });
@@ -12118,7 +12352,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#mode")){ if(NUR_DUNKEL) return;
     setMode(document.documentElement.getAttribute("data-mode")==="dark"?"light":"dark");return}
   const l=e.target.closest("[data-lang]");
-  if(l){S.lang=l.dataset.lang;save();tr();return}
+  if(l){S.lang=l.dataset.lang;save();tr(); try{ if(here()==="s-bestell") zeichneBsNeu(); else if(here()==="s-bestliste") ladeBsListe().catch(()=>{}); }catch(_){} return}
   if(e.target.closest("#sharedtoggle")){ geteiltUmschalten(); return }
   if(e.target.closest("#entw-login")){ entwPin(false).catch(()=>{}); return }
   if(e.target.closest("#entw-neu")){ entwPin(true).catch(()=>{}); return }
@@ -12234,6 +12468,15 @@ document.addEventListener("click",e=>{
   const hos=e.target.closest("[data-hoseen]"); if(hos){ uebergabeGesehen(hos.dataset.hoseen, hos); return; }
   const zfa=e.target.closest("[data-zfart]"); if(zfa){ zfArtWaehlen(zfa.dataset.zfart); return; }
   if(e.target.closest("#zf-save")){ zfSenden(); return; }
+  if(e.target.closest("#bs-save")){ bsSenden(); return; }
+  { const a=e.target.closest("[data-bsart]"); if(a){ bsArtikelWaehlen(a); return; } }
+  if(e.target.closest("[data-bsweg]")){ bsWahl=null; const s=$("#bs-such"); if(s){ s.value=""; s.focus(); } bsWahlZeigen(); return; }
+  { const a=e.target.closest("[data-bsst]"); if(a){ bsStatus(a.dataset.bsid, a.dataset.bsst); return; } }
+  { const a=e.target.closest("[data-bsneinoffen]"); if(a){ bsOffenId=a.dataset.bsneinoffen; ladeBsListe().catch(()=>{}); return; } }
+  { const a=e.target.closest("[data-bsnein]"); if(a){ const g=(($("#bs-grund")||{}).value||"").trim(); if(g.length<2){ try{ alert(L().bsReasonErr) }catch(_){}; return; } bsStatus(a.dataset.bsnein, "abgelehnt", g); return; } }
+  if(e.target.closest("[data-bsabbr]")){ bsOffenId=null; ladeBsListe().catch(()=>{}); return; }
+  { const a=e.target.closest("[data-bszurueck]"); if(a){ bsZurueck(a.dataset.bszurueck); return; } }
+  if(e.target.closest("[data-bsretry]")){ ladeBsListe().catch(()=>{}); return; }
   const zfs=e.target.closest("[data-zfseen]"); if(zfs){ zfGesehen(zfs.dataset.zfseen, zfs); return; }
   const zfw=e.target.closest("[data-zfweiter]"); if(zfw){ zfWeiterleiten(zfw.dataset.zfweiter, zfw); return; }
   const zfd=e.target.closest("[data-zfdel]"); if(zfd){ zfLoeschen(zfd.dataset.zfdel, zfd); return; }
