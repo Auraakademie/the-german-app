@@ -1086,6 +1086,12 @@
         <span style="flex:1"><span class="tt" data-t="bsListTile"></span>
           <span class="mt" data-t="bsListTileS"></span></span>
         <span class="chev">&rsaquo;</span></button>
+      <!-- 208 (Nina + Micha 11.12.2026): Patientenfaelle Braces/KLAR. -->
+      <button class="glass next" id="pf-open" data-go="s-pfall" hidden style="margin-bottom:12px">
+        <span class="rm" id="pf-badge">&mdash;</span>
+        <span style="flex:1"><span class="tt" data-t="pfTile"></span>
+          <span class="mt" data-t="pfTileS"></span></span>
+        <span class="chev">&rsaquo;</span></button>
       <!-- 156 (Nina 16.11.2026): Zwischenfaelle. Hendra meldet, nur Nina und Micha lesen.
            Ganz oben, "direkt am Eingang". -->
       <button class="glass next" id="zf-send" data-go="s-zfneu" hidden style="margin-bottom:12px">
@@ -2018,6 +2024,24 @@
       <div id="bs-liste" style="margin-top:14px"></div>
     </section>
 
+    <!-- 208: Patientenfaelle -->
+    <section class="screen" id="s-pfall">
+      <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
+      <h1 data-t="pfTile"></h1>
+      <div style="display:flex;gap:8px;margin:14px 0"><button class="dep" data-pfart="braces" data-t="pfArt_braces"></button><button class="dep" data-pfart="klar" data-t="pfArt_klar"></button></div>
+      <input class="lvin" id="pf-such" type="search" autocomplete="off" style="font-size:16px">
+      <button class="cg2 go" id="pf-neu-btn" data-t="pfNewBtn"></button>
+      <div id="pf-liste" style="margin-top:6px"></div>
+    </section>
+    <section class="screen" id="s-pfakte">
+      <button class="back" data-go="s-pfall">&#8249; <span data-t="back"></span></button>
+      <div id="pf-akte"></div>
+    </section>
+    <section class="screen" id="s-pfneu">
+      <button class="back" data-go="s-pfall">&#8249; <span data-t="back"></span></button>
+      <div id="pf-form"></div>
+    </section>
+
     <!-- 161: Hilfe. Inhalt aus der Datenbank (hilfe_abschnitt), je Person gefiltert. -->
     <section class="screen" id="s-hilfe">
       <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
@@ -2751,6 +2775,20 @@ const T={
   bsBtnOrdered:"Ordered", bsBtnArrived:"Arrived", bsBtnNo:"Will not order", bsReasonPh:"Why not? (the person who asked sees this)", bsNoConfirm:"Will not order",
   bsCancel:"Cancel", bsReasonErr:"Please write a short reason.",
   bsChanged:"Someone else changed this just now. Check the list again.", bsTooLate:"Already ordered. Please talk to the person who ordered it.",
+  pfTile:"Patient cases", pfTileS:"Braces and KLAR", pfArt_braces:"Braces", pfArt_klar:"KLAR", pfSearchPh:"Search name", pfNewBtn:"+ New case",
+  pfGrpWait:"Before treatment", pfGrpTreat:"In treatment", pfClosed:"Closed", pfNone:"No open cases.", pfLoading:"Loading ...",
+  pfNew:"New", pfNext:"Next", pfReady:"Ready to close", pfSteps:"Steps", pfDone:"Done", pfDoneMsg:"Done", pfUndo:"Undo",
+  pfSaveDate:"Save date", pfRemoveTick:"Remove tick", pfSkipAsk:"\"{x}\" is not done yet. Tick \"{y}\" anyway?",
+  pfCloseCase:"Close case", pfFinish:"Finish case", pfReopen:"Open again", pfEdit:"Edit details", pfGone:"This case is not there any more.",
+  pfEnd_fertig:"Treatment finished", pfEnd_nein:"Patient said no", pfEnd_gestoppt:"Stopped early",
+  pfPay_package:"Package", pfPay_single:"Single",
+  pfNewH:"New case", pfName:"Patient name", pfPackage:"Package", pfDevice:"Device", pfDevicePh:"e.g. Damon Q2, Myobrace K1 small blue",
+  pfDentist:"Dentist", pfPayment:"Payment", pfNote:"Note (optional)", pfNotePh:"No prices, nothing about colleagues.",
+  pfCreate:"Create case", pfSave:"Save", pfErrName:"Please write the patient name.", pfDupQ:"Already in the list? Tap to open.",
+  pfDelete:"Delete case (wrong entry)", pfClosedMsg:"This case is closed. Open it again first.", pfChanged:"Someone else changed this case just now. Please check and save again.", pfDateErr:"Please choose a date, not in the future.", awKrankNoneToday:"No sick report in the app for today. Sick is only written in the roster.", pfDeleteAsk:"Delete this case? You cannot get it back.",
+  pfS_photos:"Photos", pfS_xray:"X-ray", pfS_scan:"Scan", pfS_plan:"Treatment plan", pfS_sent:"Sent to patient", pfS_yes:"Patient says yes",
+  pfS_inserted:"Inserted", pfS_retainer:"Retainer", pfS_arrived:"Aligners arrived", pfS_attachments:"Attachments", pfS_refinement:"Refinement",
+  pfS_control:"Control", pfS_removal:"Removal", pfS_sent_klar:"Sent to KLAR", pfS_price:"Price told to patient", pfS_ordered:"Ordered from KLAR",
   zfSendTile:"Report an incident", zfSendTileS:"not paid, complaint, voucher, someone hurt",
   zfListTile:"Incidents", zfListTileS:"not paid, complaints, vouchers, someone hurt",
   zfNewH:"Report an incident", zfNewS:"Something went wrong today? Write it here. Only Nina and Dr. Michael read it. It does not go into the daily report.",
@@ -3267,6 +3305,20 @@ const T={
   bsBtnOrdered:"Sudah dipesan", bsBtnArrived:"Sudah datang", bsBtnNo:"Tidak akan dipesan", bsReasonPh:"Kenapa tidak? (yang minta bisa melihat ini)", bsNoConfirm:"Tidak akan dipesan",
   bsCancel:"Batal", bsReasonErr:"Silakan tulis alasan singkat.",
   bsChanged:"Baru saja diubah orang lain. Cek daftar lagi.", bsTooLate:"Sudah dipesan. Silakan bicara dengan yang memesannya.",
+  pfTile:"Kasus pasien", pfTileS:"Braces dan KLAR", pfArt_braces:"Braces", pfArt_klar:"KLAR", pfSearchPh:"Cari nama", pfNewBtn:"+ Kasus baru",
+  pfGrpWait:"Sebelum perawatan", pfGrpTreat:"Dalam perawatan", pfClosed:"Ditutup", pfNone:"Tidak ada kasus terbuka.", pfLoading:"Memuat ...",
+  pfNew:"Baru", pfNext:"Berikutnya", pfReady:"Siap ditutup", pfSteps:"Langkah", pfDone:"Selesai", pfDoneMsg:"Selesai", pfUndo:"Batalkan",
+  pfSaveDate:"Simpan tanggal", pfRemoveTick:"Hapus centang", pfSkipAsk:"\"{x}\" belum selesai. Tetap centang \"{y}\"?",
+  pfCloseCase:"Tutup kasus", pfFinish:"Selesaikan kasus", pfReopen:"Buka lagi", pfEdit:"Ubah data", pfGone:"Kasus ini sudah tidak ada.",
+  pfEnd_fertig:"Perawatan selesai", pfEnd_nein:"Pasien menolak", pfEnd_gestoppt:"Berhenti sebelum selesai",
+  pfPay_package:"Paket", pfPay_single:"Single",
+  pfNewH:"Kasus baru", pfName:"Nama pasien", pfPackage:"Paket", pfDevice:"Alat", pfDevicePh:"mis. Damon Q2, Myobrace K1 small blue",
+  pfDentist:"Dokter gigi", pfPayment:"Pembayaran", pfNote:"Catatan (opsional)", pfNotePh:"Tanpa harga, tanpa info tentang rekan kerja.",
+  pfCreate:"Buat kasus", pfSave:"Simpan", pfErrName:"Silakan tulis nama pasien.", pfDupQ:"Sudah ada di daftar? Ketuk untuk buka.",
+  pfDelete:"Hapus kasus (salah input)", pfClosedMsg:"Kasus ini sudah ditutup. Buka lagi dulu.", pfChanged:"Baru saja diubah orang lain. Silakan cek lalu simpan lagi.", pfDateErr:"Silakan pilih tanggal, bukan di masa depan.", awKrankNoneToday:"Tidak ada laporan sakit di aplikasi untuk hari ini. Sakit hanya tertulis di jadwal.", pfDeleteAsk:"Hapus kasus ini? Kasus tidak bisa dikembalikan.",
+  pfS_photos:"Foto", pfS_xray:"Rontgen", pfS_scan:"Scan", pfS_plan:"Rencana perawatan", pfS_sent:"Dikirim ke pasien", pfS_yes:"Pasien setuju",
+  pfS_inserted:"Dipasang", pfS_retainer:"Retainer", pfS_arrived:"Aligner sudah datang", pfS_attachments:"Attachment", pfS_refinement:"Refinement",
+  pfS_control:"Kontrol", pfS_removal:"Dilepas", pfS_sent_klar:"Dikirim ke KLAR", pfS_price:"Harga disampaikan ke pasien", pfS_ordered:"Dipesan ke KLAR",
   zfSendTile:"Laporkan kejadian", zfSendTileS:"belum bayar, keluhan, voucher, ada yang terluka",
   zfListTile:"Laporan kejadian", zfListTileS:"belum bayar, keluhan, voucher, ada yang terluka",
   zfNewH:"Laporkan kejadian", zfNewS:"Ada yang tidak beres hari ini? Tulis di sini. Hanya Nina dan Dr. Michael yang membaca. Tidak masuk ke laporan harian.",
@@ -3636,7 +3688,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-12c";
+const APP_VERSION = "2026-12-13a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -4459,7 +4511,25 @@ async function ladeRoster(){
    2. Die App selbst: Krankmeldungen und genehmigter Urlaub (leave_request),
       weil eine Krankmeldung von heute frueh noch nicht in der Excel steht.
    Nina will die Namen sehen, um den Leuten zu schreiben. */
+let awKrankJahr=null, awKrankListe=null;
+async function awKrankZeigen(id){
+  const box=document.querySelector(`[data-awdetail="${CSS.escape(id)}"]`); if(!box) return;
+  if(!box.hidden && box.dataset.ok==="1"){ box.hidden=true; return; }   /* Bruno K5: nach Fehler laedt der Tipp neu statt zuzuklappen */
+  box.dataset.ok="";
+  const t=L(), heute=heuteISO(), jahr=parseInt(heute.slice(0,4),10), wer=me()&&me().id;
+  box.hidden=false; box.innerHTML=`<p class="sub" style="margin:4px 0 8px 10px">${escHtml(t.pfLoading||"...")}</p>`;
+  try{
+    if(awKrankJahr!==jahr || !awKrankListe){ awKrankListe = await mitZeitlimit(sbGet("rpc/krankmeldungen?p_jahr="+jahr), 15000); awKrankJahr=jahr; }
+    if(!(me() && me().id===wer)) return;
+    const rows=(awKrankListe||[]).filter(r=>r.person_id===id);
+    const heuteRows=rows.filter(r=>r.from_day<=heute && r.to_day>=heute);
+    const baliTag = ts => ts ? standTag(ts) : null;   /* Bruno K2: keine alte Meldung als Ersatz zeigen */
+    box.innerHTML = heuteRows.length ? heuteRows.map(r=>krankZeile(r, t, baliTag)).join("") : `<p class="lverr" style="margin-left:10px">${escHtml(t.awKrankNoneToday)}</p>`;
+    box.dataset.ok="1";
+  }catch(e){ if(me() && me().id===wer) box.innerHTML=`<p class="lverr" style="margin-left:10px">${t.awOffline}</p>`; }
+}
 async function ladeAbwesend(bildschirm){
+  awKrankListe=null;   /* frisch beim Oeffnen, nie fuer die naechste Person */
   const t=L(); const heute=heuteISO();
   const kachel=$("#kpi-away"), box=$("#aw-list"), dat=$("#aw-datum");
   if(dat) dat.textContent = tagText(heute,{weekday:"long",day:"numeric",month:"long"});
@@ -4469,14 +4539,14 @@ async function ladeAbwesend(bildschirm){
     sbGet("leave_request?select=person_id,kind,from_day,to_day,status&from_day=lte."+heute+"&to_day=gte."+heute)
   ]);
   if(rA.status==="fulfilled") (rA.value||[]).filter(r=>r.on_day===heute && (r.code==="Leave"||r.code==="Sick"))
-    .forEach(r=>{ leute[r.person_id]={name:r.name, art:r.code, quelle:t.awRoster}; });
+    .forEach(r=>{ leute[r.person_id]={id:r.person_id, name:r.name, art:r.code, quelle:t.awRoster}; });
   if(rB.status==="fulfilled") (rB.value||[]).forEach(r=>{
     if(r.status==="rejected"||r.status==="withdrawn"||r.status==="cancelled") return;
     const pp=PEOPLE.find(x=>x.id===r.person_id); if(!pp) return;
     const art = r.kind==="sick" ? "Sick" : "Leave";
     const offen = r.kind!=="sick" && r.status!=="approved";
     if(offen && leute[r.person_id]) return;           // Plan sagt schon frei, Antrag ist nur Beiwerk
-    leute[r.person_id]={name:pp.n, art, quelle:t.awApp, offen};
+    leute[r.person_id]={id:r.person_id, name:pp.n, art, quelle:t.awApp, offen};
   });
   const liste=Object.values(leute).sort((a,b)=>a.name.localeCompare(b.name));
   const beide=rA.status!=="fulfilled" && rB.status!=="fulfilled";
@@ -4488,9 +4558,12 @@ async function ladeAbwesend(bildschirm){
     if(beide){
       const code=parseInt((rA.reason&&rA.reason.message)||(rB.reason&&rB.reason.message),10);
       box.innerHTML=`<p class="lverr">${code>=400 ? t.rsErr.replace("{code}",code) : t.awOffline}</p>`; return; }
-    box.innerHTML = liste.length ? liste.map(x=>`<div class="lvitem"><div class="d"><b>${escHtml(x.name)}</b>
+    /* 14.12.2026 (Nina): Name antippen -> Krankmeldung mit Arztbrief direkt darunter, nicht erst durch alle scrollen. */
+    const tippbar = x => x.art==="Sick" && istLeitung();
+    box.innerHTML = liste.length ? liste.map(x=>`<div class="lvitem"${tippbar(x)?` data-awkrank="${escHtml(x.id)}" style="cursor:pointer"`:""}><div class="d"><b>${escHtml(x.name)}</b>
         <small>${escHtml(x.quelle)}${x.offen?" \u00b7 "+t.awReq:""}</small></div>
-        <span class="lvst ${x.offen?"requested":""}">${x.art==="Sick"?t.awSick:t.awLeave}</span></div>`).join("")
+        <span class="lvst ${x.offen?"requested":""}">${x.art==="Sick"?t.awSick:t.awLeave}</span>${tippbar(x)?`<span class="chev" style="margin-left:6px">&rsaquo;</span>`:""}</div>
+        ${tippbar(x)?`<div data-awdetail="${escHtml(x.id)}" hidden></div>`:""}`).join("")
       : `<p class="lverr">${t.awNone}</p>`;
   }
 }
@@ -5478,7 +5551,7 @@ async function sbSend(pfad, koerper, methode, extra, zweiterVersuch, v){   /* v 
      PIN-Zuruecksetzen - ohne dass real jemand ausgesperrt wird oder ein
      Datensatz entsteht. Lesen (select) bleibt erlaubt, damit die Ansichten
      etwas zeigen. */
-  if((v ? v.demo : demoAktiv()) && /rpc\/(anwesenheit_loeschen|anwesenheit_korrigieren|aufgabe_kommentieren|tagesbericht_speichern|tagesbericht_gesehen|urlaub|krank|attest|pin_zuruecksetzen|zimmer|starte|einchecken|auschecken|haengt_erledigt|geburtstag_setzen|geburtstag_loeschen|geburtstag_extern_setzen|geburtstag_extern_loeschen|aufgabe_erstellen|aufgabe_erledigen|aufgabe_loeschen|aufgabe_foto_setzen|beleg_hinzufuegen|beleg_loeschen|leitung_nachricht|chat_hinzufuegen|chat_erledigt|raum_notiz_hinzufuegen|raum_notiz_erledigt|wareneingang_hinzufuegen|artikel_hinzufuegen|artikel_deaktivieren|wareneingang_neu_uebernehmen|wareneingang_neu_verwerfen|wareneingang_abgeglichen|sammelrechnung_hinzufuegen|profilfoto_setzen|profilfoto_loeschen|person_anlegen|person_entfernen|person_zurueckholen|bericht_schreiben|bericht_gesehen|tagescheck_speichern|tagescheck_senden|tagescheck_gesehen|tagescheck_loeschen|abwesenheit_eintragen|ankuendigung_senden|ankuendigung_gelesen|ankuendigung_zuruecknehmen)/.test(pfad)){
+  if((v ? v.demo : demoAktiv()) && /rpc\/(anwesenheit_loeschen|anwesenheit_korrigieren|aufgabe_kommentieren|tagesbericht_speichern|tagesbericht_gesehen|urlaub|krank|attest|pin_zuruecksetzen|zimmer|starte|einchecken|auschecken|haengt_erledigt|geburtstag_setzen|geburtstag_loeschen|geburtstag_extern_setzen|geburtstag_extern_loeschen|aufgabe_erstellen|aufgabe_erledigen|aufgabe_loeschen|aufgabe_foto_setzen|beleg_hinzufuegen|beleg_loeschen|leitung_nachricht|chat_hinzufuegen|chat_erledigt|raum_notiz_hinzufuegen|raum_notiz_erledigt|wareneingang_hinzufuegen|artikel_hinzufuegen|artikel_deaktivieren|wareneingang_neu_uebernehmen|wareneingang_neu_verwerfen|wareneingang_abgeglichen|sammelrechnung_hinzufuegen|profilfoto_setzen|profilfoto_loeschen|person_anlegen|person_entfernen|person_zurueckholen|bericht_schreiben|bericht_gesehen|tagescheck_speichern|tagescheck_senden|tagescheck_gesehen|tagescheck_loeschen|abwesenheit_eintragen|ankuendigung_senden|ankuendigung_gelesen|ankuendigung_zuruecknehmen|bestellung_anlegen|bestellung_status|bestellung_zurueckziehen|pfall_anlegen|pfall_aendern|pfall_schritt|pfall_schliessen|pfall_loeschen)/.test(pfad)){
     return null;
   }
   const fuer=S.tokenFuer, zugang=v ? v.zugang() : S.token;   /* 02.12.: Ayus Meldung nie unter Dillas Sitzung wiederholen */
@@ -6331,6 +6404,230 @@ async function bsZurueck(id){
   try{ await sbSend("rpc/bestellung_zurueckziehen", {p_id:id}); }
   catch(e){ const spaet=/zu_spaet/.test(String(e&&e.message)); try{ alert(spaet?t.bsTooLate:t.rnErr) }catch(_){}; if(spaet) ladeBsMeine().catch(()=>{}); return; }
   ladeBsMeine().catch(()=>{});
+}
+
+/* ================= 208 Patientenfaelle Braces/KLAR (Nina + Micha 11.12.2026) =================
+   Ersetzt die Google-Tabellen "1.Braces Cases" und "2.KLAR Case". Rolle vom Server (pfall_rolle): null = keine Kachel,
+   'ja' = sehen/bearbeiten (Leitung, Hendra, Empfang, Aerzte, Dilla, Dental Assistants), 'loeschen' = dazu loeschen.
+   Elke 208: NIE im Handyspeicher (kein localStorage), nur im Speicher der Seite; beim Personenwechsel weg.
+   Hilde 208: Karte zeigt "Next", Haken setzen ist nie umschalten, Datum aenderbar, Undo 5 s. Konrad: vorhandene Klassen. */
+const PF_SCHRITTE={ braces:["photos","xray","scan","plan","sent","yes","inserted","retainer"],
+                    klar:["photos","sent_klar","price","yes","scan","ordered","arrived","attachments","inserted","refinement","control","removal","retainer"] };   /* Micha 11.12. */
+const PF_KLAR_PAKETE=["Relapse","Basic","Advance","Pro"];
+const PF_OPTIONAL=["refinement","control"];
+let pfRolle=null, pfLauf=0, PFL=null, pfArt="braces", pfId=null, pfSendet=false, pfUndo=null, pfUndoTimer=null,
+    pfOffenZeile=null, pfSchliessenAuf=false, pfBearbeiten=null, PFAERZTE=null, pfNeu={}, pfSperreBis=0, pfLadeFehler=false;
+function pfLeeren(){
+  pfLauf++; pfRolle=null; PFL=null; pfArt="braces"; pfId=null; pfSendet=false; pfUndo=null; pfOffenZeile=null;
+  pfSchliessenAuf=false; pfBearbeiten=null; PFAERZTE=null; pfNeu={}; pfSperreBis=0; pfLadeFehler=false; try{ clearTimeout(pfUndoTimer); }catch(e){}
+  for(const k of ["#pf-liste","#pf-akte","#pf-form","#pf-dup"]){ const el=$(k); if(el) el.innerHTML=""; }
+  for(const k of ["#pf-such","#pf-name","#pf-geraet","#pf-notiz"]){ const el=$(k); if(el){ el.value=""; delete el.dataset.pfid; } }
+  for(const k of ["#pf-msg","#pf-amsg","#pf-nmsg"]){ const el=$(k); if(el){ el.textContent=""; el.className="lverr"; } }
+  const o=$("#pf-open"); if(o) o.hidden=true; const b=$("#pf-badge"); if(b) b.textContent="—";
+}
+function pfTag(d){ if(!d) return ""; const x=new Date(String(d).length===10?d+"T12:00:00":d);
+  return x.toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short"}); }
+function pfHeute(){ return new Date(Date.now()+8*3600e3).toISOString().slice(0,10); }   /* Bali-Datum */
+function pfLabel(s){ return L()["pfS_"+s]||s; }
+function pfStand(f){   /* weitester erledigter Schritt in fester Reihenfolge (Hilde 4), danach der naechste offene */
+  const liste=PF_SCHRITTE[f.art]||[], sch=f.schritte||{}; let weit=-1;
+  liste.forEach((s,i)=>{ if(sch[s]) weit=i; });
+  /* Refinement und Control gibt es nicht bei jedem Patienten (Rosa/Hilde): nie "Next", blockieren nie den Abschluss. */
+  let next=-1; for(let i=weit+1;i<liste.length;i++){ if(!sch[liste[i]] && !PF_OPTIONAL.includes(liste[i])){ next=i; break; } }
+  return {liste, weit, next, sch, fertig: liste.length>0 && liste.every(s=>sch[s] || PF_OPTIONAL.includes(s))};
+}
+function pfInBehandlung(f){ return !!(f.schritte||{}).inserted; }
+async function zeigePfall(){
+  const o=$("#pf-open"); if(o) o.hidden=true;
+  if(!me() || demoAktiv() || TESTLAUF || !tokenGueltig()) return;
+  const lauf=++pfLauf, wer=me().id; let rolle=null, liste=null;
+  try{ rolle = await sbGet("rpc/pfall_rolle"); }catch(e){ return; }
+  if(rolle){ try{ liste = await sbGet("rpc/pfall_liste"); }catch(e){ liste=null; } }
+  if(lauf!==pfLauf || !me() || me().id!==wer) return;
+  pfRolle=rolle; if(Array.isArray(liste)) PFL=liste;
+  if(o) o.hidden = !rolle;
+  const b=$("#pf-badge"); if(b) b.textContent = PFL ? String(PFL.filter(f=>!f.schluss).length) : "—";
+}
+async function pfLaden(){
+  const wer=me()&&me().id, lauf=pfLauf;
+  const l = await mitZeitlimit(sbGet("rpc/pfall_liste"), 15000);
+  if(lauf!==pfLauf || !me() || me().id!==wer) throw new Error("wechsel");
+  PFL = Array.isArray(l) ? l : []; pfLadeFehler=false;
+}
+function pfZeile(f){
+  const t=L(), st=pfStand(f);
+  const z2=[f.geraet, f.zahnarzt].filter(Boolean).join(" · ");
+  let z3;
+  if(f.schluss) z3=t["pfEnd_"+f.schluss]+(f.geschlossen_am?" · "+pfTag(f.geschlossen_am):"");
+  else if(st.fertig) z3="✓ "+pfLabel(st.liste[st.liste.length-1])+" · "+t.pfReady;
+  else if(st.weit<0) z3=t.pfNew+" · "+t.pfNext+": "+pfLabel(st.liste[st.next]);
+  else z3="✓ "+pfLabel(st.liste[st.weit])+(st.sch[st.liste[st.weit]].datum?" · "+pfTag(st.sch[st.liste[st.weit]].datum):"")+(st.next>=0?" · "+t.pfNext+": "+pfLabel(st.liste[st.next]):"");
+  return `<button class="lvitem" data-pfzeig="${escHtml(f.id)}" style="width:100%;text-align:left;background:none;font:inherit;color:inherit;cursor:pointer">
+    <div class="d" style="flex:1;overflow-wrap:anywhere"><b style="font-size:16px">${escHtml(f.name)}</b>${z2?`<br><span style="font-size:14px;color:var(--ink-2)">${escHtml(z2)}</span>`:""}
+    <br><span style="font-size:14px">${escHtml(z3)}</span></div><span class="chev">&rsaquo;</span></button>`;
+}
+function zeichnePfListe(){
+  const t=L(), box=$("#pf-liste"); if(!box) return;
+  $$("[data-pfart]").forEach(b=>b.classList.toggle("on", b.dataset.pfart===pfArt));
+  if(!PFL){ box.innerHTML=`<p class="lverr">${escHtml(t.pfLoading)}</p>`; return; }
+  const q=(($("#pf-such")||{}).value||"").trim().toLowerCase();
+  const alle = q ? PFL.filter(f=>f.name.toLowerCase().includes(q)) : PFL.filter(f=>f.art===pfArt);   /* Suche ueber beide Reiter */
+  const offen=alle.filter(f=>!f.schluss), zu=alle.filter(f=>f.schluss);
+  const warten=offen.filter(f=>!pfInBehandlung(f)).sort((a,b)=>a.updated_at<b.updated_at?-1:1);   /* am laengsten wartend oben */
+  const beh=offen.filter(f=>pfInBehandlung(f)).sort((a,b)=>a.updated_at<b.updated_at?1:-1);
+  let h="";
+  if(warten.length) h+=`<p class="eyebrow" style="margin-top:18px">${escHtml(t.pfGrpWait)} (${warten.length})</p>`+warten.map(pfZeile).join("");
+  if(beh.length) h+=`<p class="eyebrow" style="margin-top:18px">${escHtml(t.pfGrpTreat)} (${beh.length})</p>`+beh.map(pfZeile).join("");
+  if(!offen.length) h+=`<p class="lverr" style="margin-top:16px">${escHtml(t.pfNone)}</p>`;
+  if(zu.length) h+=`<details class="tcsec" style="margin-top:18px"><summary>${escHtml(t.pfClosed)} (${zu.length})</summary>${zu.map(pfZeile).join("")}</details>`;
+  box.innerHTML=h;
+}
+async function ladePf(){
+  const t=L(), box=$("#pf-liste"); zeichnePfListe();
+  try{ await pfLaden(); }
+  catch(e){ if(String(e&&e.message)==="wechsel") return; pfLadeFehler=true;
+    /* Bruno 13a 8h: alter Stand nie ohne Hinweis */
+    if(box) box.innerHTML=`<p class="lverr bad">${escHtml(t.tmOffline)}</p><button class="zk" data-pfretry="1">${escHtml(t.jbRetry)}</button>`+(PFL?box.innerHTML:""); return; }
+  zeichnePfListe(); zeigePfall().catch(()=>{});
+}
+function pfFall(){ return (PFL||[]).find(f=>f.id===pfId)||null; }
+function zeichnePfAkte(){
+  const t=L(), box=$("#pf-akte"), f=pfFall(); if(!box) return;
+  if(!f){ box.innerHTML = pfLadeFehler ? `<p class="lverr bad">${escHtml(t.tmOffline)}</p><button class="zk" data-pfretry="1">${escHtml(t.jbRetry)}</button>`
+                                        : `<p class="lverr">${escHtml(t.pfGone)}</p>`; return; }
+  const st=pfStand(f), zu=!!f.schluss;
+  const kopf2=[t["pfArt_"+f.art], f.geraet].filter(Boolean).join(" · ");
+  const kopf3=[f.zahnarzt, f.zahlung?t["pfPay_"+f.zahlung]:null].filter(Boolean).join(" · ");
+  let h=`<h1 style="overflow-wrap:anywhere">${escHtml(f.name)}</h1>
+    <p style="font-size:16px;margin:4px 0 0">${escHtml(kopf2)}</p>${kopf3?`<p class="sub" style="margin:2px 0 0">${escHtml(kopf3)}</p>`:""}
+    ${f.notiz?`<p style="font-size:15px;margin:10px 0 0;overflow-wrap:anywhere">${escHtml(f.notiz)}</p>`:""}`;
+  if(zu) h+=`<p class="lverr good" style="margin-top:14px">${escHtml(t["pfEnd_"+f.schluss])}${f.geschlossen_am?" · "+escHtml(pfTag(f.geschlossen_am)):""}</p>`;
+  else if(st.next>=0) h+=`<p style="font-size:17px;font-weight:700;color:var(--gold-ink);margin:14px 0 0">${escHtml(t.pfNext)}: ${escHtml(pfLabel(st.liste[st.next]))}</p>`;
+  h+=`<p class="eyebrow" style="margin-top:18px">${escHtml(t.pfSteps)} · ${st.liste.filter(s=>st.sch[s]).length} / ${st.liste.length}</p><div class="glass steps">`;
+  st.liste.forEach((s,i)=>{
+    const d=st.sch[s], isNext=i===st.next && !zu;
+    h+=`<div class="step${d?" done":""}" ${zu?"":`data-pfstep="${s}"`} style="flex-wrap:wrap${zu?";cursor:default":""}">
+      <span class="num">${d?"✓":i+1}</span><span style="flex:1"><span class="st" style="text-decoration:none">${escHtml(pfLabel(s))}</span>
+      ${d&&(d.datum||d.wer)?`<br><small style="color:var(--ink-2)">${escHtml([d.datum?pfTag(d.datum):"",d.wer||""].filter(Boolean).join(" · "))}</small>`:""}</span>
+      ${isNext?`<span style="font-size:12px;font-weight:700;color:var(--gold-ink)">${escHtml(t.pfNext.toUpperCase())}</span>`:""}`;
+    if(pfOffenZeile===s && d && !zu){
+      h+=`<div style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 0 41px">
+        <input class="lvin" type="date" id="pf-datum" value="${escHtml(d.datum||"")}" max="${pfHeute()}" style="max-width:170px">
+        <button class="zk" data-pfdatum="${s}">${escHtml(t.pfSaveDate)}</button>
+        <button class="zk" data-pfweg="${s}">${escHtml(t.pfRemoveTick)}</button></div>`;
+    } else if(isNext){
+      h+=`<div style="flex:1 1 100%;margin:10px 0 0 41px"><button class="zk" data-pfdone="${s}" style="border:2px solid var(--gold-ink);min-width:128px;min-height:52px">✓ ${escHtml(t.pfDone)}</button></div>`;
+    }
+    h+=`</div>`;
+  });
+  h+=`</div><p class="lverr" id="pf-amsg"></p>`;
+  if(zu) h+=`<button class="cg2" data-pfreopen="1">${escHtml(t.pfReopen)}</button>`;
+  else if(pfSchliessenAuf){
+    const vorher=!pfInBehandlung(f);
+    const gr = vorher ? ["nein","gestoppt"] : ["fertig","gestoppt"];
+    h+=`<div class="cgja" style="display:flex;flex-direction:column;gap:8px;margin-top:14px">${gr.map(g=>`<button class="reason" data-pfend="${g}">${escHtml(t["pfEnd_"+g])}</button>`).join("")}
+      <button class="cgstop" data-pfendab="1">${escHtml(t.bsCancel)}</button></div>`;
+  } else h+= st.fertig ? `<button class="cg2 go" data-pfendauf="1">✓ ${escHtml(t.pfFinish)}</button>` : `<button class="cg2" data-pfendauf="1">${escHtml(t.pfCloseCase)}</button>`;
+  h+=`<button class="cgstop" data-pfedit="1" style="margin-top:16px;display:block">${escHtml(t.pfEdit)}</button>`;
+  box.innerHTML=h;
+  if(pfUndo && pfUndo.fall===f.id){ const m=$("#pf-amsg"); if(m){ m.className="lverr good"; m.innerHTML=`${escHtml(t.pfDoneMsg)}: ${escHtml(pfLabel(pfUndo.schritt))} <button class="zk" data-pfundo="1" style="margin-left:8px">${escHtml(t.pfUndo)}</button>`; } }
+}
+async function pfAufruf(pfad, koerper){
+  const wer=me()&&me().id; if(pfSendet) return false; pfSendet=true;
+  try{ await mitZeitlimit(sbSend(pfad, koerper), 15000); return !!(me() && me().id===wer); }
+  catch(e){ if(me() && me().id===wer){ const f=String(e&&e.message), t=L(), m=$(here()==="s-pfneu"?"#pf-nmsg":"#pf-amsg");
+      const txt = /geschlossen/.test(f) ? t.pfClosedMsg : /veraendert/.test(f) ? t.pfChanged : /datum/.test(f) ? t.pfDateErr : /not_found/.test(f) ? t.pfGone : t.rnErr;
+      if(m){ m.className="lverr bad"; m.textContent=txt; }
+      if(/geschlossen|veraendert/.test(f)) pfNachLaden().then(()=>{ if(/veraendert/.test(f) && here()==="s-pfneu") pfFormAbgleichen(); const m2=$(here()==="s-pfneu"?"#pf-nmsg":"#pf-amsg"); if(m2){ m2.className="lverr bad"; m2.textContent=txt; } }).catch(()=>{}); }
+    return false; }
+  finally{ pfSendet=false; }
+}
+async function pfNachLaden(){ try{ await pfLaden(); }catch(e){ if(String(e&&e.message)!=="wechsel") pfLadeFehler=true; } if(here()==="s-pfakte") zeichnePfAkte(); zeigePfall().catch(()=>{}); }
+async function pfHaken(s, datum){
+  if(Date.now()<pfSperreBis) return;   /* Bruno 13a 8g: zweiter Tipp trifft sonst den naechsten Done-Knopf */
+  const f=pfFall(); if(!f) return; const st=pfStand(f), i=st.liste.indexOf(s);
+  if(datum!==undefined && datum!==null && (!datum || datum>pfHeute())){ const m=$("#pf-amsg"); if(m){ m.className="lverr bad"; m.textContent=L().pfDateErr; } return; }
+  if(!datum && i>st.next && st.next>=0){ try{ if(!confirm(L().pfSkipAsk.replace("{x}", pfLabel(st.liste[st.next])).replace("{y}", pfLabel(s)))) return; }catch(e){ return; } }
+  const ok=await pfAufruf("rpc/pfall_schritt", {p_fall:f.id, p_schritt:s, p_datum:datum||null});
+  if(!ok) return;
+  pfSperreBis=Date.now()+800; pfOffenZeile=null;
+  if(!datum){ pfUndo={fall:f.id, schritt:s}; clearTimeout(pfUndoTimer); pfUndoTimer=setTimeout(()=>{ pfUndo=null; if(here()==="s-pfakte") zeichnePfAkte(); }, 5000); }
+  await pfNachLaden();
+}
+async function pfHakenWeg(s){
+  const f=pfFall(); if(!f) return;
+  const ok=await pfAufruf("rpc/pfall_schritt_weg", {p_fall:f.id, p_schritt:s}); if(!ok) return;
+  pfOffenZeile=null; pfUndo=null; await pfNachLaden();
+}
+async function pfSchluss(g){
+  const f=pfFall(); if(!f) return;
+  const ok=await pfAufruf("rpc/pfall_schliessen", {p_id:f.id, p_schluss:g}); if(!ok) return;
+  pfSchliessenAuf=false; await pfNachLaden();
+}
+/* Neu / Bearbeiten */
+function zeichnePfNeu(){
+  const t=L(), box=$("#pf-form"); if(!box) return;
+  const f = pfBearbeiten ? pfFall() : null;
+  if(pfBearbeiten && !f){ box.innerHTML=`<p class="lverr">${escHtml(t.pfGone)}</p>`; return; }
+  if(!pfNeu.init){ pfNeu = f ? {init:1, alt:pfAltVon(f), art:f.art, name:f.name, geraet:f.geraet||"", zahnarzt:f.zahnarzt||"", zahlung:f.zahlung||"", notiz:f.notiz||""}
+                             : {init:1, art:pfArt, name:"", geraet:"", zahnarzt:"", zahlung:"", notiz:""}; }
+  const n=pfNeu, opt=(k,v,lab)=>`<button class="reason${n[k]===v?" on":""}" data-pfopt="${k}" data-pfval="${escHtml(v)}" style="${n[k]===v?"border-color:var(--gold-ink);color:var(--gold-ink)":""}">${escHtml(lab)}</button>`;
+  let h=`<h1>${escHtml(f?t.pfEdit:t.pfNewH)}</h1>`;
+  if(!f) h+=`<div style="display:flex;gap:8px;margin:14px 0">${["braces","klar"].map(a=>`<button class="dep${n.art===a?" on":""}" data-pfneuart="${a}">${escHtml(t["pfArt_"+a])}</button>`).join("")}</div>`;
+  h+=`<label class="lvlab">${escHtml(t.pfName)}</label><input class="lvin" id="pf-name" maxlength="80" autocomplete="off" value="${escHtml(n.name)}">
+    <div id="pf-dup"></div>`;
+  if(n.art==="klar") h+=`<label class="lvlab" style="margin-top:14px">${escHtml(t.pfPackage)}</label><div class="tcopt" style="display:flex;flex-wrap:wrap;gap:8px">${PF_KLAR_PAKETE.map(p=>opt("geraet",p,p)).join("")}</div>`;
+  else h+=`<label class="lvlab" style="margin-top:14px">${escHtml(t.pfDevice)}</label><input class="lvin" id="pf-geraet" maxlength="60" autocomplete="off" placeholder="${escHtml(t.pfDevicePh)}" value="${escHtml(n.geraet)}">`;
+  h+=`<label class="lvlab" style="margin-top:14px">${escHtml(t.pfDentist)}</label><div style="display:flex;flex-wrap:wrap;gap:8px">${(PFAERZTE||[]).map(a=>opt("zahnarzt",a,a)).join("")}${PFAERZTE?"":`<p class="sub">${escHtml(t.pfLoading)}</p>`}</div>
+    <label class="lvlab" style="margin-top:14px">${escHtml(t.pfPayment)}</label><div style="display:flex;flex-wrap:wrap;gap:8px">${opt("zahlung","package",t.pfPay_package)}${opt("zahlung","single",t.pfPay_single)}</div>
+    <label class="lvlab" style="margin-top:14px">${escHtml(t.pfNote)}</label><textarea class="lvin" id="pf-notiz" rows="3" maxlength="300" style="resize:none" placeholder="${escHtml(t.pfNotePh)}">${escHtml(n.notiz)}</textarea>
+    <button class="bigcheck" id="pf-save" style="margin-top:20px"><span class="bx"></span><span>${escHtml(f?t.pfSave:t.pfCreate)}</span></button>
+    <p class="lverr" id="pf-nmsg"></p>`;
+  if(f && pfRolle==="loeschen") h+=`<button class="cgstop" data-pfloesch="1" style="margin-top:24px;display:block">${escHtml(t.pfDelete)}</button>`;
+  box.innerHTML=h; pfDupZeigen();
+  if(!PFAERZTE){ const wer=me()&&me().id; sbGet("rpc/pfall_aerzte").then(r=>{ if(!me()||me().id!==wer) return; PFAERZTE=(r||[]).map(x=>x.name); if(here()==="s-pfneu"){ pfFormLesen(); zeichnePfNeu(); } }).catch(()=>{ if(!me()||me().id!==wer) return; PFAERZTE=[]; if(here()==="s-pfneu"){ pfFormLesen(); zeichnePfNeu(); } }); }
+}
+function pfAltVon(f){ return {name:f.name, geraet:f.geraet||null, zahnarzt:f.zahnarzt||null, zahlung:f.zahlung||null, notiz:f.notiz||null}; }
+/* Bruno 13a 9b: Jemand anderes hat waehrenddessen gespeichert. Was ich nicht angefasst habe, kommt vom Server,
+   was ich geaendert habe, bleibt stehen. Danach reicht ein zweites "Save". */
+function pfFormAbgleichen(){
+  const f=pfFall(); if(!f || !pfNeu.alt) return; pfFormLesen();
+  const norm=v=>((v==null?"":String(v)).trim());
+  for(const k of ["name","geraet","zahnarzt","zahlung","notiz"]){ if(norm(pfNeu[k])===norm(pfNeu.alt[k])) pfNeu[k]=f[k]||""; }
+  pfNeu.alt=pfAltVon(f); zeichnePfNeu();
+}
+function pfFormLesen(){ const nm=$("#pf-name"), ge=$("#pf-geraet"), no=$("#pf-notiz");
+  if(nm) pfNeu.name=nm.value; if(ge) pfNeu.geraet=ge.value; if(no) pfNeu.notiz=no.value; }
+function pfDupZeigen(){   /* Hilde: gleiche Namen zeigen (Wayan, Made, Kadek ...) */
+  const t=L(), box=$("#pf-dup"); if(!box) return; const q=(pfNeu.name||"").trim().toLowerCase();
+  if(pfBearbeiten || q.length<3 || !PFL){ box.innerHTML=""; return; }
+  const d=PFL.filter(f=>f.name.toLowerCase().includes(q)).slice(0,4);
+  box.innerHTML = d.length ? `<p class="sub" style="margin:8px 0 4px">${escHtml(t.pfDupQ)}</p>`+d.map(pfZeile).join("") : "";
+}
+async function pfSpeichern(){
+  const t=L(), m=$("#pf-nmsg"); pfFormLesen(); const n=pfNeu;
+  if((n.name||"").trim().length<2){ if(m){ m.className="lverr bad"; m.textContent=t.pfErrName; } return; }
+  const nm=$("#pf-name"); if(!nm) return;
+  if(pfBearbeiten){
+    const ok=await pfAufruf("rpc/pfall_aendern", {p_id:pfId, p_name:n.name, p_geraet:n.geraet||null, p_zahnarzt:n.zahnarzt||null, p_zahlung:n.zahlung||null, p_notiz:n.notiz||null, p_alt:n.alt||null});
+    if(!ok) return; pfBearbeiten=null; pfNeu={}; await pfNachLaden(); pfZurueckZurAkte(); return;
+  }
+  /* Bruno 13a 8c: Kennung lebt im Formular-Zustand, nicht am Eingabefeld (das wird bei jeder Auswahl neu gezeichnet).
+     Gleiche Kennung bis gespeichert: Doppel-Tipp und verlorene Antwort zaehlen einmal, auch wenn danach etwas ergaenzt wird. */
+  if(!pfNeu.id) pfNeu.id=neueKennung();
+  const id=pfNeu.id;
+  const ok=await pfAufruf("rpc/pfall_anlegen", {p_id:id, p_art:n.art, p_name:n.name, p_geraet:n.geraet||null, p_zahnarzt:n.zahnarzt||null, p_zahlung:n.zahlung||null, p_notiz:n.notiz||null});
+  if(!ok) return;
+  pfNeu={}; pfArt=n.art; pfId=id; await pfNachLaden(); pfZurueckZurAkte();
+}
+function pfZurueckZurAkte(){   /* Formular nie im Verlauf lassen: Zurueck von der Karte fuehrt zur Liste */
+  const i=NAV.lastIndexOf("s-pfakte"); if(i>=0) NAV.length=i; go("s-pfakte", false);
+  if(NAV[NAV.length-1]!=="s-pfall"){ const j=NAV.lastIndexOf("s-pfall"); if(j>=0) NAV.length=j+1; else NAV.push("s-pfall"); }
+}
+async function pfLoeschen(){
+  const t=L(); try{ if(!confirm(t.pfDeleteAsk)) return; }catch(e){ return; }
+  const ok=await pfAufruf("rpc/pfall_loeschen", {p_id:pfId}); if(!ok) return;
+  pfBearbeiten=null; pfNeu={}; pfId=null; try{ await pfLaden(); }catch(e){} { const i=NAV.lastIndexOf("s-pfall"); if(i>=0) NAV.length=i; } go("s-pfall", false);
 }
 
 /* ================= 156 Zwischenfaelle (Nina 16.11.2026) =================
@@ -10163,6 +10460,20 @@ async function ladeNeuigkeiten(){
    Brief wird genannt, nicht verschwiegen. Eine Meldung zaehlt im Jahr ihres
    Beginns (Migration 126). */
 let krankJahr=null;
+/* 14.12.2026 (Nina): auch aus "Leave and sick today" heraus genutzt, darum eigene Funktion. */
+function krankZeile(r, t, baliTag){
+    const brief = r.krankschein_pfad
+      ? `<button class="pinrst" data-cert-view="${escHtml(r.krankschein_pfad)}" data-cert-typ="${escHtml(r.krankschein_typ||"")}" style="margin-top:6px">&#128196; ${t.lvCertView}</button>`
+      : r.krankschein_geloescht ? `<small style="display:block">${t.lvKrankDeleted}</small>`
+      : `<small class="warn" style="display:block">${t.lvCertNone}</small>`;
+    const gesehen = r.cert_seen ? `<small style="display:block">${t.lvKrankSeenBy} ${escHtml(r.cert_seen_by||"?")}${r.cert_seen_at?" \u00b7 "+datumKurz(baliTag(r.cert_seen_at)):""}</small>` : "";
+    const noted = r.decided_by ? `<small style="display:block">${t.lvKrankNotedBy} ${escHtml(r.decided_by)}${r.decided_at?" \u00b7 "+datumKurz(baliTag(r.decided_at)):""}</small>` : "";
+    const notiz = r.decided_note ? `<small style="display:block">${escHtml(r.decided_note)}</small>` : "";
+    const stand = r.status==="approved" ? t.lvNoted : (t["st_"+r.status]||r.status);
+    return `<div class="lvitem" style="flex-wrap:wrap;margin-left:10px">
+      <div class="d"><small style="display:block"><b>${datumKurz(r.from_day)}${r.to_day!==r.from_day?" \u2013 "+datumKurz(r.to_day):""}</b> &middot; ${Number(r.days)} ${Number(r.days)===1?t.lvDay:t.lvDays}</small>
+        ${gesehen}${noted}${notiz}${brief}</div>
+      <span class="lvst ${escHtml(r.status)}">${stand}</span></div>`; }
 async function ladeKrank(){
   const kasten=$("#lv-krank"); if(!kasten || !istLeitung()) return;
   const t=L(); let liste=[];
@@ -10186,19 +10497,7 @@ async function ladeKrank(){
     g.rows.push(r); g.n++; g.tage+=Number(r.days)||0;
   }
   gruppen.sort((a,b)=>b.tage-a.tage || String(a.name).localeCompare(String(b.name)));
-  const zeile = r => {
-    const brief = r.krankschein_pfad
-      ? `<button class="pinrst" data-cert-view="${escHtml(r.krankschein_pfad)}" data-cert-typ="${escHtml(r.krankschein_typ||"")}" style="margin-top:6px">&#128196; ${t.lvCertView}</button>`
-      : r.krankschein_geloescht ? `<small style="display:block">${t.lvKrankDeleted}</small>`
-      : `<small class="warn" style="display:block">${t.lvCertNone}</small>`;
-    const gesehen = r.cert_seen ? `<small style="display:block">${t.lvKrankSeenBy} ${escHtml(r.cert_seen_by||"?")}${r.cert_seen_at?" \u00b7 "+datumKurz(baliTag(r.cert_seen_at)):""}</small>` : "";
-    const noted = r.decided_by ? `<small style="display:block">${t.lvKrankNotedBy} ${escHtml(r.decided_by)}${r.decided_at?" \u00b7 "+datumKurz(baliTag(r.decided_at)):""}</small>` : "";
-    const notiz = r.decided_note ? `<small style="display:block">${escHtml(r.decided_note)}</small>` : "";
-    const stand = r.status==="approved" ? t.lvNoted : (t["st_"+r.status]||r.status);
-    return `<div class="lvitem" style="flex-wrap:wrap;margin-left:10px">
-      <div class="d"><small style="display:block"><b>${datumKurz(r.from_day)}${r.to_day!==r.from_day?" \u2013 "+datumKurz(r.to_day):""}</b> &middot; ${Number(r.days)} ${Number(r.days)===1?t.lvDay:t.lvDays}</small>
-        ${gesehen}${noted}${notiz}${brief}</div>
-      <span class="lvst ${escHtml(r.status)}">${stand}</span></div>`; };
+  const zeile = r => krankZeile(r, t, baliTag);
   const summe = g => `${g.n} ${g.n===1?t.lvKrankReport:t.lvKrankReports} \u00b7 ${+g.tage.toFixed(1)} ${t.lvKrankSickDays}`;
   kasten.innerHTML = gruppen.length ? gruppen.map(g=>`<div class="lvitem"><div class="d"><b>${escHtml(g.name)}</b>
       <small style="display:block">${summe(g)}${g.dept?" &middot; "+escHtml(g.dept):""}</small></div>
@@ -11513,7 +11812,9 @@ function sitzungZuruecksetzen(){
        for(const k of ["#lv-free","#lv-sub","#lv-year"]){ const e=$(k); if(e) e.textContent=""; }
        const ll=$("#lv-list"); if(ll) ll.innerHTML=""; const rg=$("#lv-ring"); if(rg) rg.style.strokeDashoffset="207.3"; }catch(e){}
   try{ invLeeren(); }catch(e){}   /* 177: Inventur nie fuer die naechste Person */
-  try{ bsLeeren(); }catch(e){}   /* 207, Bruno 12b S1: Bestell-Formular und Listen nie fuer die naechste Person */
+  try{ bsLeeren(); }catch(e){}
+  try{ pfLeeren(); }catch(e){}
+  try{ awKrankListe=null; awKrankJahr=null; const al=$("#aw-list"); if(al) al.innerHTML=""; }catch(e){}   /* Krankmeldungen nie fuer die naechste Person */   /* 208 (Elke): keine Patientenfaelle fuer die naechste Person */   /* 207, Bruno 12b S1: Bestell-Formular und Listen nie fuer die naechste Person */
   try{ cgLeeren(); }catch(e){}   /* 181: Challenge-Stand nie fuer die naechste Person */
   /* 154 (Elke): Uebergabe-Notizen und halb getippter Entwurf gehen nicht an die naechste Person. */
   try{ hoLauf++; hoSendet=false; const hs=$("#ho-send"); if(hs) hs.disabled=false;   /* Bruno N1 */
@@ -12139,6 +12440,7 @@ function go(id, push){
   if(id!=="s-dpedit"){ const sh=$("#dp-sheet"); if(sh) sh.hidden=true; dpPinsel=null; }
   if(id==="s-attmonth"){ amMonat=null; ladeAnwesenheitMonat().catch(()=>{}); }
   if(id==="s-away"){ ladeAbwesend(true).catch(()=>{}); }
+  if(id!=="s-away"){ awKrankListe=null; awKrankJahr=null; }   /* Bruno K4: Krankmeldungen nur solange der Bildschirm offen ist */
   if(id==="s-report"){ zeichneTagesbericht().catch(()=>{}); }
   if(id==="s-reports"){ ladeTagesberichte("#tb-list2", 14).catch(()=>{}); }
   if(id==="s-clock"){ ladeSchicht().catch(()=>{});
@@ -12148,7 +12450,7 @@ function go(id, push){
   if(id==="s-bdayedit"){ ladeGeburtstagEdit().catch(()=>{}); }
   if(id==="s-attend"){ attTag=heuteISO(); ladeAnwesenheit().catch(()=>{}); }
   if(id==="s-clock") stempelHolen().catch(()=>{});   /* Bruno 03a: eigenes Handy, ohne PIN geoeffnet */
-  if(id==="s-brief"){ zeigeStartLeiste(); stempelHolen().catch(()=>{}); wegHolen().catch(()=>{}); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeBestellung().catch(()=>{}); zeigeJubilaeum().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
+  if(id==="s-brief"){ zeigeStartLeiste(); stempelHolen().catch(()=>{}); wegHolen().catch(()=>{}); fuelleCockpit().catch(()=>{}); ladeSchicht().catch(()=>{}); ladeMeineAufgaben().catch(()=>{}); zaehleAufgaben().catch(()=>{}); zeigeNeueAufgabe().catch(()=>{}); zeigeChats().catch(()=>{}); zeigeNotiz().catch(()=>{}); zeigeZwischenfall().catch(()=>{}); zeigeBestellung().catch(()=>{}); zeigePfall().catch(()=>{}); zeigeJubilaeum().catch(()=>{}); zeigeNeuigkeiten().catch(()=>{}); zeigeAnkuendigungen().catch(()=>{}); zeigeBericht().catch(()=>{}); zeigeTagescheck().catch(()=>{}); zeigeWareneingang().catch(()=>{}); zeigeInventur().catch(()=>{}); zeigeChallenge().catch(()=>{}); }
   if(id==="s-tasknew"){ zeichneAufgabeNeu(); }
   if(id==="s-belege"){ ladeBelege().catch(()=>{}); }
   if(id==="s-belegneu"){ zeichneBelegNeu(); }
@@ -12160,6 +12462,9 @@ function go(id, push){
   if(id==="s-ankalle"){ zeichneAnkAlle(); zeigeAnkuendigungen().catch(()=>{}); }
   if(id==="s-zfneu"){ zeichneZfNeu(); }
   if(id==="s-bestell"){ zeichneBsNeu(); }
+  if(id==="s-pfall"){ const ps=$("#pf-such"); if(ps) ps.placeholder=L().pfSearchPh; ladePf().catch(()=>{}); }
+  if(id==="s-pfakte"){ zeichnePfAkte(); }
+  if(id==="s-pfneu"){ zeichnePfNeu(); }
   if(id==="s-bestliste"){ bsOffenId=null; ladeBsListe().catch(()=>{}); }
   if(id==="s-team"){ zeichneTeam().catch(()=>{}); }
   if(id==="s-jahre"){ JB=null; jbOffen=null; ladeJahre().catch(()=>{}); }
@@ -12208,6 +12513,8 @@ document.addEventListener("change",e=>{
 });
 /* Live-Suche in der Artikel-Liste beim Wareneingang. */
 document.addEventListener("input",e=>{
+  if(e.target && e.target.id==="pf-such"){ zeichnePfListe(); }
+  if(e.target && e.target.id==="pf-name"){ pfNeu.name=e.target.value; pfDupZeigen(); }
   if(e.target && e.target.id==="bs-such"){ clearTimeout(bsSuchTimer); bsSuchTimer=setTimeout(()=>{ bsSuchen().catch(()=>{}); }, 300); }
   if(e.target && e.target.id==="we-search"){ renderWeList(e.target.value); }
   if(e.target && e.target.id==="hi-such"){ zeichneHilfe(); }
@@ -12352,7 +12659,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#mode")){ if(NUR_DUNKEL) return;
     setMode(document.documentElement.getAttribute("data-mode")==="dark"?"light":"dark");return}
   const l=e.target.closest("[data-lang]");
-  if(l){S.lang=l.dataset.lang;save();tr(); try{ if(here()==="s-bestell") zeichneBsNeu(); else if(here()==="s-bestliste") ladeBsListe().catch(()=>{}); }catch(_){} return}
+  if(l){S.lang=l.dataset.lang;save();tr(); try{ if(here()==="s-bestell") zeichneBsNeu(); else if(here()==="s-bestliste") ladeBsListe().catch(()=>{}); else if(here()==="s-pfall"){ const ps=$("#pf-such"); if(ps) ps.placeholder=L().pfSearchPh; zeichnePfListe(); } else if(here()==="s-pfakte") zeichnePfAkte(); else if(here()==="s-pfneu"){ pfFormLesen(); zeichnePfNeu(); } }catch(_){} return}
   if(e.target.closest("#sharedtoggle")){ geteiltUmschalten(); return }
   if(e.target.closest("#entw-login")){ entwPin(false).catch(()=>{}); return }
   if(e.target.closest("#entw-neu")){ entwPin(true).catch(()=>{}); return }
@@ -12468,7 +12775,28 @@ document.addEventListener("click",e=>{
   const hos=e.target.closest("[data-hoseen]"); if(hos){ uebergabeGesehen(hos.dataset.hoseen, hos); return; }
   const zfa=e.target.closest("[data-zfart]"); if(zfa){ zfArtWaehlen(zfa.dataset.zfart); return; }
   if(e.target.closest("#zf-save")){ zfSenden(); return; }
+  { const a=e.target.closest("[data-awkrank]"); if(a && !e.target.closest("[data-cert-view]")){ awKrankZeigen(a.dataset.awkrank).catch(()=>{}); return; } }
   if(e.target.closest("#bs-save")){ bsSenden(); return; }
+  { const a=e.target.closest("[data-pfart]"); if(a){ pfArt=a.dataset.pfart; zeichnePfListe(); return; } }
+  { const a=e.target.closest("[data-pfzeig]"); if(a){ pfId=a.dataset.pfzeig; pfOffenZeile=null; pfSchliessenAuf=false; pfUndo=null; pfBearbeiten=null; pfNeu={}; go("s-pfakte"); return; } }
+  if(e.target.closest("#pf-neu-btn")){ pfBearbeiten=null; pfNeu={}; const nm=$("#pf-name"); if(nm) delete nm.dataset.pfid; go("s-pfneu"); return; }
+  if(e.target.closest("[data-pfedit]")){ pfBearbeiten=true; pfNeu={}; go("s-pfneu"); return; }
+  if(e.target.closest("[data-pfretry]")){ if(here()==="s-pfakte") pfNachLaden().catch(()=>{}); else ladePf().catch(()=>{}); return; }
+  { const a=e.target.closest("[data-pfdone]"); if(a){ pfHaken(a.dataset.pfdone).catch(()=>{}); return; } }
+  { const a=e.target.closest("[data-pfdatum]"); if(a){ const d=(($("#pf-datum")||{}).value||""); pfHaken(a.dataset.pfdatum, d).catch(()=>{}); return; } }
+  { const a=e.target.closest("[data-pfweg]"); if(a){ try{ if(!confirm(L().pfRemoveTick+": "+pfLabel(a.dataset.pfweg)+"?")) return; }catch(_){ return; } pfHakenWeg(a.dataset.pfweg).catch(()=>{}); return; } }
+  if(e.target.closest("[data-pfundo]")){ const u=pfUndo; if(u) pfHakenWeg(u.schritt).catch(()=>{}); return; }
+  if(e.target.closest("#pf-datum")) return;
+  { const a=e.target.closest("[data-pfstep]"); if(a){ const f=pfFall(), s=a.dataset.pfstep; if(!f || Date.now()<pfSperreBis) return;
+      if((f.schritte||{})[s]){ pfOffenZeile = pfOffenZeile===s ? null : s; zeichnePfAkte(); } else pfHaken(s).catch(()=>{}); return; } }
+  if(e.target.closest("[data-pfendauf]")){ pfSchliessenAuf=true; zeichnePfAkte(); return; }
+  if(e.target.closest("[data-pfendab]")){ pfSchliessenAuf=false; zeichnePfAkte(); return; }
+  { const a=e.target.closest("[data-pfend]"); if(a){ pfSchluss(a.dataset.pfend).catch(()=>{}); return; } }
+  if(e.target.closest("[data-pfreopen]")){ pfSchluss(null).catch(()=>{}); return; }
+  { const a=e.target.closest("[data-pfneuart]"); if(a){ pfFormLesen(); pfNeu.art=a.dataset.pfneuart; pfNeu.geraet=""; zeichnePfNeu(); return; } }
+  { const a=e.target.closest("[data-pfopt]"); if(a){ pfFormLesen(); const k=a.dataset.pfopt, v=a.dataset.pfval; pfNeu[k] = pfNeu[k]===v ? "" : v; zeichnePfNeu(); return; } }
+  if(e.target.closest("#pf-save")){ pfSpeichern().catch(()=>{}); return; }
+  if(e.target.closest("[data-pfloesch]")){ pfLoeschen().catch(()=>{}); return; }
   { const a=e.target.closest("[data-bsart]"); if(a){ bsArtikelWaehlen(a); return; } }
   if(e.target.closest("[data-bsweg]")){ bsWahl=null; const s=$("#bs-such"); if(s){ s.value=""; s.focus(); } bsWahlZeigen(); return; }
   { const a=e.target.closest("[data-bsst]"); if(a){ bsStatus(a.dataset.bsid, a.dataset.bsst); return; } }
