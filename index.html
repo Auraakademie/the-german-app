@@ -1700,6 +1700,9 @@
       <h1 data-t="awH"></h1>
       <p class="sub" id="aw-datum"></p>
       <div id="aw-list" style="margin-top:10px"></div>
+      <!-- Nina 16.12.2026: wer ist die naechsten zwei Wochen weg, von wann bis wann -->
+      <p class="eyebrow" data-t="awNext" style="margin-top:22px"></p>
+      <div id="aw-next"></div>
       <button class="pinrst" data-go="s-leave" data-lvsecgo="sick" data-t="awAll" style="margin-top:14px"></button>
     </section>
 
@@ -2578,7 +2581,7 @@ const T={
   tkTileT:"Tasks", tkTileS:"done and open today",
   ckPresent:"Present today", ckStuck:"Not done", ckBday:"Birthday this week", ckRev:"Today's revenue", ckRevMonth:"This month's revenue",
   ckRoster:"On duty today", ckAway:"Leave / sick today",
-  awH:"Leave and sick today", awNone:"Nobody is on leave or sick today.", awRoster:"roster", awApp:"reported in the app", awSick:"Sick", awLeave:"Leave", awReq:"requested, not yet approved", awOffline:"No connection. Try again when you are online.",
+  awH:"Leave and sick today", awNone:"Nobody is on leave or sick today.", awRoster:"roster", awApp:"reported in the app", awSick:"Sick", awLeave:"Leave", awReq:"requested, not yet approved", awOffline:"No connection. Try again when you are online.", awNext:"Next 14 days", awNextNone:"Nobody has leave in the next 14 days.",
   shToday:"Your shift today", shMor:"Morning", shDay:"Day", shEve:"Evening", shLeave:"Leave", shSick:"Sick", shSwitch:"Switch", shOff:"Day off",
   rsH:"Roster", rsTileS:"Who works when, this week and next", rsToday:"This week", rsOff:"off", rsNone:"No roster for this week yet. Hendra will publish it soon.",
   rsImpBad:"The app could not read the roster file", rsImpOld:"A month is not in the app yet", rsImpWarn:"Please check the roster file", rsImpOk:"The app read the roster file", rsImpNone:"no shifts read",
@@ -2862,7 +2865,7 @@ const T={
   lvNoWork:"These days are off in the roster. If that is wrong, Hendra must fix the roster. Then try again tomorrow.",
   lvBadRange:"The end is before the start.",
   lvOffline:"No connection. Try again when you are online.",
-  lvUsed:"used", lvPlanned:"requested",
+  lvUsed:"used", lvPlanned:"requested", lvWorkYear:"Work year", lvCalYear:"Calendar year", lvNoStart:"no start date yet", lvNoneYear:"No leave in this work year.",
   lvNoted:"Approved", lvUndo:"Cancel",
   lvCertH:"Doctor's letter (optional)", lvCertAdd:"Add photo or PDF", lvCertOk:"Attached:", lvCertBig:"The file is too big (max 10 MB).",
   lvCertHint:"Only you, Hendra, Nina and Michael can see this letter. It is deleted automatically 60 days after your last sick day. Hendra only needs the doctor's name, the date and the number of days, you may cover the rest.",
@@ -3108,7 +3111,7 @@ const T={
   tkTileT:"Tugas", tkTileS:"selesai dan terbuka hari ini",
   ckPresent:"Hadir hari ini", ckStuck:"Belum selesai", ckBday:"Ulang tahun minggu ini", ckRev:"Omzet hari ini", ckRevMonth:"Omzet bulan ini",
   ckRoster:"Bertugas hari ini", ckAway:"Cuti / sakit hari ini",
-  awH:"Cuti dan sakit hari ini", awNone:"Tidak ada yang cuti atau sakit hari ini.", awRoster:"jadwal", awApp:"dilaporkan di aplikasi", awSick:"Sakit", awLeave:"Cuti", awReq:"diajukan, belum disetujui", awOffline:"Tidak ada koneksi. Coba lagi saat online.",
+  awH:"Cuti dan sakit hari ini", awNone:"Tidak ada yang cuti atau sakit hari ini.", awRoster:"jadwal", awApp:"dilaporkan di aplikasi", awSick:"Sakit", awLeave:"Cuti", awReq:"diajukan, belum disetujui", awOffline:"Tidak ada koneksi. Coba lagi saat online.", awNext:"14 hari ke depan", awNextNone:"Tidak ada yang cuti dalam 14 hari ke depan.",
   shToday:"Shift kamu hari ini", shMor:"Pagi", shDay:"Siang", shEve:"Sore", shLeave:"Cuti", shSick:"Sakit", shSwitch:"Tukar", shOff:"Libur",
   rsH:"Jadwal kerja", rsTileS:"Siapa bertugas kapan, minggu ini dan depan", rsToday:"Minggu ini", rsOff:"libur", rsNone:"Belum ada jadwal untuk minggu ini. Hendra akan segera menerbitkannya.",
   rsImpBad:"Aplikasi tidak bisa membaca file jadwal", rsImpOld:"Ada bulan yang belum masuk ke aplikasi", rsImpWarn:"Mohon periksa file jadwal", rsImpOk:"File jadwal terbaca", rsImpNone:"tidak ada shift yang terbaca",
@@ -3392,7 +3395,7 @@ const T={
   lvNoWork:"Hari-hari ini libur menurut jadwal kerja. Jika itu salah, Hendra perlu memperbaiki jadwal kerja. Lalu coba lagi besok.",
   lvBadRange:"Tanggal selesai sebelum tanggal mulai.",
   lvOffline:"Tidak ada koneksi. Coba lagi saat online.",
-  lvUsed:"terpakai", lvPlanned:"diajukan",
+  lvUsed:"terpakai", lvPlanned:"diajukan", lvWorkYear:"Tahun kerja", lvCalYear:"Tahun kalender", lvNoStart:"tanggal mulai belum ada", lvNoneYear:"Tidak ada cuti di tahun kerja ini.",
   lvNoted:"Disetujui", lvUndo:"Batalkan",
   lvCertH:"Surat dokter (opsional)", lvCertAdd:"Tambah foto atau PDF", lvCertOk:"Terlampir:", lvCertBig:"File terlalu besar (maks 10 MB).",
   lvCertHint:"Surat ini hanya bisa dilihat oleh kamu, Hendra, Nina dan Michael. Surat dihapus otomatis 60 hari setelah hari sakit terakhir. Hendra hanya perlu nama dokter, tanggal dan jumlah hari, bagian lain boleh ditutup.",
@@ -3688,7 +3691,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-13a";
+const APP_VERSION = "2026-12-17a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -4528,8 +4531,24 @@ async function awKrankZeigen(id){
     box.dataset.ok="1";
   }catch(e){ if(me() && me().id===wer) box.innerHTML=`<p class="lverr" style="margin-left:10px">${t.awOffline}</p>`; }
 }
+/* Nina 16.12.2026: "Leave and sick today" zeigt auch die naechsten 14 Tage, je Antrag eine Zeile mit von-bis.
+   Quelle: Antraege (genehmigt oder beantragt), wie die Tagesliste. Zurueckgezogene/abgelehnte nie. */
+async function ladeAbwesendNaechste(){
+  const box=$("#aw-next"); if(!box) return; const t=L(), wer=me()&&me().id;
+  const heute=heuteISO(), bis=new Date(new Date(heute+"T12:00:00").getTime()+13*864e5).toISOString().slice(0,10);
+  let rows;
+  try{ rows = await mitZeitlimit(sbGet("leave_request?select=person_id,kind,from_day,to_day,status&from_day=lte."+bis+"&to_day=gte."+heute+"&order=from_day.asc"), 15000); }
+  catch(e){ if(me()&&me().id===wer) box.innerHTML=`<p class="lverr">${escHtml(t.awOffline)}</p>`; return; }
+  if(!(me()&&me().id===wer)) return;
+  const z=(rows||[]).filter(r=>r.status==="approved"||r.status==="requested").map(r=>({...r, pp:PEOPLE.find(x=>x.id===r.person_id)})).filter(r=>r.pp);
+  box.innerHTML = z.length ? z.map(r=>`<div class="lvitem"><div class="d"><b>${escHtml(r.pp.n)}</b>
+      <small>${datumKurz(r.from_day)}${r.to_day!==r.from_day?" \u2013 "+datumKurz(r.to_day):""} \u00b7 ${escHtml(artText(r.kind))}${r.status==="requested"?" \u00b7 "+escHtml(t.awReq):""}</small></div>
+      <span class="lvst ${r.status==="requested"?"requested":""}">${r.kind==="sick"?t.awSick:t.awLeave}</span></div>`).join("")
+    : `<p class="lverr">${escHtml(t.awNextNone)}</p>`;
+}
 async function ladeAbwesend(bildschirm){
-  awKrankListe=null;   /* frisch beim Oeffnen, nie fuer die naechste Person */
+  awKrankListe=null;
+  if(bildschirm) ladeAbwesendNaechste().catch(()=>{});   /* frisch beim Oeffnen, nie fuer die naechste Person */
   const t=L(); const heute=heuteISO();
   const kachel=$("#kpi-away"), box=$("#aw-list"), dat=$("#aw-datum");
   if(dat) dat.textContent = tagText(heute,{weekday:"long",day:"numeric",month:"long"});
@@ -10539,7 +10558,7 @@ async function ladeTeamUrlaub(){
      Antragsliste aus, soll die Team-Uebersicht trotzdem stehen. Vorher riss
      ein Fehler in leave_request die ganze Ansicht mit. */
   const [rA, rB] = await Promise.allSettled([
-    sbGet("app_leave_all?select=*&year=eq."+heuteISO().slice(0,4)),   /* 175: nur das laufende Jahr, sonst doppelte Zeilen ab 2027 */
+    sbGet("app_leave_all?select=*&aktuell=is.true"),   /* 209: das laufende Urlaubsjahr je Person (ab Startdatum), eine Zeile je Person */
     sbGet("leave_request?select=person_id,kind,from_day,to_day,days,status&order=from_day")
   ]);
 
@@ -10570,7 +10589,7 @@ async function ladeTeamUrlaub(){
   const t=L();
   kasten.innerHTML = `<p class="eyebrow">${t.lvTeam}</p>` + alle.map(r=>`
     <div class="lvitem">
-      <div class="d"><b>${escHtml(r.name)}</b>
+      <div class="d" data-lvperson="${escHtml(r.person_id)}" style="cursor:pointer"><b>${escHtml(r.name)}</b> <span class="chev" aria-hidden="true">&rsaquo;</span>
         <small>${Number(r.genommen)} ${t.lvUsed}
           &middot; ${Number(r.frei)} ${t.lvLeft2}
           ${Number(r.beantragt)?" &middot; "+Number(r.beantragt)+" "+t.lvPlanned:""}</small></div>
@@ -10580,7 +10599,7 @@ async function ladeTeamUrlaub(){
         return `<button class="pinrst ${PINGEZEIGT[r.person_id]?"pinneu":""}" data-pin="${r.person_id}"
               title="${t.pinReset}">${PINGEZEIGT[r.person_id]||t.pinReset}</button>`; })()}
       <span class="lvst ${Number(r.frei)<=2?"requested":""}">${Number(r.frei)}</span>
-    </div>`).join("");
+    </div><div data-lvdetail="${escHtml(r.person_id)}" hidden></div>`).join("");
   return alle;
 }
 
@@ -10723,9 +10742,9 @@ async function blattHolen(){
       return /[",;\n]/.test(str) ? '"'+str.replace(/"/g,'""')+'"' : str;
     };
     const zeilen = [];
-    zeilen.push(["Employee","Role","Department","Year","Entitlement",
-                 "Holiday taken","Remaining"].map(q).join(";"));
-    alle.forEach(r=>zeilen.push([r.name, r.role_en, r.department, r.year, r.days_total,
+    zeilen.push(["Employee","Role","Department","Leave year from","Leave year until","Entitlement",
+                 "Holiday taken","Remaining"].map(q).join(";"));   /* 209: Urlaubsjahr ab Startdatum, darum von/bis statt Jahr */
+    alle.forEach(r=>zeilen.push([r.name, r.role_en, r.department, r.von||r.year, r.bis||"", r.days_total,
       r.genommen, r.frei].map(q).join(";")));
 
     zeilen.push("");
@@ -10821,6 +10840,23 @@ async function entscheide(id, ja){
   }
 }
 
+/* Nina 16.12.2026: Namen antippen -> alle Tage im Arbeitsjahr (ab persoenlichem Startdatum, 209). Daten aus dem
+   schon geladenen Blatt (LVBLATT), kein weiterer Aufruf. Ohne Startdatum: Kalenderjahr, das steht dabei. */
+function lvPersonZeigen(id){
+  const box=document.querySelector(`[data-lvdetail="${CSS.escape(id)}"]`); if(!box) return;
+  if(!box.hidden){ box.hidden=true; return; }
+  const t=L(), r=(LVBLATT&&LVBLATT.alle||[]).find(x=>x.person_id===id); if(!r) return;
+  const jahr = d => d ? new Date(d+"T12:00:00").toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
+  const kopf = r.mit_start ? t.lvWorkYear+" "+jahr(r.von)+" \u2013 "+jahr(r.bis) : t.lvCalYear+" "+r.year+" \u00b7 "+t.lvNoStart;
+  if(LVBLATT.vollstaendig===false){ box.hidden=false; box.innerHTML=`<p class="sub" style="margin:4px 0 6px 10px">${escHtml(kopf)}</p><p class="lverr bad" style="margin-left:10px">${escHtml(t.lvTabFail)}</p>`; return; }   /* Bruno 17a */
+  const z=(LVBLATT.antraege||[]).filter(a=>a.person_id===id && (a.status==="approved"||a.status==="requested") && (!r.von || (a.from_day>=r.von && a.from_day<=r.bis)))
+          .sort((a,b)=>a.from_day<b.from_day?-1:1);
+  box.hidden=false;
+  box.innerHTML=`<p class="sub" style="margin:4px 0 6px 10px">${escHtml(kopf)}</p>`+(z.length ? z.map(a=>`<div class="lvitem" style="margin-left:10px">
+      <div class="d"><small style="display:block"><b>${datumKurz(a.from_day)}${a.to_day!==a.from_day?" \u2013 "+datumKurz(a.to_day):""}</b> \u00b7 ${Number(a.days)} ${Number(a.days)===1?t.lvDay:t.lvDays} \u00b7 ${escHtml(artText(a.kind))}</small></div>
+      <span class="lvst ${escHtml(a.status)}">${a.status==="approved"?t.lvNoted:(t["st_"+a.status]||a.status)}</span></div>`).join("")
+    : `<p class="lverr" style="margin-left:10px">${escHtml(t.lvNoneYear)}</p>`);
+}
 async function ladeUrlaub(){
   const m=me(); if(!m||!m.id) return;
   /* 175: Ab 2027 gibt es pro Person zwei Jahreszeilen. Angezeigt wird das laufende Bali-Jahr,
@@ -10828,7 +10864,7 @@ async function ladeUrlaub(){
   const staende=await sbGet("app_leave?select=*&person_id=eq."+m.id+"&order=year.asc");
   lvStaende=staende||[];
   const jahr=+heuteISO().slice(0,4);
-  lvStand=lvStaende.find(r=>+r.year===jahr) || lvStaende[0] || null;
+  lvStand=lvStaende.find(r=>r.aktuell) || lvStaende.find(r=>+r.year===jahr) || lvStaende[0] || null;   /* 209: laufendes Urlaubsjahr */
   const liste=await sbGet(
     "leave_request?select=id,kind,from_day,to_day,days,status"
     +"&person_id=eq."+m.id+"&order=from_day.desc&limit=20");
@@ -10840,7 +10876,8 @@ function zeichneUrlaub(liste){
   if(!lvStand) return;
   const frei=Number(lvStand.frei), ganz=Number(lvStand.days_total);
   $("#lv-free").textContent = frei % 1 ? frei.toFixed(1) : frei;
-  $("#lv-year").textContent = lvStand.year;
+  { const mj = d => new Date(d+"T12:00:00").toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",year:"numeric"});
+    $("#lv-year").textContent = (lvStand.von && lvStand.bis) ? mj(lvStand.von)+" \u2013 "+mj(lvStand.bis) : lvStand.year; }
   /* Der Ring zeigt, was NOCH DA ist, nicht was weg ist. Derselbe Gedanke wie
      beim Tagesfortschritt: Die Anzeige soll ermutigen, nicht mahnen. */
   const r=$("#lv-ring"), U=207.3;
@@ -10905,7 +10942,7 @@ async function urlaubRechnen(){
   tg.innerHTML=urlaubTageHtml(t, x.r);
   /* Zu viele Tage werden SOFORT gesagt, nicht erst nach dem Absenden.
      Eine Absage nach dem Absenden fuehlt sich wie eine Abfuhr an. */
-  const stJahr=(lvStaende||[]).find(r=>+r.year===+a.slice(0,4));
+  const stJahr=(lvStaende||[]).find(r=>r.von && r.bis && a>=r.von && a<=r.bis) || (lvStaende||[]).find(r=>!r.von && +r.year===+a.slice(0,4));   /* 209 */
   if(stJahr && n > Number(stJahr.frei)){ msg.className="lverr bad"; msg.textContent=t.lvTooMany; return }
   send.disabled=false;
 }
@@ -11807,6 +11844,7 @@ function sitzungZuruecksetzen(){
   try{ umsatzWeg(); }catch(e){}
   try{ umLeeren(); }catch(e){}   /* 172 (Elke N6): Statistik nie im Speicher fuer die naechste Person */
   /* Bruno 172 R2 M5: Urlaubsstand der Vorperson nie fuer die Naechste (Kachel, Ring, "too many"). */
+  try{ const lt=$("#lv-tabelle"); if(lt) lt.innerHTML=""; LVBLATT=null; }catch(e){}   /* Bruno 17a: Team-Liste und Details nie fuer die naechste Person */
   try{ lvStand=null; lvStaende=[]; const lb=$("#lv-badge"); if(lb) lb.textContent="\u2014";
        /* Bruno 172 R3 M5-Rest: auch Ring, Zahlen und Antragsliste der Vorperson weg (geteiltes Handy ohne Netz). */
        for(const k of ["#lv-free","#lv-sub","#lv-year"]){ const e=$(k); if(e) e.textContent=""; }
@@ -11814,7 +11852,7 @@ function sitzungZuruecksetzen(){
   try{ invLeeren(); }catch(e){}   /* 177: Inventur nie fuer die naechste Person */
   try{ bsLeeren(); }catch(e){}
   try{ pfLeeren(); }catch(e){}
-  try{ awKrankListe=null; awKrankJahr=null; const al=$("#aw-list"); if(al) al.innerHTML=""; }catch(e){}   /* Krankmeldungen nie fuer die naechste Person */   /* 208 (Elke): keine Patientenfaelle fuer die naechste Person */   /* 207, Bruno 12b S1: Bestell-Formular und Listen nie fuer die naechste Person */
+  try{ awKrankListe=null; awKrankJahr=null; const al=$("#aw-list"); if(al) al.innerHTML=""; const an=$("#aw-next"); if(an) an.innerHTML=""; }catch(e){}   /* Krankmeldungen nie fuer die naechste Person */   /* 208 (Elke): keine Patientenfaelle fuer die naechste Person */   /* 207, Bruno 12b S1: Bestell-Formular und Listen nie fuer die naechste Person */
   try{ cgLeeren(); }catch(e){}   /* 181: Challenge-Stand nie fuer die naechste Person */
   /* 154 (Elke): Uebergabe-Notizen und halb getippter Entwurf gehen nicht an die naechste Person. */
   try{ hoLauf++; hoSendet=false; const hs=$("#ho-send"); if(hs) hs.disabled=false;   /* Bruno N1 */
@@ -12775,6 +12813,7 @@ document.addEventListener("click",e=>{
   const hos=e.target.closest("[data-hoseen]"); if(hos){ uebergabeGesehen(hos.dataset.hoseen, hos); return; }
   const zfa=e.target.closest("[data-zfart]"); if(zfa){ zfArtWaehlen(zfa.dataset.zfart); return; }
   if(e.target.closest("#zf-save")){ zfSenden(); return; }
+  { const a=e.target.closest("[data-lvperson]"); if(a){ lvPersonZeigen(a.dataset.lvperson); return; } }
   { const a=e.target.closest("[data-awkrank]"); if(a && !e.target.closest("[data-cert-view]")){ awKrankZeigen(a.dataset.awkrank).catch(()=>{}); return; } }
   if(e.target.closest("#bs-save")){ bsSenden(); return; }
   { const a=e.target.closest("[data-pfart]"); if(a){ pfArt=a.dataset.pfart; zeichnePfListe(); return; } }
