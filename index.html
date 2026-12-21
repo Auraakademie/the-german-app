@@ -474,6 +474,8 @@
      deshalb die Aufmerksamkeitsfarbe der Marke, nicht das Gruen des Fertigen
      und nicht das Rot einer Stoerung. Es ist nichts kaputt, es ist nur dran. */
   /* ---- Urlaub ---- */
+  .lverr:not([hidden])+.bigcheck{margin-top:16px}
+  .lvrow.zwei .dep{flex:1 1 40%}
   .lvrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
   .lvlab{display:block;font-size:13px;color:var(--ink-2);margin:10px 0 6px;
     font-family:"TG Text",system-ui,sans-serif}
@@ -1506,6 +1508,13 @@
       <p class="eyebrow" data-t="lvAsk"></p>
       <div class="glass" style="padding:16px">
         <!-- Nina 03.12.2026: "Religious" weg, nur noch Holiday. Alte Eintraege in der DB bleiben und heissen hier auch Holiday. -->
+        <!-- 211 (Hendra 21.12.2026): unbezahlt frei, z.B. im ersten Arbeitsjahr -->
+        <div class="lvrow" id="lv-kind" role="group">
+          <button class="dep on" data-lvk="holiday" aria-pressed="true" data-t="lvHoliday"></button>
+          <button class="dep" data-lvk="unpaid" aria-pressed="false" data-t="lvUnpaid"></button>
+          <button class="dep" data-lvk="special" aria-pressed="false" data-t="lvSpecial"></button>
+        </div>
+        <p class="lverr" id="lv-kind-hint" hidden style="margin:8px 0 0"></p>
         <label class="lvlab" data-t="lvFrom"></label>
         <input class="lvin" type="date" id="lv-from">
         <label class="lvlab" data-t="lvTo"></label>
@@ -1564,9 +1573,11 @@
           <p class="lverr" data-t="efS" style="margin:8px 0 0;opacity:.8"></p>
           <label class="lvlab" data-t="efWho"></label>
           <select class="lvin" id="ef-who"></select>
-          <div class="lvrow" style="margin-top:12px">
+          <div class="lvrow zwei" style="margin-top:12px">
             <button class="dep on" data-efk="sick" data-t="st_sick"></button>
             <button class="dep" data-efk="holiday" data-t="lvHoliday"></button>
+            <button class="dep" data-efk="unpaid" data-t="lvUnpaid"></button>
+            <button class="dep" data-efk="special" data-t="lvSpecial"></button>
           </div>
           <label class="lvlab" data-t="lvFrom"></label>
           <input class="lvin" type="date" id="ef-from">
@@ -2843,7 +2854,7 @@ const T={
   vgMine:"Not saved: {w}. Please do it again in the app.",
   vgMineUnsure:"Bad internet: not sure if {w} was saved. Please check before you enter it again.",
   vgPhoto:"For {n}: the task was sent, but without the photo. Please tell {n}.",
-  vgGoods:"the delivery", vgReceipt:"the invoice", vgTask:"the task", vgFile:"the file",
+  vgGoods:"the delivery", vgReceipt:"the invoice", vgLeave:"the leave change", vgTask:"the task", vgFile:"the file",
   chCatNone:"— pick one (optional) —", chDocNone:"— no doctor —",
   chCats:{ask_doctor:"Ask the doctor",waiting_doctor:"Waiting for the doctor",waiting_patient:"Waiting for the patient",other:"Other"},
   tkPhoto:"Add photo", tkPhotoWait:"Sending photo…", tkWhoPick:"Loading names…",
@@ -2865,13 +2876,21 @@ const T={
   leadTxt:"You have no checklist. Below you can look up every routine in the clinic, and see how the day is going.",
   lvH:"Your leave", lvLeft:"days left", lvAsk:"Request leave",
   lvAdminT:"Team & PINs", lvAdminS:"team leave and PIN reset",
-  lvHoliday:"Holiday",
+  lvHoliday:"Holiday", lvUnpaid:"Unpaid leave", lvSpecial:"Special leave", lvSpecialHint:"For a wedding, birth or death in the family. Your holiday days stay the same.",
+  efUnpaidHint:"Approved right away. No salary for these days. Do not use this for sick days, or for a wedding, birth or death in the family.",
+  efSpecialHint:"Approved right away. For a wedding, birth or death in the family. No holiday days are used.",
+  lvNextYear:"After this work year", lvDaysLess:"{n} has already used {u} days. Save {t} days anyway?",
+  lvMaybe:"The connection broke. Maybe it was saved. Please check the list before you try again.", lvUnpaidHint:"No salary for these days. Your holiday days stay the same. Sick? Use \u201cReport sick\u201d.",
+  lvFirstYear:"You can take paid holiday from {d}. Before that: unpaid leave, special leave, or swap a shift.", lvTryUnpaid:"You can ask for unpaid leave instead.",
+  lvFirstShort:"first year", lvFirstWarn:"First work year: normally no paid holiday yet.", lvUnpaidN:"unpaid", lvDaysYear:"Total holiday days this year", lvDaysBad:"Please enter a number from 0 to 60. Half days are OK.",
+  lvDaysOld:"Someone else changed this just now. Please check the number again.", lvDaysChange:"Change", lvCancelBtn:"Cancel leave",
+  lvCancelAsk:"Cancel this leave?\n{n}, {d}\n\nTap OK to cancel the leave. {n} gets a notification, if it is turned on.",
   lvFrom:"From", lvTo:"Until", lvSend:"Send request",
   lvMine:"Your requests", lvNone:"No requests yet",
   lvDay:"day", lvDays:"days",
   lvOk:"Sent. Hendra gets your request. Nina or Dr. Michael decide. You see the answer here.",
   lvAskFirst:"First get a yes from Nina or Dr. Michael. Then approve.",
-  lvOwn:"Your own request: Nina or Dr. Michael decide.",
+  lvOwn:"Your own request: Nina or Dr. Michael decide.", lvChefOnly:"Nina or Dr. Michael decide.",
   lvTooMany:"That is more than you have left.",
   lvWorkDays:"Only days with a shift in the roster are counted.",
   lvNoPlan:"Some days have no roster yet. For these days, a full week counts as 5 days.",
@@ -2994,7 +3013,7 @@ const T={
   lvYes:"Approve", lvNo:"Decline",
   lvLeft2:"left", lvDone:"Done.",
   st_requested:"waiting", st_approved:"approved",
-  st_rejected:"not approved", st_cancelled:"withdrawn",
+  st_rejected:"not approved", st_cancelled:"cancelled",
   stateOk:"All saved", stateWaiting:"Saved on this phone", stateLocal:"Saved on this phone",
   pinCheck:"Checking\u2026",pinObvious:"Please choose a different PIN. Not 123456, not six times the same digit.",
   pinSix:"Your PIN needs exactly 6 digits.",
@@ -3375,7 +3394,7 @@ const T={
   vgMine:"Tidak tersimpan: {w}. Mohon ulangi di aplikasi.",
   vgMineUnsure:"Internet buruk: belum pasti apakah {w} sudah tersimpan. Mohon periksa dulu sebelum mengisi lagi.",
   vgPhoto:"Untuk {n}: tugas sudah terkirim, tetapi tanpa foto. Mohon beri tahu {n}.",
-  vgGoods:"catatan barang masuk", vgReceipt:"faktur", vgTask:"tugas", vgFile:"file",
+  vgGoods:"catatan barang masuk", vgReceipt:"faktur", vgLeave:"perubahan cuti", vgTask:"tugas", vgFile:"file",
   chCatNone:"— pilih (opsional) —", chDocNone:"— tanpa dokter —",
   chCats:{ask_doctor:"Tanya dokter",waiting_doctor:"Menunggu dokter",waiting_patient:"Menunggu pasien",other:"Lainnya"},
   tkPhoto:"Tambah foto", tkPhotoWait:"Mengirim foto…", tkWhoPick:"Memuat nama…",
@@ -3397,13 +3416,21 @@ const T={
   leadTxt:"Anda tidak punya daftar tugas. Di bawah Anda bisa melihat semua prosedur klinik dan bagaimana hari ini berjalan.",
   lvH:"Cuti Anda", lvLeft:"hari tersisa", lvAsk:"Ajukan cuti",
   lvAdminT:"Tim & PIN", lvAdminS:"cuti tim dan atur ulang PIN",
-  lvHoliday:"Cuti tahunan",
+  lvHoliday:"Cuti tahunan", lvUnpaid:"Cuti tanpa gaji", lvSpecial:"Cuti khusus", lvSpecialHint:"Untuk pernikahan, kelahiran, atau keluarga yang meninggal. Sisa cuti tahunan Anda tetap sama.",
+  efUnpaidHint:"Langsung disetujui. Hari-hari ini tanpa gaji. Jangan pakai ini untuk sakit, pernikahan, kelahiran, atau keluarga yang meninggal.",
+  efSpecialHint:"Langsung disetujui. Untuk pernikahan, kelahiran, atau keluarga yang meninggal. Cuti tahunan tidak berkurang.",
+  lvNextYear:"Setelah tahun kerja ini", lvDaysLess:"{n} sudah memakai {u} hari. Tetap simpan {t} hari?",
+  lvMaybe:"Koneksi terputus. Mungkin sudah tersimpan. Silakan cek daftar sebelum mencoba lagi.", lvUnpaidHint:"Hari-hari ini tanpa gaji. Sisa cuti tahunan Anda tetap sama. Sakit? Gunakan \u201cLapor sakit\u201d.",
+  lvFirstYear:"Anda bisa mengambil cuti tahunan mulai {d}. Sebelum itu: cuti tanpa gaji, cuti khusus, atau tukar shift.", lvTryUnpaid:"Sebagai gantinya, Anda bisa mengajukan cuti tanpa gaji.",
+  lvFirstShort:"tahun pertama", lvFirstWarn:"Tahun kerja pertama: biasanya belum ada cuti tahunan.", lvUnpaidN:"tanpa gaji", lvDaysYear:"Total jatah cuti tahun ini", lvDaysBad:"Masukkan angka 0 sampai 60. Boleh setengah hari.",
+  lvDaysOld:"Baru saja diubah oleh orang lain. Silakan cek angkanya lagi.", lvDaysChange:"Ubah", lvCancelBtn:"Batalkan cuti",
+  lvCancelAsk:"Batalkan cuti ini?\n{n}, {d}\n\nKetuk OK untuk membatalkan cuti. {n} akan mendapat notifikasi, jika notifikasinya aktif.",
   lvFrom:"Dari", lvTo:"Sampai", lvSend:"Kirim pengajuan",
   lvMine:"Pengajuan Anda", lvNone:"Belum ada pengajuan",
   lvDay:"hari", lvDays:"hari",
   lvOk:"Terkirim. Pengajuan Anda sampai ke Hendra. Nina atau Dr. Michael yang memutuskan. Jawabannya muncul di sini.",
   lvAskFirst:"Minta persetujuan Nina atau Dr. Michael dulu. Baru setujui di sini.",
-  lvOwn:"Pengajuan Anda sendiri: Nina atau Dr. Michael yang memutuskan.",
+  lvOwn:"Pengajuan Anda sendiri: Nina atau Dr. Michael yang memutuskan.", lvChefOnly:"Nina atau Dr. Michael yang memutuskan.",
   lvTooMany:"Itu lebih dari sisa cuti Anda.",
   lvWorkDays:"Yang dihitung hanya hari dengan shift di jadwal kerja.",
   lvNoPlan:"Beberapa hari belum ada jadwal kerja. Untuk hari-hari itu, satu minggu penuh dihitung 5 hari.",
@@ -3708,7 +3735,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-21a";
+const APP_VERSION = "2026-12-22a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -10450,12 +10477,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 /* Bruno 26b M1: ein Knopf, der auf einen bestimmten Bereich fuehrt ("All sick reports" -> Sick). Laeuft vor go(). */
 let lvSecNaechste=null;
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-lvsecgo]"); if(b) lvSecNaechste=b.dataset.lvsecgo; }, true);
+/* Nina 21.12.2026: Ueber Abwesenheiten eines Managers entscheiden nur Nina und Dr. Michael (Hendra und Rico auch nicht uebereinander). */
+const nurChef = p => !!(me() && !me().lead && p && (p.mgr || p.id===me().id));
 async function ladeOffene(){
   const kasten=$("#lv-chef"); if(!kasten) return;
   if(!istLeitung()){ kasten.hidden=true; return }
   kasten.hidden=false;
-  let liste=[];
-  try{ liste = await sbGet("app_leave_open?select=*") }catch(e){ return }
+  let liste=[], erste=[];
+  try{ [liste, erste] = await Promise.all([sbGet("app_leave_open?select=*"), sbGet("app_leave_all?select=name,von,bis&erstes_jahr=is.true").catch(()=>[])]) }catch(e){ return }
+  const chefSache = r => nurChef(PEOPLE.find(p=>p.n===r.name)), selbst = r => !!me() && r.name===me().n;
   const t=L();
   /* Hendras Ablauf vom 27.08.2026, Punkt 2: Er prueft Dienstplan, ob Ersatz
      moeglich ist, und die Auswirkung auf den Betrieb. Zwei davon koennen wir
@@ -10473,21 +10503,22 @@ async function ladeOffene(){
         <small>${datumKurz(r.from_day)}${r.to_day!==r.from_day?" \u2013 "+datumKurz(r.to_day):""}
           &middot; ${Number(r.days)} ${Number(r.days)===1?t.lvDay:t.lvDays}
           &middot; ${artText(r.kind)}
-          ${r.kind!=="sick"?"&middot; "+Number(r.frei)+" "+t.lvLeft2:""}</small>
+          ${!["sick","unpaid","special"].includes(r.kind)?"&middot; "+Number(r.frei)+" "+t.lvLeft2:""}</small>
         ${r.team_kollision?`<small class="warn">${t.lvClash} ${escHtml(r.team_kollision)}</small>`:""}
         ${r.kurzfristig&&r.kind!=="sick"?`<small class="warn">${t.lvShort}</small>`:""}
-        ${r.kind!=="sick"&&me()&&me().mgr&&!me().lead&&r.name!==me().n?`<small class="warn">${t.lvAskFirst}</small>`:""}
+        ${(r.kind==="holiday"||r.kind==="religion") && (erste||[]).some(z=>z.name===r.name && z.von && r.from_day>=z.von && r.from_day<=z.bis) ? `<small class="warn">${t.lvFirstWarn}</small>` : ""}
+        ${r.kind!=="sick"&&me()&&me().mgr&&!me().lead&&!chefSache(r)?`<small class="warn">${t.lvAskFirst}</small>`:""}
         ${r.kind==="sick"?`<label class="lvcert">
             <input type="checkbox" data-cert="${r.id}" ${r.cert_seen?"checked":""}>
             <span>${t.lvCert}</span></label>
           ${r.krankschein_pfad?`<button class="pinrst" data-cert-view="${escHtml(r.krankschein_pfad)}" data-cert-typ="${escHtml(r.krankschein_typ||"")}" style="margin-top:6px">&#128196; ${t.lvCertView}</button>`
                              :`<small class="warn">${t.lvCertNone}</small>`}`:""}
       </div>
-      ${me()&&!me().lead&&r.name===me().n?`<small class="warn" style="width:100%">${t.lvOwn}</small>`:`<div class="lvbtns">
+      ${chefSache(r)?`<small class="warn" style="width:100%">${selbst(r)?t.lvOwn:t.lvChefOnly}</small>`:`<div class="lvbtns">
         ${r.kind==="sick"?`<button class="lvno" data-sickweg="${r.id}">${t.lvSickDel}</button>`:`<button class="lvno" data-nein="${r.id}">${t.lvNo}</button>`}
         <button class="lvyes" data-ja="${r.id}">${r.kind==="sick"?t.lvNoted:t.lvYes}</button>
       </div>`}
-      <div class="rvfix" style="width:100%;margin-top:6px">
+      <div class="rvfix" ${chefSache(r)?"hidden":""} style="width:100%;margin-top:6px">
         <button class="pinrst" data-datum="${r.id}" data-von="${r.from_day}" data-bis="${r.to_day}">${t.lvChange}</button>
       </div>
       <div class="rvfix" id="lvedit-${r.id}" hidden style="width:100%;margin-top:6px;gap:6px;flex-wrap:wrap">
@@ -10613,7 +10644,7 @@ async function ladeTeamUrlaub(){
      ein Fehler in leave_request die ganze Ansicht mit. */
   const [rA, rB] = await Promise.allSettled([
     sbGet("app_leave_all?select=*&aktuell=is.true"),   /* 209: das laufende Urlaubsjahr je Person (ab Startdatum), eine Zeile je Person */
-    sbGet("leave_request?select=person_id,kind,from_day,to_day,days,status&order=from_day")
+    sbGet("leave_request?select=id,person_id,kind,from_day,to_day,days,status&order=from_day")
   ]);
 
   if(rA.status !== "fulfilled"){
@@ -10646,7 +10677,7 @@ async function ladeTeamUrlaub(){
       <div class="d" data-lvperson="${escHtml(r.person_id)}" style="cursor:pointer"><b>${escHtml(r.name)}</b> <span class="chev" aria-hidden="true">&rsaquo;</span>
         <small>${Number(r.genommen)} ${t.lvUsed}
           &middot; ${Number(r.frei)} ${t.lvLeft2}
-          ${Number(r.beantragt)?" &middot; "+Number(r.beantragt)+" "+t.lvPlanned:""}</small></div>
+          ${Number(r.beantragt)?" &middot; "+Number(r.beantragt)+" "+t.lvPlanned:""}${Number(r.unbezahlt)?" &middot; "+Number(r.unbezahlt)+" "+t.lvUnpaidN:""}${r.erstes_jahr?" &middot; "+t.lvFirstShort:""}</small></div>
       ${(()=>{ const z=PEOPLE.find(p=>p.id===r.person_id), ich=me();
         /* Bruno 157 N8: Hendra sah bei Nina und Micha nur "!". Der Server erlaubt das nur der Leitung. */
         if(z && (z.lead || z.mgr || z.demo) && !(ich && ich.lead && !z.demo)) return "";
@@ -10731,12 +10762,12 @@ async function urlaubAlsSeite(){
     if(!LVBLATT) await mitZeitlimit(ladeTeamUrlaub().then(()=>true), 30000);
     const d=LVBLATT; if(!d) throw new Error("keine daten");
     const esc=x=>escHtml(x==null?"":x);
-    const alle=(d.alle||[]).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.department||"")}</td><td>${esc(r.days_total)}</td><td>${esc(r.genommen)}</td><td>${esc(r.frei)}</td></tr>`).join("");
+    const alle=(d.alle||[]).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.department||"")}</td><td>${esc(r.days_total)}</td><td>${esc(r.genommen)}</td><td>${esc(r.frei)}</td><td>${esc(Number(r.unbezahlt)||0)}</td></tr>`).join("");
     const ant=(d.antraege||[]).map(r=>{ const p=PEOPLE.find(x=>x.id===r.person_id); return `<tr><td>${esc(p?p.n:r.person_id)}</td><td>${esc(r.kind)}</td><td>${esc(r.from_day)}</td><td>${esc(r.to_day)}</td><td>${esc(r.days)}</td><td>${esc(r.status)}</td></tr>`; }).join("");
     const html=`<!doctype html><html><head><meta charset="utf-8"><title>Leave ${heuteISO()}</title>
       <style>body{font:14px/1.4 -apple-system,Helvetica,Arial;padding:16px;color:#222}h2{margin:18px 0 8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:5px 7px;text-align:left;font-size:13px}th{background:#f2f2f2}@media print{button{display:none}}</style></head>
       <body><button onclick="print()">Print / Save as PDF</button><h2>${t.lvTeam} \u00b7 ${heuteISO()}</h2>
-      <table><tr><th>Name</th><th>Dept</th><th>Days</th><th>Taken</th><th>Left</th></tr>${alle}</table>
+      <table><tr><th>Name</th><th>Dept</th><th>Days</th><th>Taken</th><th>Left</th><th>Unpaid</th></tr>${alle}</table>
       <h2>Requests</h2><table><tr><th>Name</th><th>Kind</th><th>From</th><th>To</th><th>Days</th><th>Status</th></tr>${ant}</table></body></html>`;
     const url=URL.createObjectURL(new Blob([html],{type:"text/html"}));
     if(w) w.location=url; else window.open(url,"_blank");
@@ -10781,7 +10812,7 @@ async function blattHolen(){
     if(daten && daten.vollstaendig === false){
       try{
         const nach = await mitZeitlimit(
-          sbGet("leave_request?select=person_id,kind,from_day,to_day,days,status&order=from_day"), 15000);
+          sbGet("leave_request?select=id,person_id,kind,from_day,to_day,days,status&order=from_day"), 15000);
         if(!nochMeiner()) return;
         if(Array.isArray(nach)){ daten.antraege = nach; daten.vollstaendig = true; }
       }catch(e){ if(!nochMeiner()) return; }
@@ -10797,9 +10828,9 @@ async function blattHolen(){
     };
     const zeilen = [];
     zeilen.push(["Employee","Role","Department","Leave year from","Leave year until","Entitlement",
-                 "Holiday taken","Remaining"].map(q).join(";"));   /* 209: Urlaubsjahr ab Startdatum, darum von/bis statt Jahr */
+                 "Holiday taken","Remaining","Unpaid leave"].map(q).join(";"));   /* 209: Urlaubsjahr ab Startdatum, darum von/bis statt Jahr */
     alle.forEach(r=>zeilen.push([r.name, r.role_en, r.department, r.von||r.year, r.bis||"", r.days_total,
-      r.genommen, r.frei].map(q).join(";")));
+      r.genommen, r.frei, r.unbezahlt||0].map(q).join(";")));
 
     zeilen.push("");
     zeilen.push(["Employee","Type","From","Until","Days","Status"].map(q).join(";"));
@@ -10903,27 +10934,78 @@ function lvPersonZeigen(id){
   const jahr = d => d ? new Date(d+"T12:00:00").toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
   const kopf = r.mit_start ? t.lvWorkYear+" "+jahr(r.von)+" \u2013 "+jahr(r.bis) : t.lvCalYear+" "+r.year+" \u00b7 "+t.lvNoStart;
   if(LVBLATT.vollstaendig===false){ box.hidden=false; box.innerHTML=`<p class="sub" style="margin:4px 0 6px 10px">${escHtml(kopf)}</p><p class="lverr bad" style="margin-left:10px">${escHtml(t.lvTabFail)}</p>`; return; }   /* Bruno 17a */
-  const z=(LVBLATT.antraege||[]).filter(a=>a.person_id===id && (a.status==="approved"||a.status==="requested") && (!r.von || (a.from_day>=r.von && a.from_day<=r.bis)))
+  const z=(LVBLATT.antraege||[]).filter(a=>a.person_id===id && (a.status==="approved"||a.status==="requested") && (!r.von || a.from_day>=r.von))
           .sort((a,b)=>a.from_day<b.from_day?-1:1);
+  /* 211 (Hendra 21.12.2026): Tage von Hand aendern und genehmigten Urlaub stornieren. Sich selbst nur die Leitung, der Server prueft es auch. */
+  const ich=me(), darf = !!ich && (ich.lead || (ich.mgr && !nurChef(PEOPLE.find(x=>x.id===id))));
+  const tage = darf ? `<div class="lvitem" style="margin-left:10px;flex-wrap:wrap">
+      <div class="d"><small style="display:block">${escHtml(t.lvDaysYear)}: <b>${Number(r.days_total)}</b></small></div>
+      <button class="pinrst" data-lvtage="${escHtml(id)}">${t.lvDaysChange}</button>
+      <div class="rvfix" data-lvtagebox="${escHtml(id)}" hidden style="width:100%;margin-top:6px;gap:6px">
+        <input class="lvin" type="number" inputmode="decimal" min="0" max="60" step="0.5" aria-label="${escHtml(t.lvDaysYear)}" value="${Number(r.days_total)}" style="flex:1">
+        <button class="lvyes" data-lvtageok="${escHtml(id)}">${t.efSend}</button>
+      </div></div>` : "";
   box.hidden=false;
-  box.innerHTML=`<p class="sub" style="margin:4px 0 6px 10px">${escHtml(kopf)}</p>`+(z.length ? z.map(a=>`<div class="lvitem" style="margin-left:10px">
+  box.innerHTML=`<p class="sub" style="margin:4px 0 6px 10px">${escHtml(kopf)}</p>`+tage+(z.length ? z.map((a,i)=>`${r.bis && a.from_day>r.bis && !(i && z[i-1].from_day>r.bis) ? `<p class="sub" style="margin:10px 0 6px 10px">${escHtml(t.lvNextYear)}</p>` : ""}<div class="lvitem" data-lvzeile="${escHtml(a.id||"")}" style="margin-left:10px;flex-wrap:wrap">
       <div class="d"><small style="display:block"><b>${datumKurz(a.from_day)}${a.to_day!==a.from_day?" \u2013 "+datumKurz(a.to_day):""}</b> \u00b7 ${Number(a.days)} ${Number(a.days)===1?t.lvDay:t.lvDays} \u00b7 ${escHtml(artText(a.kind))}</small></div>
-      <span class="lvst ${escHtml(a.status)}">${a.status==="approved"?t.lvNoted:(t["st_"+a.status]||a.status)}</span></div>`).join("")
+      <span class="lvst ${escHtml(a.status)}">${a.status==="approved"?t.lvNoted:(t["st_"+a.status]||a.status)}</span>
+      ${darf && a.id && a.status==="approved" && a.kind!=="sick" ? `<div style="width:100%;margin-top:6px"><button class="pinrst" data-lvstorno="${escHtml(a.id)}" data-lvwer="${escHtml(id)}" data-lvwann="${escHtml(datumKurz(a.from_day)+(a.to_day!==a.from_day?" \u2013 "+datumKurz(a.to_day):"")+", "+artText(a.kind))}">${t.lvCancelBtn}</button></div>` : ""}</div>`).join("")
     : `<p class="lverr" style="margin-left:10px">${escHtml(t.lvNoneYear)}</p>`);
+}
+/* 211: nach dem Speichern Liste neu laden und dieselbe Person wieder aufklappen */
+async function lvPersonNeu(id){
+  await ladeTeamUrlaub().catch(()=>{});
+  const box=document.querySelector(`[data-lvdetail="${CSS.escape(id)}"]`); if(box && box.hidden) lvPersonZeigen(id);
+}
+/* Bruno 22a F4: Kommt keine Antwort, kann es trotzdem gespeichert sein. Dann neu laden und das sagen, nie "NOT saved". */
+const lvUnklar = e => !/^\d\d\d /.test(String(e&&e.message||e));
+async function lvTageSpeichern(id, knopf){
+  const t=L(), ich=me()&&me().id, wer={name:me()?me().n:""}, box=document.querySelector(`[data-lvtagebox="${CSS.escape(id)}"]`), f=box&&box.querySelector("input");
+  const r=(LVBLATT&&LVBLATT.alle||[]).find(x=>x.person_id===id); if(!f||!r) return;
+  if(chefSendet){ try{ alert(t.attBusy) }catch(_){} return; }
+  const n=Number(String(f.value).replace(",","."));
+  if(f.value===""||!isFinite(n)||n<0||n>60||n*2!==Math.round(n*2)){ try{ alert(t.lvDaysBad) }catch(_){} return; }
+  if(demoAktiv()){ try{ alert(t.lvGetDemo) }catch(_){} return; }
+  if(n===Number(r.days_total) && !r.erstes_jahr){ box.hidden=true; return; }
+  if(n<Number(r.genommen) && !confirm(t.lvDaysLess.replace("{n}",r.name).replace("{u}",Number(r.genommen)).replace("{t}",n))) return;
+  chefSendet=true; if(knopf) knopf.disabled=true;
+  let fehler="", neu=true;
+  try{ await sbSend("rpc/urlaub_anspruch_setzen", {p_person:id, p_jahr:r.year, p_tage:n, p_vorher:Number(r.days_total)}); }
+  catch(e){ if(/veraendert/.test(String(e&&e.message||e))) fehler=t.lvDaysOld; else if(lvUnklar(e)) fehler=t.lvMaybe; else { fehler=t.lvSaveFail; neu=false; } }   /* neu=false: Eingabe bleibt stehen */
+  chefSendet=false; if(knopf) knopf.disabled=false;
+  if(!me() || me().id!==ich){ if(fehler) vorgangVerloren(wer, "vgLeave", fehler===t.lvMaybe?"vgUnsure":"vgLost"); return; }
+  if(neu) await lvPersonNeu(id);
+  if(fehler){ try{ alert(fehler) }catch(_){} }
+}
+async function lvStornieren(antrag, id, wann){
+  const t=L(), ich=me()&&me().id, wer={name:me()?me().n:""}, p=PEOPLE.find(x=>x.id===id);
+  if(chefSendet){ try{ alert(t.attBusy) }catch(_){} return; }
+  if(!confirm(t.lvCancelAsk.split("{n}").join(p?p.n:"").replace("{d}",wann||""))) return;
+  if(demoAktiv()){ try{ alert(t.lvGetDemo) }catch(_){} return; }
+  chefSendet=true; const zeile=document.querySelector(`[data-lvzeile="${CSS.escape(antrag)}"]`); if(zeile) zeile.style.opacity=".4";
+  let fehler="";
+  try{ await sbSend("rpc/urlaub_zuruecknehmen", {p_antrag:antrag, p_grund:null}); }catch(e){ fehler = lvUnklar(e) ? t.lvMaybe : t.lvSaveFail; }
+  chefSendet=false; if(zeile) zeile.style.opacity="1";
+  if(!me() || me().id!==ich){ if(fehler) vorgangVerloren(wer, "vgLeave", fehler===t.lvMaybe?"vgUnsure":"vgLost"); return; }
+  await lvPersonNeu(id); efListeLaden().catch(()=>{}); ladeOffene().catch(()=>{});
+  if(fehler){ try{ alert(fehler) }catch(_){} }
 }
 async function ladeUrlaub(){
   const m=me(); if(!m||!m.id) return;
   /* 175: Ab 2027 gibt es pro Person zwei Jahreszeilen. Angezeigt wird das laufende Bali-Jahr,
      geprueft wird gegen das Jahr des Antrags (Bruno 171 R2 M2). */
   const staende=await sbGet("app_leave?select=*&person_id=eq."+m.id+"&order=year.asc");
+  if(!me() || me().id!==m.id) return;   /* Bruno 22a F14 */
   lvStaende=staende||[];
   const jahr=+heuteISO().slice(0,4);
   lvStand=lvStaende.find(r=>r.aktuell) || lvStaende.find(r=>+r.year===jahr) || lvStaende[0] || null;   /* 209: laufendes Urlaubsjahr */
   const liste=await sbGet(
     "leave_request?select=id,kind,from_day,to_day,days,status"
     +"&person_id=eq."+m.id+"&order=from_day.desc&limit=20");
-  zeichneUrlaub(liste||[]);
+  if(!me() || me().id!==m.id) return;
+  lvListe=liste||[]; zeichneUrlaub(lvListe);
 }
+let lvListe=[];
 
 function zeichneUrlaub(liste){
   const t=L();
@@ -10936,9 +11018,10 @@ function zeichneUrlaub(liste){
      beim Tagesfortschritt: Die Anzeige soll ermutigen, nicht mahnen. */
   const r=$("#lv-ring"), U=207.3;
   if(r) r.style.strokeDashoffset = U - U*(ganz? Math.max(0,frei)/ganz : 0);
-  $("#lv-sub").textContent =
+  $("#lv-sub").textContent = lvStand.erstes_jahr ? t.lvFirstYear.replace("{d}", lvTagLang(lvNachTag(lvStand.bis))) :   /* 211 */
     Number(lvStand.genommen)+" "+t.lvUsed
     + (Number(lvStand.beantragt) ? " \u00b7 "+Number(lvStand.beantragt)+" "+t.lvPlanned : "");
+  lvVorwahl();
 
   /* Bruno, Fund E: Wer sich beim Datum vertippt hatte, kam nicht mehr
      heraus. Hendra konnte nur ABLEHNEN, und dann stand eine Ablehnung in
@@ -10981,8 +11064,27 @@ function urlaubTageHtml(t, r){
     + `<span style="display:block;font-size:12px;font-weight:400;opacity:.75">${escHtml(hin)}</span>`;
 }
 
+/* 211: Urlaub oder unbezahlt. Im ersten Arbeitsjahr ist unbezahlt vorgewaehlt, bis sie selbst waehlt. */
+let lvArtGewaehlt=false;
+const lvTagLang = d => new Date(d+"T12:00:00").toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",year:"numeric"});
+const lvNachTag = d => { const x=new Date(d+"T12:00:00Z"); x.setUTCDate(x.getUTCDate()+1); return x.toISOString().slice(0,10); };
+function lvArtSetzen(k){
+  lvArt = k==="unpaid"||k==="special" ? k : "holiday";
+  $$("[data-lvk]").forEach(b=>{ const an=b.dataset.lvk===lvArt; b.classList.toggle("on",an); b.setAttribute("aria-pressed",an?"true":"false"); });
+  const h=$("#lv-kind-hint"); if(h){ h.hidden = lvArt==="holiday"; h.textContent = lvArt==="special" ? L().lvSpecialHint : L().lvUnpaidHint; }
+}
+const lvJahrVon = d => (lvStaende||[]).find(r=>r.von && r.bis && d>=r.von && d<=r.bis) || (lvStaende||[]).find(r=>!r.von && +r.year===+d.slice(0,4));   /* 209 */
+/* Bruno 22a F1/F6: Hat sie nicht selbst gewaehlt, richtet sich die Art nach dem Arbeitsjahr des Datums (sonst: heute).
+   Nie unbezahlt vorwaehlen, wenn sie fuer diesen Tag schon Urlaub hat. */
+function lvVorwahl(){ const d=$("#lv-from")&&$("#lv-from").value, j=d ? lvJahrVon(d) : lvStand;
+  lvArtSetzen(lvArtGewaehlt ? lvArt : (j&&j.erstes_jahr ? "unpaid" : "holiday")); }
+let lvSendet=false;
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-lvk]"); if(!b || lvSendet) return;
+  lvArtGewaehlt=true; lvArtSetzen(b.dataset.lvk); urlaubRechnen(); });
+
 async function urlaubRechnen(){
   const t=L(), a=$("#lv-from").value, b=$("#lv-to").value;
+  if(lvSendet) return; lvVorwahl();
   const tg=$("#lv-days"), msg=$("#lv-msg"), send=$("#lv-send");
   tg.textContent=""; msg.className="lverr"; msg.textContent="";
   if(!send) return;
@@ -10996,8 +11098,9 @@ async function urlaubRechnen(){
   tg.innerHTML=urlaubTageHtml(t, x.r);
   /* Zu viele Tage werden SOFORT gesagt, nicht erst nach dem Absenden.
      Eine Absage nach dem Absenden fuehlt sich wie eine Abfuhr an. */
-  const stJahr=(lvStaende||[]).find(r=>r.von && r.bis && a>=r.von && a<=r.bis) || (lvStaende||[]).find(r=>!r.von && +r.year===+a.slice(0,4));   /* 209 */
-  if(stJahr && n > Number(stJahr.frei)){ msg.className="lverr bad"; msg.textContent=t.lvTooMany; return }
+  const stJahr=lvJahrVon(a);
+  if(lvArt==="holiday" && stJahr && n > Number(stJahr.frei)){ msg.className="lverr bad";
+    msg.textContent = stJahr.erstes_jahr ? t.lvFirstYear.replace("{d}", lvTagLang(lvNachTag(stJahr.bis))) : t.lvTooMany+" "+t.lvTryUnpaid; return }
   send.disabled=false;
 }
 
@@ -11012,18 +11115,24 @@ async function urlaubSenden(){
      Netz tippt jemand zweimal, der erste Antrag geht durch, der zweite
      kommt als Ueberschneidung zurueck - und sie glaubt, nichts sei
      gespeichert, obwohl der erste ankam. */
+  if(lvSendet) return; const lauf={}, ich=me()&&me().id, wer={name:me()?me().n:""}; lvSendet=lauf;   /* Bruno 22a R2-2: gehoert zu dieser Person */
+  const dran=()=>!!me() && me().id===ich && lvSendet===lauf;
   const send=$("#lv-send"); if(send) send.disabled=true;
   try{
     await sbSend("rpc/urlaub_beantragen",
       {p_kind:lvArt, p_von:von, p_bis:bis, p_grund:null});
+    if(!dran()) return;
     msg.className="lverr good"; msg.textContent=t.lvOk;
-    $("#lv-from").value=""; $("#lv-to").value=""; $("#lv-days").textContent="";
-    await ladeUrlaub();
+    $("#lv-from").value=""; $("#lv-to").value=""; $("#lv-days").textContent=""; lvArtGewaehlt=false;
+    await ladeUrlaub().catch(()=>{});   /* gespeichert ist gespeichert, auch wenn das Neuladen scheitert (R2-4) */
   }catch(e){
+    if(!dran()){ vorgangVerloren(wer, "vgLeave", lvUnklar(e)?"vgUnsure":"vgLost"); return; }
+    if(lvUnklar(e)){ msg.className="lverr bad"; msg.textContent=t.lvMaybe; ladeUrlaub().catch(()=>{}); return; }
+    if(/more than you have left/.test(String(e&&e.message||""))){ msg.className="lverr bad"; msg.textContent=t.lvTooMany+" "+t.lvTryUnpaid; ladeUrlaub().catch(()=>{}); return; }
     /* 171 (Bruno N4): eigene Meldung statt englischem Servertext */
     msg.className="lverr bad"; msg.textContent=/days off in your roster/.test(String(e&&e.message||"")) ? t.lvNoWork : fehlerText(e, t);
   }finally{
-    if(send) send.disabled=false;
+    if(lvSendet===lauf){ lvSendet=false; if(send) send.disabled=false; }
   }
 }
 
@@ -11037,7 +11146,7 @@ let efArt="sick", efSendet=false, efKennung=null, efSchluessel="";
 function efFuellen(){
   const sel=$("#ef-who"); if(!sel) return;
   const m=me(), alt=sel.value, t=L();
-  const leute=PEOPLE.filter(p=>p.id && !p.demo && !(m && p.id===m.id))
+  const leute=PEOPLE.filter(p=>p.id && !p.demo && !(m && p.id===m.id) && !nurChef(p))
     .slice().sort((a,b)=>String(a.n).localeCompare(String(b.n)));
   sel.innerHTML=`<option value="">${escHtml(t.efPick)}</option>`+
     leute.map(p=>`<option value="${escHtml(p.id)}">${escHtml(p.n)}</option>`).join("");
@@ -11063,7 +11172,8 @@ function efRechnen(){
   const h=$("#ef-hint");
   if(h){
     if(efArt==="sick") h.textContent = $("#ef-brief") && $("#ef-brief").checked ? t.efSickNow : t.efSickWait;
-    else h.textContent = (me() && me().mgr && !me().lead) ? t.efAskFirst+" "+t.efLeaveNow : t.efLeaveNow;
+    else { const hin = efArt==="unpaid" ? t.efUnpaidHint : efArt==="special" ? t.efSpecialHint : t.efLeaveNow;   /* 22a */
+      h.textContent = (me() && me().mgr && !me().lead) ? t.efAskFirst+" "+hin : hin; }
   }
   const s=$("#ef-send"); if(s) s.disabled = efSendet || !wer || !n2 || (efArt!=="sick" && efTageSrv===0);
 }
@@ -11215,6 +11325,8 @@ async function efEntfernen(id, name){
 function artText(kind){
   const t=L();
   if(kind==="sick")     return t.st_sick;
+  if(kind==="unpaid")   return t.lvUnpaid;
+  if(kind==="special")  return t.lvSpecial;
   return t.lvHoliday;
 }
 
@@ -11900,7 +12012,7 @@ function sitzungZuruecksetzen(){
   /* Bruno 172 R2 M5: Urlaubsstand der Vorperson nie fuer die Naechste (Kachel, Ring, "too many"). */
   try{ const lt=$("#lv-tabelle"); if(lt) lt.innerHTML=""; LVBLATT=null; }catch(e){}   /* Bruno 17a: Team-Liste und Details nie fuer die naechste Person */
   try{ amDaten=null; amMonat=null; amEnde=null; amArt="monat"; const al=$("#am-list"); if(al) al.innerHTML=""; }catch(e){}   /* Bruno 21a: amMonat leer = eine spaete Antwort passt nicht mehr */
-  try{ lvStand=null; lvStaende=[]; const lb=$("#lv-badge"); if(lb) lb.textContent="\u2014";
+  try{ lvStand=null; lvStaende=[]; lvListe=[]; lvSendet=false; for(const k of ["#lv-from","#lv-to"]){ const e=$(k); if(e) e.value=""; } for(const k of ["#lv-days","#lv-msg"]){ const e=$(k); if(e) e.textContent=""; } lvArtGewaehlt=false; lvArtSetzen("holiday"); const lb=$("#lv-badge"); if(lb) lb.textContent="\u2014";
        /* Bruno 172 R3 M5-Rest: auch Ring, Zahlen und Antragsliste der Vorperson weg (geteiltes Handy ohne Netz). */
        for(const k of ["#lv-free","#lv-sub","#lv-year"]){ const e=$(k); if(e) e.textContent=""; }
        const ll=$("#lv-list"); if(ll) ll.innerHTML=""; const rg=$("#lv-ring"); if(rg) rg.style.strokeDashoffset="207.3"; }catch(e){}
@@ -12490,6 +12602,7 @@ function go(id, push){
       lvSektion(k,false);
       /* Ueberschrift passend zur Kachel; ueber data-t, damit der Sprachwechsel sie nicht zurueckdreht (Bruno N1). */
       const h=document.querySelector("#s-leave h1"); if(h){ h.dataset.t = reinLeit ? "lvAdminT" : "lvH"; h.textContent = L()[h.dataset.t]; } }
+    lvArtGewaehlt=false;   /* Bruno 22a F1 */
     krankJahr=null;   /* Bildschirm neu geoeffnet: laufendes Jahr (Bruno 126, Fund 3; 26b M3) */
     ladeUrlaub().catch(()=>{}); ladeOffene().catch(()=>{}); ladeTeamUrlaub().catch(()=>{}); krankscheineNachreichen().catch(()=>{});
     /* 167: Eintragen fuer jemanden frisch, sonst steht am geteilten Handy die Auswahl
@@ -12752,7 +12865,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#mode")){ if(NUR_DUNKEL) return;
     setMode(document.documentElement.getAttribute("data-mode")==="dark"?"light":"dark");return}
   const l=e.target.closest("[data-lang]");
-  if(l){S.lang=l.dataset.lang;save();tr(); try{ if(here()==="s-attmonth"){ amFreiZeigen(); if(amEnde==="?") amFreiLesen(); else ladeAnwesenheitMonat().catch(()=>{}); } else if(here()==="s-bestell") zeichneBsNeu(); else if(here()==="s-bestliste") ladeBsListe().catch(()=>{}); else if(here()==="s-pfall"){ const ps=$("#pf-such"); if(ps) ps.placeholder=L().pfSearchPh; zeichnePfListe(); } else if(here()==="s-pfakte") zeichnePfAkte(); else if(here()==="s-pfneu"){ pfFormLesen(); zeichnePfNeu(); } }catch(_){} return}
+  if(l){S.lang=l.dataset.lang;save();tr(); try{ if(here()==="s-leave"){ zeichneUrlaub(lvListe); urlaubRechnen(); efRechnen(); if(istLeitung() && !document.querySelector("[data-lvtagebox]:not([hidden])")) ladeTeamUrlaub().catch(()=>{}); } else if(here()==="s-attmonth"){ amFreiZeigen(); if(amEnde==="?") amFreiLesen(); else ladeAnwesenheitMonat().catch(()=>{}); } else if(here()==="s-bestell") zeichneBsNeu(); else if(here()==="s-bestliste") ladeBsListe().catch(()=>{}); else if(here()==="s-pfall"){ const ps=$("#pf-such"); if(ps) ps.placeholder=L().pfSearchPh; zeichnePfListe(); } else if(here()==="s-pfakte") zeichnePfAkte(); else if(here()==="s-pfneu"){ pfFormLesen(); zeichnePfNeu(); } }catch(_){} return}
   if(e.target.closest("#sharedtoggle")){ geteiltUmschalten(); return }
   if(e.target.closest("#entw-login")){ entwPin(false).catch(()=>{}); return }
   if(e.target.closest("#entw-neu")){ entwPin(true).catch(()=>{}); return }
@@ -12869,6 +12982,9 @@ document.addEventListener("click",e=>{
   const zfa=e.target.closest("[data-zfart]"); if(zfa){ zfArtWaehlen(zfa.dataset.zfart); return; }
   if(e.target.closest("#zf-save")){ zfSenden(); return; }
   { const a=e.target.closest("[data-lvperson]"); if(a){ lvPersonZeigen(a.dataset.lvperson); return; } }
+  { const a=e.target.closest("[data-lvtage]"); if(a){ const b=document.querySelector(`[data-lvtagebox="${CSS.escape(a.dataset.lvtage)}"]`); if(b) b.hidden=!b.hidden; return; } }
+  { const a=e.target.closest("[data-lvtageok]"); if(a){ lvTageSpeichern(a.dataset.lvtageok, a); return; } }
+  { const a=e.target.closest("[data-lvstorno]"); if(a){ lvStornieren(a.dataset.lvstorno, a.dataset.lvwer, a.dataset.lvwann); return; } }
   { const a=e.target.closest("[data-awkrank]"); if(a && !e.target.closest("[data-cert-view]")){ awKrankZeigen(a.dataset.awkrank).catch(()=>{}); return; } }
   if(e.target.closest("#bs-save")){ bsSenden(); return; }
   { const a=e.target.closest("[data-pfart]"); if(a){ pfArt=a.dataset.pfart; zeichnePfListe(); return; } }
@@ -12956,7 +13072,7 @@ document.addEventListener("click",e=>{
     weg.dataset.laeuft="1";
     sbSend("rpc/urlaub_zuruecknehmen", {p_antrag:weg.dataset.weg, p_grund:null})
       .then(()=>ladeUrlaub())
-      .catch(()=>{ delete weg.dataset.laeuft });
+      .catch(e=>{ delete weg.dataset.laeuft; try{ alert(lvUnklar(e)?L().lvMaybe:L().lvSaveFail) }catch(_){} ladeUrlaub().catch(()=>{}); });
     return;
   }
 
