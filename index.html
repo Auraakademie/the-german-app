@@ -476,6 +476,8 @@
   /* ---- Urlaub ---- */
   .lverr:not([hidden])+.bigcheck{margin-top:16px}
   .lvrow.zwei .dep{flex:1 1 40%}
+  .koz{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left}
+  .koz .d{flex:1;min-width:0} .koz .kopf{font-size:22px;opacity:.6;transition:transform .15s} .koz[aria-expanded="true"] .kopf{transform:rotate(90deg)}
   .lvrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
   .lvlab{display:block;font-size:13px;color:var(--ink-2);margin:10px 0 6px;
     font-family:"TG Text",system-ui,sans-serif}
@@ -1393,6 +1395,23 @@
          Die Uebergabe-Notiz wird beim Schichtende gefragt, nicht morgens. Ein Feld,
          zwei Wege: speichern und gehen, oder ohne Notiz gehen. Kommt nur, wenn heute
          noch keine Notiz von dieser Person da ist. -->
+    <!-- 212 (Nina 21.12.2026): wer vor Schichtende ausstempelt, sagt mit einem Tipp warum. -->
+    <section class="screen" id="s-frueh">
+      <div id="fr-frage">
+        <h1 data-t="frT"></h1>
+        <p class="sub" id="fr-s"></p>
+        <button class="ghost" id="fr-krank" data-t="frKrank" style="margin-top:20px"></button>
+        <button class="ghost" id="fr-anders" data-t="frAnders" style="margin-top:12px"></button>
+        <button class="ghost" id="fr-nein" data-t="frNein" style="margin-top:12px"></button>
+        <p class="sub" data-t="frHint" style="margin-top:18px"></p>
+      </div>
+      <div id="fr-ok" hidden>
+        <h1 data-t="frOkT"></h1>
+        <p class="sub" id="fr-oks" role="status"></p>
+        <button class="cta" id="fr-fertig" data-t="frOk" style="margin-top:20px"></button>
+      </div>
+    </section>
+
     <section class="screen" id="s-hoende">
       <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
       <h1 data-t="hoeT"></h1>
@@ -1769,6 +1788,12 @@
         <b id="am-monat" style="flex:1;text-align:center"></b>
         <button class="pinrst" id="am-next" aria-label="Next" style="min-width:48px;min-height:44px">&#8250;</button>
       </div>
+      <div class="rvfix" id="am-sort" role="group" hidden style="align-items:center;gap:8px;margin-top:10px">
+        <small data-t="koSort"></small>
+        <button class="dep on" data-amsort="name" aria-pressed="true" data-t="koName" style="flex:1"></button>
+        <button class="dep" data-amsort="minus" aria-pressed="false" data-t="koMinus" style="flex:1"></button>
+        <button class="dep" data-amsort="krank" aria-pressed="false" data-t="koSick" style="flex:1"></button>
+      </div>
       <div id="am-list" style="margin-top:10px"></div>
       <!-- 167 (Nina 20.11.2026): "einen Download der Liste ... so wie beim leave Bereich,
            damit wir eine Gesamtuebersicht haben". Dieselben Zahlen wie oben, fuer den
@@ -1780,7 +1805,7 @@
         <button class="pinrst" id="am-page" style="margin-top:10px">&#128196; <span data-t="lvPage"></span></button>
         <p class="lverr" id="am-csv-msg"></p>
       </div>
-      <p class="sub" data-t="amHint" style="margin-top:14px"></p>
+      <details style="margin-top:14px"><summary class="sub" data-t="koWie" style="min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline"></summary><p class="sub" data-t="amHint"></p></details>
     </section>
 
     <section class="screen" id="s-roster">
@@ -2882,6 +2907,14 @@ const T={
   lvNextYear:"After this work year", lvDaysLess:"{n} has already used {u} days. Save {t} days anyway?",
   lvMaybe:"The connection broke. Maybe it was saved. Please check the list before you try again.", lvUnpaidHint:"No salary for these days. Your holiday days stay the same. Sick? Use \u201cReport sick\u201d.",
   lvFirstYear:"You can take paid holiday from {d}. Before that: unpaid leave, special leave, or swap a shift.", lvTryUnpaid:"You can ask for unpaid leave instead.",
+  frT:"Leaving early?", frS:"Your shift ends at {e}.", frKrank:"Yes, I am sick", frAnders:"Yes, another reason", frNein:"No, I keep working",
+  frHint:"Sick: Hendra or Nina checks it. If they say yes, you get no minus hours. Another reason: the missing time counts as minus hours.",
+  frOkT:"Get well soon", frOkS:"You are checked out. Hendra gets a message that you are sick. If you see a doctor, show the letter to Hendra.", frOk:"Done", frSicher:"Check out now and report sick for today?", frOkOff:"You are checked out. The sick report is saved on this phone and not sent yet. Please tell Hendra yourself.",
+  skGing:"Went home sick, checked in {a}, checked out {b}", skGingOffen:"Sick during the shift, checked in {a}, no check-out yet",
+  skOhneBrief:"You can approve this without a doctor's letter.", skNein:"Reject", skNeinFrage:"Reject this sick report? The missing time will count as minus hours.",
+  koMinus:"Minus", koPlus:"Plus", koKrank1:"1 sick day", koKrank:"{n} sick days", koGing:"{n}\u00d7 went home sick", koOffen1:"1 sick day waiting for a decision", koOffen:"{n} sick days waiting for a decision",
+  koWie:"How do we count?", koSort:"Sort by", koName:"Name", koSick:"Sick", koTSpaet:"came late: minus {m}", koTFrueh:"left early: minus {m}", koTTag:"sick, approved", koTGing:"went home sick, approved", koTOffen:"sick, waiting for a decision",
+  koFix:"Wrong time? Correct it under “Attendance today”.", koNix:"No minus hours and no sick days.", koFehlt:"Minus hours and sick days could not load.",
   lvFirstShort:"first year", lvFirstWarn:"First work year: normally no paid holiday yet.", lvUnpaidN:"unpaid", lvDaysYear:"Total holiday days this year", lvDaysBad:"Please enter a number from 0 to 60. Half days are OK.",
   lvDaysOld:"Someone else changed this just now. Please check the number again.", lvDaysChange:"Change", lvCancelBtn:"Cancel leave",
   lvCancelAsk:"Cancel this leave?\n{n}, {d}\n\nTap OK to cancel the leave. {n} gets a notification, if it is turned on.",
@@ -2935,7 +2968,7 @@ const T={
   amSheetTxt:"Download the list of everyone for the dates shown, or open it as a page to print or save as PDF.",
   amGetWait:"The hours overview is still loading. Try again in a moment.",
   amGetCheck:"Look for it in Downloads or in the Files app.", amGetErr:"The hours overview could not be loaded. Go back, open it again, then try again.", amPopup:"The page did not open. Your phone may block new pages. Use \u201cDownload the list\u201d instead.",
-  amH:"Hours overview", amTileS:"Hours for payroll, late arrivals, overtime", amHint:"Compared with the roster. Hours count from 15 minutes before shift start to 15 minutes after shift end. Later than that is overtime, earlier does not count. On days over 6 hours, 1 hour lunch break is not counted (except Security). Late = more than 5 minutes after the real start, which is 15 minutes before the shift (for a 09:00 shift: be there by 08:45, after 08:50 counts as late). Hendra is in charge, this is your second pair of eyes.",
+  amH:"Hours overview", amTileS:"Hours for payroll, late arrivals, overtime", amHint:"Compared with the roster. Hours count from 15 minutes before shift start to 15 minutes after shift end. Later than that is overtime, earlier does not count. On days over 6 hours, 1 hour lunch break is not counted (except Security). Minus = came after shift start or left before shift end, by more than 5 minutes. The lunch break is not counted in minus either. Example: shift 09:00 to 17:00, left at 13:00 = 4 hours worked, minus 3 hours. Sick days do not count as minus when they are approved or waiting for a decision. Plus = stayed more than 15 minutes after the shift end. Late = more than 5 minutes after the real start, which is 15 minutes before the shift (for a 09:00 shift: be there by 08:45, after 08:50 counts as late). Hendra is in charge, this is your second pair of eyes.",
   amDay:"day", amDays:"days", amLate:"late", amFlex:"Flexible time: only the total hours count", amOnTime:"always on time", amOver:"overtime", amNoStampDay:"day without check-in", amNoStamp:"days without check-in", amNoOutDay:"day without check-out", amNoOut:"days without check-out",
   amNoPlanDay:"day without roster", amNoPlan:"days without roster", amNoPlanInfo:"no roster for these days, nothing to compare", amNotCounted:"not counted (before shift)", amNone:"No check-ins in this month yet.", lvSaveFail:"NOT saved. No connection or the server said no. Please try again.",
   lvChangeOverlap:"These dates overlap another request of this person.", blTooBig:"The file is too big (max 10 MB).", lvCertPending:"A doctor's letter is still waiting to be uploaded. It will go out as soon as there is a connection.",
@@ -3014,6 +3047,9 @@ const T={
   lvLeft2:"left", lvDone:"Done.",
   st_requested:"waiting", st_approved:"approved",
   st_rejected:"not approved", st_cancelled:"cancelled",
+  amAlt:"Could not refresh. These numbers are from {t}.",
+  ladeFail:"Could not load. Please try again in a moment.", lvSchon:"This request is not open anymore. Please check the result in the list.", koTagFehlt:"\u201cCame late\u201d and \u201cleft early\u201d could not load.", koFixL:"Wrong time? Hendra can correct it.", loeschFrage:"Remove this entry?\n\n{x}",
+  stateVoll:"Phone storage is full. Not saved yet, keep the app open.", rnWas:"the message",
   stateOk:"All saved", stateWaiting:"Saved on this phone", stateLocal:"Saved on this phone",
   pinCheck:"Checking\u2026",pinObvious:"Please choose a different PIN. Not 123456, not six times the same digit.",
   pinSix:"Your PIN needs exactly 6 digits.",
@@ -3422,6 +3458,14 @@ const T={
   lvNextYear:"Setelah tahun kerja ini", lvDaysLess:"{n} sudah memakai {u} hari. Tetap simpan {t} hari?",
   lvMaybe:"Koneksi terputus. Mungkin sudah tersimpan. Silakan cek daftar sebelum mencoba lagi.", lvUnpaidHint:"Hari-hari ini tanpa gaji. Sisa cuti tahunan Anda tetap sama. Sakit? Gunakan \u201cLapor sakit\u201d.",
   lvFirstYear:"Anda bisa mengambil cuti tahunan mulai {d}. Sebelum itu: cuti tanpa gaji, cuti khusus, atau tukar shift.", lvTryUnpaid:"Sebagai gantinya, Anda bisa mengajukan cuti tanpa gaji.",
+  frT:"Pulang lebih awal?", frS:"Shift Anda selesai pukul {e}.", frKrank:"Ya, saya sakit", frAnders:"Ya, alasan lain", frNein:"Tidak, saya lanjut kerja",
+  frHint:"Sakit: Hendra atau Nina akan memeriksa. Jika disetujui, tidak ada jam minus. Alasan lain: waktu yang kurang dihitung sebagai jam minus.",
+  frOkT:"Semoga cepat sembuh", frOkS:"Anda sudah absen keluar. Hendra mendapat pesan bahwa Anda sakit. Jika Anda ke dokter, tunjukkan suratnya ke Hendra.", frOk:"Selesai", frSicher:"Absen keluar sekarang dan lapor sakit untuk hari ini?", frOkOff:"Anda sudah absen keluar. Laporan sakit tersimpan di HP ini dan belum terkirim. Mohon beri tahu Hendra langsung.",
+  skGing:"Pulang karena sakit, masuk {a}, keluar {b}", skGingOffen:"Sakit saat shift, masuk {a}, belum absen keluar",
+  skOhneBrief:"Bisa disetujui tanpa surat dokter.", skNein:"Tolak", skNeinFrage:"Tolak laporan sakit ini? Waktu yang kurang akan dihitung sebagai jam minus.",
+  koMinus:"Minus", koPlus:"Plus", koKrank1:"1 hari sakit", koKrank:"{n} hari sakit", koGing:"{n}\u00d7 pulang karena sakit", koOffen1:"1 hari sakit menunggu keputusan", koOffen:"{n} hari sakit menunggu keputusan",
+  koWie:"Bagaimana cara menghitungnya?", koSort:"Urutkan", koName:"Nama", koSick:"Sakit", koTSpaet:"datang terlambat: minus {m}", koTFrueh:"pulang lebih awal: minus {m}", koTTag:"sakit, disetujui", koTGing:"pulang karena sakit, disetujui", koTOffen:"sakit, menunggu keputusan",
+  koFix:"Jamnya salah? Perbaiki di menu “Kehadiran hari ini”.", koNix:"Tidak ada jam minus dan tidak ada hari sakit.", koFehlt:"Jam minus dan hari sakit tidak bisa dimuat.",
   lvFirstShort:"tahun pertama", lvFirstWarn:"Tahun kerja pertama: biasanya belum ada cuti tahunan.", lvUnpaidN:"tanpa gaji", lvDaysYear:"Total jatah cuti tahun ini", lvDaysBad:"Masukkan angka 0 sampai 60. Boleh setengah hari.",
   lvDaysOld:"Baru saja diubah oleh orang lain. Silakan cek angkanya lagi.", lvDaysChange:"Ubah", lvCancelBtn:"Batalkan cuti",
   lvCancelAsk:"Batalkan cuti ini?\n{n}, {d}\n\nKetuk OK untuk membatalkan cuti. {n} akan mendapat notifikasi, jika notifikasinya aktif.",
@@ -3475,7 +3519,7 @@ const T={
   amSheetTxt:"Unduh daftar semua karyawan untuk tanggal yang ditampilkan, atau buka sebagai halaman untuk dicetak atau disimpan sebagai PDF.",
   amGetWait:"Ringkasan jam kerja masih dimuat. Coba lagi sebentar lagi.",
   amGetCheck:"Cari di Unduhan atau di aplikasi File.", amGetErr:"Ringkasan jam kerja tidak bisa dimuat. Kembali, buka lagi, lalu coba lagi.", amPopup:"Halaman tidak terbuka. HP Anda mungkin memblokir halaman baru. Pakai \u201cUnduh daftar\u201d saja.",
-  amH:"Ringkasan jam kerja", amTileS:"Jam kerja untuk gaji, keterlambatan, lembur", amHint:"Dibandingkan dengan jadwal. Jam dihitung dari 15 menit sebelum shift mulai sampai 15 menit setelah shift selesai. Lebih dari itu lembur, lebih awal tidak dihitung. Pada hari kerja lebih dari 6 jam, istirahat makan siang 1 jam tidak dihitung (kecuali Security). Terlambat = lebih dari 5 menit setelah mulai kerja sebenarnya, yaitu 15 menit sebelum shift (untuk shift 09:00: hadir paling lambat 08:45, setelah 08:50 dihitung terlambat). Hendra yang bertanggung jawab, ini pandangan kedua.",
+  amH:"Ringkasan jam kerja", amTileS:"Jam kerja untuk gaji, keterlambatan, lembur", amHint:"Dibandingkan dengan jadwal. Jam dihitung dari 15 menit sebelum shift mulai sampai 15 menit setelah shift selesai. Lebih dari itu lembur, lebih awal tidak dihitung. Pada hari kerja lebih dari 6 jam, istirahat makan siang 1 jam tidak dihitung (kecuali Security). Minus = datang setelah shift mulai atau pulang sebelum shift selesai, lebih dari 5 menit. Istirahat makan siang juga tidak dihitung dalam minus. Contoh: shift 09:00 sampai 17:00, pulang jam 13:00 = kerja 4 jam, minus 3 jam. Hari sakit tidak dihitung minus jika sudah disetujui atau masih menunggu keputusan. Plus = tinggal lebih dari 15 menit setelah shift selesai. Terlambat = lebih dari 5 menit setelah mulai kerja sebenarnya, yaitu 15 menit sebelum shift (untuk shift 09:00: hadir paling lambat 08:45, setelah 08:50 dihitung terlambat). Hendra yang bertanggung jawab, ini pandangan kedua.",
   amDay:"hari", amDays:"hari", amLate:"terlambat", amFlex:"Jam kerja fleksibel: hanya total jam yang dihitung", amOnTime:"selalu tepat waktu", amOver:"lembur", amNoStampDay:"hari tanpa absen masuk", amNoStamp:"hari tanpa absen masuk", amNoOutDay:"hari tanpa absen keluar", amNoOut:"hari tanpa absen keluar",
   amNoPlanDay:"hari tanpa jadwal", amNoPlan:"hari tanpa jadwal", amNoPlanInfo:"tidak ada jadwal untuk hari-hari ini, tidak bisa dibandingkan", amNotCounted:"tidak dihitung (sebelum shift)", amNone:"Belum ada absen masuk di bulan ini.", lvSaveFail:"BELUM tersimpan. Tidak ada koneksi atau server menolak. Coba lagi.",
   lvChangeOverlap:"Tanggal ini bertabrakan dengan pengajuan lain orang ini.", blTooBig:"File terlalu besar (maks 10 MB).", lvCertPending:"Surat dokter masih menunggu diunggah. Akan terkirim begitu ada koneksi.",
@@ -3554,6 +3598,9 @@ const T={
   lvLeft2:"tersisa", lvDone:"Selesai.",
   st_requested:"menunggu", st_approved:"disetujui",
   st_rejected:"tidak disetujui", st_cancelled:"dibatalkan",
+  amAlt:"Tidak bisa diperbarui. Angka ini dari jam {t}.",
+  ladeFail:"Tidak bisa dimuat. Mohon tunggu sebentar, lalu coba lagi.", lvSchon:"Permintaan ini sudah tidak terbuka lagi. Mohon cek hasilnya di daftar.", koTagFehlt:"\u201cTerlambat\u201d dan \u201cpulang lebih awal\u201d tidak bisa dimuat.", koFixL:"Jamnya salah? Hendra bisa memperbaikinya.", loeschFrage:"Hapus entri ini?\n\n{x}",
+  stateVoll:"Memori HP penuh. Belum tersimpan, biarkan aplikasi tetap terbuka.", rnWas:"pesan",
   stateOk:"Semua tersimpan", stateWaiting:"Tersimpan di HP ini", stateLocal:"Tersimpan di HP ini",
   pinCheck:"Memeriksa\u2026",pinObvious:"Pilih PIN lain. Jangan 123456, jangan enam angka yang sama.",
   pinSix:"PIN harus tepat 6 angka.",
@@ -3735,7 +3782,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-22a";
+const APP_VERSION = "2026-12-22b";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -3872,6 +3919,38 @@ try{ const c=JSON.parse(localStorage.getItem("tg-geteilt")||"null"); if(c && c.d
 const gedeckt=i=>{ const q=TASKS[i];
   return !!(q && q.shared && GETEILT.d===heuteISO() && GETEILT.m[q.doc]) && S.done.indexOf(taskKey(i))<0; };
 const isDone=i=>S.done.indexOf(taskKey(i))>=0 || gedeckt(i);
+/* Bruno 22b F7: Beim Abmelden wird alles geleert (gemeinsames Geraet). Nach dem PIN kommen die eigenen Haken von heute vom
+   Server zurueck. Nur ergaenzen, nie wegnehmen; was noch im Postausgang liegt oder waehrenddessen getippt wird, gewinnt. */
+let hakenStand=0;
+let hakenUhr=null;
+/* Bruno Runde 2: Eine Antwort, die unterwegs war, waehrend ein Haken weggenommen und gesendet wurde, brachte ihn zurueck. Darum gilt sie nur,
+   wenn vorher und nachher nichts Eigenes im Postausgang lag und dazwischen nichts getippt oder gesendet wurde. Sonst gleich noch einmal fragen. */
+async function ladeMeineHaken(n){
+  n=typeof n==="number"?n:0;
+  const m=me(), tag=heuteISO(); if(!m || demoAktiv()) return;
+  const eigene=()=>POST.filter(x=>x && x.who===m.id && x.daten && (x.daten.sop||x.daten.doc));
+  const nochmal=()=>{ clearTimeout(hakenUhr); hakenUhr=setTimeout(()=>ladeMeineHaken(n+1).catch(()=>{}), 1500); };
+  if(eigene().length && n<4) return nochmal();
+  const stand=hakenStand, liegt=eigene();   /* n=4: haengt ein Eintrag fest, kommt wenigstens der Rest zurueck */
+  const rows=await sbGet("rpc/meine_haken_heute");
+  if(!Array.isArray(rows) || !me() || me().id!==m.id || heuteISO()!==tag || S.hakenTag!==tag) return;
+  if(hakenStand!==stand){ if(n<8) nochmal(); return; }
+  const wartet=new Set(liegt.map(x=>x.daten.sop).filter(Boolean)), wDoc=new Set(liegt.map(x=>x.daten.doc).filter(Boolean));
+  let neu=false; const auf={broken:"r1",missing:"r2",no_time:"r3",someone_else:"r4"};
+  rows.forEach(z=>{
+    if(wartet.has(z.sop)) return;
+    const q=TASKS.find(x=>x.id===z.sop)||GUIDES.find(x=>x.id===z.sop); if(!q || wDoc.has(q.doc)) return;
+    const k=q.id, a=S.steps[k]||[];
+    (z.schritte||[]).forEach(c=>{ const j=(q.steps||[]).findIndex(x=>x.sid===c.s); if(j<0 || a.indexOf(j)>=0) return;
+      a.push(j); neu=true; if(c.g){ S.nope=S.nope||{}; S.nope[k]=S.nope[k]||{}; S.nope[k][j]={g:c.g, note:c.n||null}; } });
+    if(a.length) S.steps[k]=a;
+    if(z.status==="done" && S.done.indexOf(k)<0){ S.done.push(k); delete S.blocked[k]; neu=true; }
+    if(z.status==="blocked" && S.done.indexOf(k)<0 && S.blocked[k]==null){ S.blocked[k]=auf[z.grund]||"other"; neu=true; }
+  });
+  if(!neu) return;
+  save(); renderGroups();
+  if(here()==="s-sop" && cur!==null && !(($("#reason-other")||{}).value)) openSop(cur, curKind, true);
+}
 async function ladeGeteilt(){
   const rows=await sbGet("rpc/geteilt_heute");
   if(!Array.isArray(rows)) return;
@@ -4213,11 +4292,11 @@ async function ladeAnwesenheitMonat(){
   if(!amMonat) amMonat=amStart(amArt);
   const monat=amMonat, key=amSchluessel(), bis=amBisTag(), zr="p_von="+monat+"&p_bis="+bis;
   if(mo) mo.textContent=amArt!=="monat" ? amSpanne(monat,bis,S.lang==="id") : new Date(monat+"T00:00:00Z").toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{month:"long",year:"numeric",timeZone:"UTC"});
-  box.innerHTML="";
-  amDaten=null;
-  { const am=$("#am-csv-msg"); if(am){ am.textContent=""; am.className="lverr"; } }
+  const gleich=!!(amDaten && !amDaten.fehler && amDaten.key===key);   /* Bruno 22b L4: der 30-s-Takt klappte Aufgeklapptes zu */
+  if(!gleich){ box.innerHTML=""; amDaten=null; }
+  if(!gleich){ const am=$("#am-csv-msg"); if(am){ am.textContent=""; am.className="lverr"; } }
   let rows; try{ rows=await sbGet(amArt==="monat" ? "rpc/anwesenheit_monat?p_monat="+monat : "rpc/anwesenheit_zeitraum?"+zr); }
-  catch(e){ if(amSchluessel()!==key) return; amDaten={key, monat, bis, art:amArt, fehler:true, rows:[]}; const code=parseInt(e&&e.message,10); box.innerHTML=`<p class="lverr">${code>=400?t.rsErr.replace("{code}",code):t.rsOffline}</p>`; return; }
+  catch(e){ if(amSchluessel()!==key) return; if(gleich){ amDaten.alt=true; amZeichnen(); return; } amDaten={key, monat, bis, art:amArt, fehler:true, rows:[]}; const code=parseInt(e&&e.message,10); box.innerHTML=`<p class="lverr">${code>=400?t.rsErr.replace("{code}",code):t.rsOffline}</p>`; return; }
   if(amSchluessel()!==key) return;
   /* 160 (Dennis/Nina 19.11.): Hendra und Dilla haben flexible Zeit, nur die Gesamtzeit zaehlt.
      Fehlt die Funktion (alte DB), bleibt alles wie bisher. */
@@ -4225,33 +4304,59 @@ async function ladeAnwesenheitMonat(){
   try{ const f=await mitZeitlimit(sbGet("rpc/flexible_personen"), 8000); flex=new Set((f||[]).map(x=>typeof x==="string"?x:(x && (x.flexible_personen||x.id)))); }catch(e){}
   const weg={}; try{ const w=await mitZeitlimit(sbGet(amArt==="monat" ? "rpc/weg_monat?p_monat="+monat : "rpc/weg_zeitraum?"+zr), 8000); (Array.isArray(w)?w:[]).forEach(x=>{ weg[x.person_id]=x; }); }catch(e){}   /* 201 */
   if(amSchluessel()!==key) return;
-  amDaten={key, monat, bis, art:amArt, rows:rows||[], flex, stand:new Date()};
-  const mitDaten=(rows||[]).filter(r=>r.tage>0||r.ohne_stempel>0);
+  /* 212 (Nina 21.12.2026): Minus und krank je Person. konto=null heisst: nicht geladen, dann steht das da und keine Null. */
+  let konto=null; try{ const k=await mitZeitlimit(sbGet("rpc/stunden_konto?"+zr), 15000); if(Array.isArray(k)){ konto={}; k.forEach(x=>{ konto[x.person_id]=x; }); } }catch(e){}
+  if(amSchluessel()!==key) return;
+  if(!konto && gleich && amDaten.konto){ amDaten.alt=true; amZeichnen(); return; }   /* Bruno Runde 2: lieber die letzte ganze Fassung mit Uhrzeit als Minus still weg */
+  amDaten={key, monat, bis, art:amArt, rows:rows||[], flex, weg, konto, stand:new Date()};
+  amZeichnen();
+}
+let amSort="name";
+const koMinusMin=k=>k?(k.spaet_min||0)+(k.frueh_min||0):0;
+function amSortieren(a){ amSort=a; document.querySelectorAll("[data-amsort]").forEach(b=>{ const an=b.dataset.amsort===a; b.classList.toggle("on",an); b.setAttribute("aria-pressed",an); }); amZeichnen(); }
+function amZeichnen(){
+  const t=L(), box=$("#am-list"), d=amDaten; if(!box || !d || d.fehler) return;
+  const {rows,flex,weg,konto}=d, k=r=>konto&&konto[r.person_id];
+  const offen=new Set([...box.querySelectorAll("[data-kobox]:not([hidden])")].map(x=>x.dataset.kobox));
+  const mitDaten=rows.filter(r=>r.tage>0||r.ohne_stempel>0||(k(r)&&(k(r).krank_tage||k(r).krank_offen)));
+  const so=$("#am-sort"); if(so) so.hidden=!konto || mitDaten.length<2;
+  const wert=r=>!k(r)?0:amSort==="minus"?koMinusMin(k(r)):amSort==="krank"?k(r).krank_tage*100+k(r).krank_gegangen*10+k(r).krank_offen:0;
+  mitDaten.sort((a,b)=>wert(b)-wert(a) || String(a.name).localeCompare(String(b.name)));
   const tagWort=(n,eins,viele)=>n+" "+(n===1?eins:viele);
-  box.innerHTML = mitDaten.length ? mitDaten.map(r=>{
-      /* Zeile 1: Stempel. Zeile 2: Bewertung gegen den Dienstplan - nur, wo
+  const rot=x=>`<span class="warn" style="display:inline">${x}</span>`;
+  const tagZeile=x=>{ const w=[]; if(x.krank) w.push(x.krank==="tag"?t.koTTag:x.krank==="gegangen"?t.koTGing:t.koTOffen);
+    if(x.spaet) w.push(t.koTSpaet.replace("{m}",minText(x.spaet))); if(x.frueh) w.push(t.koTFrueh.replace("{m}",minText(x.frueh)));
+    return `<small style="display:block"><b>${datumKurz(x.d)}</b> \u00b7 ${w.map(escHtml).join(" \u00b7 ")}</small>`; };
+  box.innerHTML = (d.alt?`<p class="lverr bad">${escHtml(t.amAlt.replace("{t}", d.stand.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Makassar"})))}</p>`:"")+(konto?"":`<p class="lverr bad">${escHtml(t.koFehlt)}</p>`)+(mitDaten.length ? mitDaten.map(r=>{
+      /* Zeile 1: Minus, Plus, krank (212). Zeile 2: Stempel. Zeile 3: Bewertung gegen den Dienstplan - nur, wo
          es einen gibt. Stempeltage ohne Dienstplan werden genannt, nicht
          verschwiegen (Bruno 31a, Fund 1). Keine haengenden Punkte (Fund 4). */
+      const ko=k(r), z0=[];
+      if(koMinusMin(ko)) z0.push(rot(`${t.koMinus} ${minText(koMinusMin(ko))}`));
+      if(r.ueber_min) z0.push(`${t.koPlus} ${minText(r.ueber_min)}`);
+      if(ko && ko.krank_tage) z0.push((ko.krank_tage===1?t.koKrank1:t.koKrank.replace("{n}",ko.krank_tage))+(ko.krank_gegangen?" ("+t.koGing.replace("{n}",ko.krank_gegangen)+")":""));
+      if(ko && ko.krank_offen) z0.push(ko.krank_offen===1?t.koOffen1:t.koOffen.replace("{n}",ko.krank_offen));
       const z1=[tagWort(r.tage,t.amDay,t.amDays), r.stunden+" h"];
-      if(r.ohne_stempel) z1.push(`<span class="warn" style="display:inline">${tagWort(r.ohne_stempel,t.amNoStampDay,t.amNoStamp)}</span>`);
+      if(r.ohne_stempel) z1.push(rot(tagWort(r.ohne_stempel,t.amNoStampDay,t.amNoStamp)));
       /* 147: Tage mit "in", aber ohne "out" zaehlen null Stunden. Rot, damit
          Hendra sie mit "Change" nachtraegt (Hendra 12.11.2026). */
-      if(r.ohne_ging) z1.push(`<span class="warn" style="display:inline">${tagWort(r.ohne_ging,t.amNoOutDay,t.amNoOut)}${r.ohne_ging_tage?" ("+escHtml(r.ohne_ging_tage)+")":""}</span>`);
+      if(r.ohne_ging) z1.push(rot(tagWort(r.ohne_ging,t.amNoOutDay,t.amNoOut)+(r.ohne_ging_tage?" ("+escHtml(r.ohne_ging_tage)+")":"")));
       if(r.ohne_plan) z1.push(`${tagWort(r.ohne_plan,t.amNoPlanDay,t.amNoPlan)}`);
       const bewertet = r.tage - r.ohne_plan;   /* Stempeltage mit Dienstplan */
       const z2=[];
       if(flex.has(r.person_id)) z2.push(t.amFlex);
-      else if(r.zu_spaet) z2.push(`<span class="warn" style="display:inline">${r.zu_spaet}\u00d7 ${t.amLate} (${minText(r.spaet_min)})</span>`);
+      else if(r.zu_spaet) z2.push(rot(`${r.zu_spaet}\u00d7 ${t.amLate}${ko?"":" ("+minText(r.spaet_min)+")"}`));
       else if(bewertet>0) z2.push(t.amOnTime);
-      if(r.ueber_min) z2.push(`${t.amOver} ${minText(r.ueber_min)}`);
       if(r.vor_fenster_min) z2.push(`${minText(r.vor_fenster_min)} ${t.amNotCounted}`);
       if(weg[r.person_id] && weg[r.person_id].minuten>0) z2.push(`${minText(weg[r.person_id].minuten)} ${t.wegMonat}`);
       if(!bewertet && !r.zu_spaet && r.ohne_plan>0) z2.push(t.amNoPlanInfo);   /* nur, wenn wirklich Plan fehlt (Bruno 31b, Fund 2) */
-      return `<div class="lvitem"><div class="d"><b>${escHtml(r.name)}</b>
+      const id=escHtml(r.person_id), tage=ko&&Array.isArray(ko.tage)?ko.tage:[], auf=offen.has(r.person_id);
+      return `<div class="lvitem" style="flex-wrap:wrap"><button class="koz" data-ko="${id}" aria-expanded="${auf}" ${ko?"":"disabled"}><span class="d"><b>${escHtml(r.name)}</b>
+      ${z0.length?`<small style="display:block">${z0.join(" \u00b7 ")}</small>`:""}
       <small style="display:block">${z1.join(" \u00b7 ")}</small>
-      ${z2.length?`<small style="display:block">${z2.join(" \u00b7 ")}</small>`:""}</div>
-      <span class="lvst ${r.zu_spaet?"requested":""}">${r.zu_spaet||0}</span></div>`; }).join("")
-    : `<p class="lverr">${amArt==="monat"?t.amNone:t.amNoneZr}</p>`;
+      ${z2.length?`<small style="display:block">${z2.join(" \u00b7 ")}</small>`:""}</span>${ko?`<span class="kopf" aria-hidden="true">\u203a</span>`:""}</button>
+      <div data-kobox="${id}" ${auf?"":"hidden"} style="width:100%;margin-top:8px">${tage.length?tage.map(tagZeile).join("")+(tage.some(x=>x.spaet||x.frueh)?`<small style="display:block;margin-top:6px;opacity:.75">${escHtml(me()&&me().mgr?t.koFix:t.koFixL)}</small>`:""):`<small>${escHtml(ko||konto?t.koNix:t.koFehlt)}</small>`}</div></div>`; }).join("")
+    : `<p class="lverr">${d.art==="monat"?t.amNone:t.amNoneZr}</p>`);
 }
 /* 167: Monatsuebersicht als Datei und als Seite (Nina 20.11.2026). Genau die Zahlen,
    die der Bildschirm fuer diesen Monat geladen hat, fuer alle Personen (auch die ohne
@@ -4267,7 +4372,7 @@ function amZeilen(){
       spaet:flex?"":(r.zu_spaet||0), spaetMin:flex?"":(r.spaet_min||0),
       ueber:r.ueber_min||0, vor:r.vor_fenster_min||0, ohneStempel:r.ohne_stempel||0,
       ohneGing:r.ohne_ging||0, ohneGingTage:r.ohne_ging_tage||"", ohnePlan:r.ohne_plan||0,
-      flex:flex?"yes":""
+      flex:flex?"yes":"", ...(ko=>({minus:ko?koMinusMin(ko):"", mSpaet:ko?ko.spaet_min:"", mFrueh:ko?ko.frueh_min:"" }))(d.konto&&d.konto[r.person_id])
     };
   });
 }
@@ -4275,8 +4380,9 @@ function amTitel(d){ return d.art==="monat" ? "Hours overview "+amMonatText(d.mo
 function amMonatText(m){ return new Date(m+"T00:00:00Z").toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}); }
 const AM_KOPF=["Employee","Department","Days checked in","Hours","Late (times)","Late (minutes)",
   "Overtime (minutes)","Early, not counted (minutes)","Shift but no check-in (days)",
-  "Check-in but no check-out (days)","Dates without check-out","Check-in without roster (days)","Flexible time"];
-function amWerte(z){ return [z.name,z.dep,z.tage,z.stunden,z.spaet,z.spaetMin,z.ueber,z.vor,z.ohneStempel,z.ohneGing,z.ohneGingTage,z.ohnePlan,z.flex]; }
+  "Check-in but no check-out (days)","Dates without check-out","Check-in without roster (days)","Flexible time",
+  "Minus (minutes)","Came after shift start (minutes)","Left early (minutes)"];
+function amWerte(z){ return [z.name,z.dep,z.tage,z.stunden,z.spaet,z.spaetMin,z.ueber,z.vor,z.ohneStempel,z.ohneGing,z.ohneGingTage,z.ohnePlan,z.flex,z.minus,z.mSpaet,z.mFrueh];   /* Elke 212: Kranktage bleiben in der App, die Datei verlaesst das Haus */ }
 let amSendet=false;
 async function amHolen(){
   const t=L(), msg=$("#am-csv-msg"), knopf=$("#am-csv");
@@ -4360,15 +4466,18 @@ async function ladeAnwesenheit(still){
   try{ rows=await sbGet("rpc/anwesenheit_tag?p_tag="+tag); }
   catch(e){ if(attTag===tag && lauf===attLauf && !tippt()){ box.innerHTML=`<p class="lverr">${t.rsOffline}</p>`; box.dataset.tag=""; } return }
   let weg=[]; try{ weg=await mitZeitlimit(sbGet("rpc/weg_tag?p_tag="+tag), 8000); if(!Array.isArray(weg)) weg=[]; }catch(e){ weg=null; }   /* 201 */
+  let ko={}, koFehlt=false; try{ const k=await mitZeitlimit(sbGet("rpc/stunden_konto?p_von="+tag+"&p_bis="+tag), 8000); (Array.isArray(k)?k:[]).forEach(x=>{ const y=(x.tage||[])[0]; if(y) ko[x.person_id]=y; }); }catch(e){ koFehlt=true; }   /* 212, Bruno 22b L8 */
   if(attTag!==tag || lauf!==attLauf || tippt()) return;
+  const koText=id=>{ const x=ko[id]; if(!x) return ""; const w=[]; if(x.krank) w.push(x.krank==="tag"?t.koTTag:x.krank==="gegangen"?t.koTGing:t.koTOffen);
+    if(x.spaet) w.push(t.koTSpaet.replace("{m}",minText(x.spaet))); if(x.frueh) w.push(t.koTFrueh.replace("{m}",minText(x.frueh))); return `<small class="${x.krank&&x.krank!=="offen"?"":"warn"}" style="display:block">${w.map(escHtml).join(" \u00b7 ")}</small>`; };
   const wegText=id=> weg===null ? "" : weg.filter(w=>w.person_id===id).map(w=>`<small style="display:block">${escHtml((w.zurueck?t.wegZeile:t.wegZeileOffen).replace("{a}",w.weg).replace("{b}",w.zurueck))}${w.darf_loeschen?` <button class="pinrst" data-wegdel="${escHtml(w.id)}">${escHtml(t.wegDel)}</button>`:""}</small>`).join("");
   box.dataset.tag=tag;
   const darf=istLeitung();
-  box.innerHTML = rows.length ? rows.map(r=>`
+  box.innerHTML = (koFehlt && rows.length ? `<p class="lverr bad">${escHtml(t.koTagFehlt)}</p>` : "") + (rows.length ? rows.map(r=>`
     <div class="lvitem" style="flex-wrap:wrap">
       <div class="d"><b>${escHtml(r.name)}</b>
         <small>${r.kam ? t.attKam+" "+r.kam+ortText(r.in_m,r.in_lat,r.in_lng)+(r.ging?" \u00b7 "+t.attGing+" "+r.ging+ortText(r.out_m,r.out_lat,r.out_lng):(r.ohne_ging?` \u00b7 <span class="warn" style="display:inline">${t.attNoOut}</span>`:""))+(r.stunden!=null?" \u00b7 "+r.stunden+" "+t.attStd:"")+(r.ueber_min?" \u00b7 +"+minText(r.ueber_min)+" "+t.amOver:"") : t.attNoStamp}${r.korrigiert_von?`<br><span class="warn">${t.attCorrected} ${escHtml(r.korrigiert_von)}${r.orig_kam?" ("+t.attWas+" "+r.orig_kam+(r.orig_ging?"\u2013"+r.orig_ging:"")+")":""}</span>`:""}</small>
-${wegText(r.person_id)}</div>
+${koText(r.person_id)}${wegText(r.person_id)}</div>
       ${darf?`<button class="pinrst" data-attedit="${r.person_id}">${t.attEdit}</button>
       <div class="rvfix" id="attedit-${r.person_id}" hidden style="width:100%;margin-top:6px;gap:6px;flex-wrap:wrap">
         <input class="lvin" type="time" data-akam="${r.person_id}" data-war="${r.kam||""}" value="${r.kam||""}" style="flex:1;min-width:110px">
@@ -4377,7 +4486,7 @@ ${wegText(r.person_id)}</div>
         ${(r.kam && tag<heuteISO())?`<button class="pinrst" data-attdel="${r.person_id}" data-atag="${tag}" style="width:100%">${t.attDel}</button>`:""}
       </div>`:""}
     </div>`).join("")
-    : `<p class="lverr">${t.attNone}</p>`;
+    : `<p class="lverr">${t.attNone}</p>`);
 }
 async function anwesenheitSpeichern(pid, tag){
   if(!tag) return;
@@ -4467,7 +4576,9 @@ async function ladeSchicht(){
   let rows; try{ rows=await sbGet("rpc/meine_schicht?p_tag="+heute); }catch(e){ return; }
   if(!me() || me().id!==m.id) return;          // Person hat inzwischen gewechselt
   const row=(rows&&rows[0])||null;
-  try{ localStorage.setItem("tg-shift", JSON.stringify({id:m.id, day:heute, row})); }catch(e){}
+  let flex=false; try{ flex=(await mitZeitlimit(sbGet("rpc/ich_bin_flexibel"), 8000))===true; }catch(e){}
+  if(!me() || me().id!==m.id) return;
+  try{ localStorage.setItem("tg-shift", JSON.stringify({id:m.id, day:heute, row, flex})); }catch(e){}
   zeigeSchicht(row);
   /* Die Tagesliste haengt an der Schicht (Schichtregel in mineTask). */
   try{ if(here()==="s-brief") renderGroups(); }catch(e){}
@@ -5643,7 +5754,11 @@ async function ladePersonen(){
 
 let POST = [];
 try{ POST = JSON.parse(localStorage.getItem("tg-post")||"[]") }catch(e){}
-const postSichern = () => { try{ localStorage.setItem("tg-post", JSON.stringify(POST)) }catch(e){} };
+let postVoll=false;
+/* Bruno 22b F11: Speicher voll hiess still verloren bei "Saved on this phone". Erst Zwischenspeicher freigeben (kommt vom Server wieder), sonst laut. */
+const postSichern = () => { const x=JSON.stringify(POST);
+  try{ localStorage.setItem("tg-post", x); postVoll=false; return; }catch(e){}
+  try{ Object.keys(localStorage).filter(k=>/^(tk_|tg-sops|tg-geteilt)/.test(k)).forEach(k=>localStorage.removeItem(k)); localStorage.setItem("tg-post", x); postVoll=false; }catch(e){ postVoll=POST.length>0; } };
 
 async function sbSend(pfad, koerper, methode, extra, zweiterVersuch, v){   /* v = vorgang() */
   /* Vorfuehrmodus: KEIN schreibender Aufruf geht durch. Das ist die harte
@@ -5694,6 +5809,8 @@ function melde(art, daten){
   /* Niemand angemeldet: nichts annehmen, sondern zur Namensliste (Bruno 02.12.). Ein Eintrag ohne Person
      ging sonst spaeter unter der naechsten raus, die sich anmeldet. */
   if(!me()){ setTimeout(()=>{ NAV=[]; go("s-login", false); showBack(); try{ alert(L().ankOkErr) }catch(_){} }, 0); return; }   /* danach: der Klick springt sonst zurueck */
+  if(art==="krank" && daten && daten.von<=heuteISO() && tagPlus(daten.von,(daten.tage||1)-1)>=heuteISO()) try{ localStorage.setItem("tg-krank", me().id+"|"+heuteISO()); }catch(e){}   /* Bruno 22b F4 */
+  hakenStand++;
   POST.push({art, daten, who: me().id}); postSichern();
   leerePostausgang();
   setTimeout(()=>{ if(POST.length) setState("warten") }, 3000);   /* Bruno 02g Alt-Fund 3: nie "All saved", solange etwas liegt */
@@ -5761,7 +5878,7 @@ async function leerePostausgangEinmal(){
           i++; continue }
         throw err;
       }
-      POST.splice(i,1); postSichern();   /* nur den gesendeten streichen */
+      POST.splice(i,1); hakenStand++; postSichern();   /* nur den gesendeten streichen */
     }
     const mineLeft = !myId || POST.some(e => e.who===myId);
     setState(mineLeft ? "warten" : "db");
@@ -6054,7 +6171,7 @@ function setState(w){
      Niemand muss etwas tun. Es ist eine Auskunft, keine Aufgabe. */
   const t=L();
   /* Alte Eintraege ohne Person gehen nie raus, also auch nichts versprechen (Bruno 02d, Fund 3). */
-  el.textContent = POST.some(e=>e && e.who) ? (t.stateWaiting||"Saved on this phone")
+  el.textContent = postVoll && POST.length ? t.stateVoll : POST.some(e=>e && e.who) ? (t.stateWaiting||"Saved on this phone")
                                : (w==="db" ? (t.stateOk||"All saved")
                                            : (t.stateLocal||"Saved on this phone"));
 }
@@ -7435,7 +7552,7 @@ async function zeigeAnkuendigungen(){
   const weg=()=>{ box.hidden=true; box.innerHTML=""; if(fr) fr.hidden=true; };
   if(!me() || demoAktiv() || TESTLAUF || !tokenGueltig()){ weg(); if(tile) tile.hidden=true; return; }
   let rows; try{ rows=await sbGet("rpc/ankuendigungen"); }
-  catch(e){ if(lauf===ankLauf){ weg(); if(tile) tile.hidden=true; } return; }   /* Funktion fehlt noch: Kachel bleibt weg */
+  catch(e){ if(lauf===ankLauf){ weg(); if(tile) tile.hidden=true; const b=$("#ank-alle"); if(here()==="s-ankalle" && b && !ankAlle.length) b.innerHTML=`<p class="lverr bad">${escHtml(L().ladeFail)}</p>`; } return; }   /* Funktion fehlt noch: Kachel bleibt weg. Bruno 22b L10: nicht "keine" sagen */
   if(lauf!==ankLauf) return;
   if(tile) tile.hidden=!istLeitung();
   ankAlle=Array.isArray(rows)?rows:[];
@@ -7918,6 +8035,7 @@ async function fuelleCockpit(){
      Personen ohne PIN (Security). */
   const ni2=$("#nichtich2"); if(ni2) ni2.hidden = brauchtPin(me());
   pushKnopf().catch(()=>{});
+  ladeMeineHaken().catch(()=>{});
   ladeGeteilt().catch(()=>{});
   /* Bruno 10.11. (Nachpruefung, Fund 1): Hendras Kachel "Daily lists" zaehlte
      nur beim Anmelden. fuelleCockpit laeuft auch beim Zurueckkehren und bei
@@ -9026,7 +9144,7 @@ async function ladeBday(){
 async function ladeGeburtstagEdit(){
   const t=L(), box=$("#be-list"); if(!box) return;
   let leute=[];
-  try{ leute = await sbGet("rpc/geburtstage_alle") }catch(e){ box.innerHTML=`<p class="lverr">${t.beErr}</p>`; ladeGeburtstagExtern().catch(()=>{}); return }
+  try{ leute = await sbGet("rpc/geburtstage_alle") }catch(e){ box.innerHTML=`<p class="lverr">${t.ladeFail}</p>`; ladeGeburtstagExtern().catch(()=>{}); return }
   box.innerHTML = leute.map(p=>{
     const d = p.bday_day||"", m = p.bday_month||"", y = p.bday_year||"";
     const gesetzt = p.bday_day && p.bday_month;
@@ -9057,7 +9175,7 @@ async function ladeGeburtstagExtern(){
   const nameIn=$("#bx-name"), dIn=$("#bx-d"), mIn=$("#bx-m"), add=$("#bx-add");
   if(nameIn) nameIn.placeholder=t.beExtName; if(dIn) dIn.placeholder=t.beDay; if(mIn) mIn.placeholder=t.beMonth; if(add) add.textContent=t.beExtAdd;
   let rows=[];
-  try{ rows = await sbGet("rpc/geburtstage_extern") }catch(e){ box.innerHTML=`<p class="lverr">${t.beErr}</p>`; return }
+  try{ rows = await sbGet("rpc/geburtstage_extern") }catch(e){ box.innerHTML=`<p class="lverr">${t.ladeFail}</p>`; return }
   if(!rows.length){ box.innerHTML=`<p class="sub">${t.beExtNone}</p>`; return }
   box.innerHTML = rows.map(r=>`<div class="lvitem" data-xrow="${r.id}">
       <div class="d"><b>${escHtml(r.name)}</b><small>${String(r.bday_day).padStart(2,"0")}.${String(r.bday_month).padStart(2,"0")}${r.bday_year?"."+r.bday_year:""}</small></div>
@@ -9394,8 +9512,12 @@ async function aufgabeUebersichtAbhaken(id){
   await ladeAufgabenUebersicht().catch(()=>{});
 }
 
+/* Bruno 22b L7: verschwand mit einem Tipp, und ein Fehler blieb still. */
+function wegFrage(sel){ const z=document.querySelector(sel), b=z&&z.closest(".lvitem")&&z.closest(".lvitem").querySelector(".d"); 
+  try{ return confirm(L().loeschFrage.replace("{x}", ()=>b ? b.innerText.trim().replace(/\s*\n\s*/g," \u00b7 ").slice(0,140) : "")); }catch(_){ return false; } }
 async function aufgabeLoeschen(id){
-  try{ await sbSend("rpc/aufgabe_loeschen", {p_task:id}); }catch(e){}
+  if(!wegFrage(`[data-tkdel="${CSS.escape(id)}"]`)) return;
+  try{ await sbSend("rpc/aufgabe_loeschen", {p_task:id}); }catch(e){ try{ alert(L().lvSaveFail) }catch(_){} }
   ladeAufgabenUebersicht().catch(()=>{});
 }
 
@@ -9451,7 +9573,7 @@ async function zeigeNeueAufgabe(){
 async function aufgabeZiele(){
   const who=$("#tk-who"); if(!who) return;
   let ziele=[];
-  try{ ziele = await sbGet("rpc/aufgabe_ziele") }catch(e){ ziele=[]; }
+  let zielFehler=false; try{ ziele = await sbGet("rpc/aufgabe_ziele") }catch(e){ ziele=[]; zielFehler=true; }
   /* Gruppen (Nina 21.10.): "Alle am Empfang", "Alle Assistenten" ... Eine
      Aufgabe, viele sehen sie, der Erste hakt ab, fuer alle weg. Welche
      Gruppen ich ansprechen darf, sagt der Server. Wert mit "g:" vorne. */
@@ -9462,7 +9584,7 @@ async function aufgabeZiele(){
     (gruppen.length ? `<p class="lvlab" style="width:100%;margin:4px 0 0">${escHtml(t.tkGroups)}</p>` +
       gruppen.map(g=>`<button type="button" class="dep ${tkWer.has("g:"+g.key)?"on":""}" data-tkwer="g:${g.key}">${escHtml((t.tkGroup&&t.tkGroup[g.key])||g.key)}</button>`).join("") : "") +
     (ziele.length ? `<p class="lvlab" style="width:100%;margin:8px 0 0">${escHtml(t.tkPeople)}</p>` +
-      ziele.map(p=>`<button type="button" class="dep ${tkWer.has(p.id)?"on":""}" data-tkwer="${p.id}">${escHtml(p.name)}</button>`).join("") : (gruppen.length ? "" : `<p class="lverr">${escHtml(t.tkNoTargets)}</p>`));
+      ziele.map(p=>`<button type="button" class="dep ${tkWer.has(p.id)?"on":""}" data-tkwer="${p.id}">${escHtml(p.name)}</button>`).join("") : (gruppen.length ? "" : `<p class="lverr">${escHtml(zielFehler?t.ladeFail:t.tkNoTargets)}</p>`));
 }
 
 let tkSending=false, tkPhotoBlob=null;
@@ -9513,7 +9635,7 @@ async function aufgabeSenden(){
     /* Bruno 132 (Fund 3): Nur die Leitung sieht auf s-review etwas. Alle
        anderen landeten auf einem leeren "What is stuck". Sie gehen nach Hause,
        wo eine Gruppenaufgabe an die eigene Gruppe unter "Tasks for you" steht. */
-    go(istLeitung() ? "s-review" : "s-brief");
+    if(here()==="s-tasknew") go(istLeitung() ? "s-review" : "s-brief");   /* Bruno 22b F13 */
   }catch(e){
     tkSending=false; if(btn) btn.disabled=false;
     if(!v.dran()){ vorgangVerloren(v, "vgTask", speicherFehler(e,"",v)==="saveUnsure"?"vgUnsure":"vgLost"); return; }
@@ -9928,7 +10050,7 @@ async function ladeBelege(){
   const t=L(), box=$("#bl-list"), ml=$("#bl-month"); if(!box) return;
   if(ml) ml.textContent = new Date().toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{month:"long",year:"numeric"});
   let liste=[];
-  try{ liste = await sbGet("rpc/belege_liste") }catch(e){ box.innerHTML=`<p class="lverr">${t.tkOfflineNone}</p>`; return }
+  try{ liste = await sbGet("rpc/belege_liste") }catch(e){ box.innerHTML=`<p class="lverr">${t.ladeFail}</p>`; return }
   if(!liste.length){ box.innerHTML=`<p class="lverr">${t.blNone}</p>`; return }
   box.innerHTML = liste.map(b=>{
     const betrag = b.amount!=null ? fmtRp(b.amount) : "";
@@ -10047,7 +10169,8 @@ async function belegSpeichern(){
 }
 
 async function belegLoeschen(id){
-  try{ await sbSend("rpc/beleg_loeschen", {p_id:id}); }catch(e){}
+  if(!wegFrage(`[data-bldel="${CSS.escape(id)}"]`)) return;
+  try{ await sbSend("rpc/beleg_loeschen", {p_id:id}); }catch(e){ try{ alert(L().lvSaveFail) }catch(_){} }
   ladeBelege().catch(()=>{});
 }
 
@@ -10183,7 +10306,7 @@ async function zeigeChats(){
 async function ladeChats(){
   const t=L(), box=$("#ch-list"); if(!box) return;
   let liste=[];
-  try{ liste = await sbGet("rpc/chat_liste") }catch(e){ box.innerHTML=`<p class="lverr">${t.tkOfflineNone}</p>`; return }
+  try{ liste = await sbGet("rpc/chat_liste") }catch(e){ box.innerHTML=`<p class="lverr">${t.ladeFail}</p>`; return }
   if(!liste.length){ box.innerHTML=`<p class="lverr">${t.chNone}</p>`; return }
   box.innerHTML = liste.map(c=>{
     const kat = c.category ? chCatText(c.category) : "";
@@ -10265,7 +10388,7 @@ async function zeigeNotiz(){
 async function ladeNotiz(){
   const t=L(), box=$("#rn-list"); if(!box) return;
   let liste=[];
-  try{ liste = await sbGet("rpc/leitung_nachricht_liste") }catch(e){ box.innerHTML=`<p class="lverr">${t.tkOfflineNone}</p>`; return }
+  try{ liste = await sbGet("rpc/leitung_nachricht_liste") }catch(e){ box.innerHTML=`<p class="lverr">${t.ladeFail}</p>`; return }
   if(!liste.length){ box.innerHTML=`<p class="lverr">${t.rnNone}</p>`; return }
   /* Nina 04.11.2026: Erledigtes bleibt 7 Tage grau stehen, mit "Done by".
      Sonst sieht Nina nie, was Micha schon abgehakt hat. Offen zuerst. */
@@ -10320,11 +10443,16 @@ async function notizSpeichern(){
   msg.className="lverr"; msg.textContent="";
   if(task.trim().length<2){ msg.textContent=t.rnTaskErr; return; }
   notizSending=true; if(btn) btn.disabled=true;
+  /* Bruno 22b F9: gehoert der Person, die sie schrieb; Kennung gegen doppelt; nie von einem anderen Bildschirm wegreissen */
+  const v=vorgang(), daten={p_text:task}; daten.p_id=kennungFuer("notiz", v, daten, null);
   try{
-    await sbSend("rpc/leitung_nachricht_senden", {p_text:task});
+    await sbSend("rpc/leitung_nachricht_senden", daten, undefined, undefined, undefined, v);
+    kennungFertig("notiz", daten.p_id);
     notizSending=false; if(btn) btn.disabled=false;
-    go("s-brief");
-  }catch(e){ notizSending=false; if(btn) btn.disabled=false; msg.textContent=t.rnErr; }
+    if(v.dran() && here()==="s-notizneu") go("s-brief");
+  }catch(e){ notizSending=false; if(btn) btn.disabled=false;
+    if(!v.dran()){ vorgangVerloren(v, "rnWas", speicherFehler(e,"",v)==="saveUnsure"?"vgUnsure":"vgLost"); return; }
+    meldeFehler("s-notizneu", msg, speicherFehler(e,"rnErr",v), "rnWas"); }
 }
 /* Erledigt: erst senden, dann wegnehmen (wie bei den Chats, Bruno-Fund). */
 async function notizErledigt(id){
@@ -10483,8 +10611,14 @@ async function ladeOffene(){
   const kasten=$("#lv-chef"); if(!kasten) return;
   if(!istLeitung()){ kasten.hidden=true; return }
   kasten.hidden=false;
-  let liste=[], erste=[];
-  try{ [liste, erste] = await Promise.all([sbGet("app_leave_open?select=*"), sbGet("app_leave_all?select=name,von,bis&erstes_jahr=is.true").catch(()=>[])]) }catch(e){ return }
+  let liste=[], erste=[], insch=[];
+  try{ [liste, erste] = await Promise.all([sbGet("app_leave_open?select=*"), sbGet("app_leave_all?select=name,von,bis&erstes_jahr=is.true").catch(()=>[])]);
+    const kr=liste.filter(x=>x.kind==="sick").map(x=>x.from_day).sort();
+    if(kr.length) insch=await sbGet("rpc/krank_in_schicht?p_von="+kr[0]+"&p_bis="+kr[kr.length-1]).catch(()=>[]); }
+  catch(e){   /* Bruno 22b L2: leer sah aus wie "nichts offen" */
+    const o=$("#lv-offen"); if(o && !o.querySelector("[data-antrag]")) o.innerHTML=`<p class="lverr bad">${escHtml(L().ladeFail)}</p>`; ladeNeuigkeiten(); return null; }
+  const schicht = r => r.kind==="sick" ? (insch||[]).find(x=>x.antrag===r.id && x.ein_tag) : null;   /* 212: krank nach dem Einstempeln */
+  const ablehnbar = r => schicht(r) && !r.krankschein_pfad && !r.cert_seen;   /* Rosa 212: mit Arztbrief wird bezahlt, dann gibt es kein "Reject", nur "falsch eingetragen" */
   const chefSache = r => nurChef(PEOPLE.find(p=>p.n===r.name)), selbst = r => !!me() && r.name===me().n;
   const t=L();
   /* Hendras Ablauf vom 27.08.2026, Punkt 2: Er prueft Dienstplan, ob Ersatz
@@ -10498,7 +10632,7 @@ async function ladeOffene(){
   { const n=$("#lv-sec-n"); if(n){ n.hidden=!liste.length; n.textContent=liste.length||""; } }
   $("#lv-offen").innerHTML = liste.length ? liste.map(r=>`
     <div class="lvitem" data-antrag="${r.id}" style="flex-wrap:wrap">
-      <div class="d">
+      <div class="d" ${schicht(r)?'style="flex:1 1 100%"':""}>
         <b>${escHtml(r.name)}</b>
         <small>${datumKurz(r.from_day)}${r.to_day!==r.from_day?" \u2013 "+datumKurz(r.to_day):""}
           &middot; ${Number(r.days)} ${Number(r.days)===1?t.lvDay:t.lvDays}
@@ -10508,14 +10642,17 @@ async function ladeOffene(){
         ${r.kurzfristig&&r.kind!=="sick"?`<small class="warn">${t.lvShort}</small>`:""}
         ${(r.kind==="holiday"||r.kind==="religion") && (erste||[]).some(z=>z.name===r.name && z.von && r.from_day>=z.von && r.from_day<=z.bis) ? `<small class="warn">${t.lvFirstWarn}</small>` : ""}
         ${r.kind!=="sick"&&me()&&me().mgr&&!me().lead&&!chefSache(r)?`<small class="warn">${t.lvAskFirst}</small>`:""}
-        ${r.kind==="sick"?`<label class="lvcert">
+        ${schicht(r)?`<small style="display:block">${escHtml(krankGingText(t,schicht(r)))}</small>
+          <small class="warn">${ablehnbar(r)?t.skOhneBrief:""}${me()&&!me().lead&&!chefSache(r)?" "+t.lvAskFirst:""}</small>
+          ${r.krankschein_pfad?`<button class="pinrst" data-cert-view="${escHtml(r.krankschein_pfad)}" data-cert-typ="${escHtml(r.krankschein_typ||"")}" style="margin-top:6px">&#128196; ${t.lvCertView}</button>`:""}`
+        :r.kind==="sick"?`<label class="lvcert">
             <input type="checkbox" data-cert="${r.id}" ${r.cert_seen?"checked":""}>
             <span>${t.lvCert}</span></label>
           ${r.krankschein_pfad?`<button class="pinrst" data-cert-view="${escHtml(r.krankschein_pfad)}" data-cert-typ="${escHtml(r.krankschein_typ||"")}" style="margin-top:6px">&#128196; ${t.lvCertView}</button>`
                              :`<small class="warn">${t.lvCertNone}</small>`}`:""}
       </div>
       ${chefSache(r)?`<small class="warn" style="width:100%">${selbst(r)?t.lvOwn:t.lvChefOnly}</small>`:`<div class="lvbtns">
-        ${r.kind==="sick"?`<button class="lvno" data-sickweg="${r.id}">${t.lvSickDel}</button>`:`<button class="lvno" data-nein="${r.id}">${t.lvNo}</button>`}
+        ${r.kind==="sick"?`<button class="lvno" data-sickweg="${r.id}" ${ablehnbar(r)?"data-schicht=\"1\"":""}>${ablehnbar(r)?t.skNein:t.lvSickDel}</button>`:`<button class="lvno" data-nein="${r.id}">${t.lvNo}</button>`}
         <button class="lvyes" data-ja="${r.id}">${r.kind==="sick"?t.lvNoted:t.lvYes}</button>
       </div>`}
       <div class="rvfix" ${chefSache(r)?"hidden":""} style="width:100%;margin-top:6px">
@@ -10530,6 +10667,7 @@ async function ladeOffene(){
     : `<p class="lverr">${t.lvNoneOpen}</p>`;
 
   ladeNeuigkeiten();
+  return liste;
 }
 
 /* Was entschieden wurde. Fuer Micha und Nina eine Mitteilung, fuer Hendra
@@ -10539,7 +10677,7 @@ async function ladeOffene(){
 async function ladeNeuigkeiten(){
   const kasten=$("#lv-news"); if(!kasten || !istLeitung()) return;
   let liste=[];
-  try{ liste = await sbGet("app_leave_news?select=*&limit=12") }catch(e){ return }
+  try{ liste = await sbGet("app_leave_news?select=*&limit=12") }catch(e){ if(!kasten.querySelector(".lvitem")) kasten.innerHTML=`<p class="lverr bad">${escHtml(L().ladeFail)}</p>`; ladeKrank(); return }
   const t=L();
   kasten.innerHTML = liste.length ? liste.map(r=>`
     <div class="lvitem">
@@ -10565,7 +10703,7 @@ async function ladeNeuigkeiten(){
    Beginns (Migration 126). */
 let krankJahr=null;
 /* 14.12.2026 (Nina): auch aus "Leave and sick today" heraus genutzt, darum eigene Funktion. */
-function krankZeile(r, t, baliTag){
+function krankZeile(r, t, baliTag, ging){
     const brief = r.krankschein_pfad
       ? `<button class="pinrst" data-cert-view="${escHtml(r.krankschein_pfad)}" data-cert-typ="${escHtml(r.krankschein_typ||"")}" style="margin-top:6px">&#128196; ${t.lvCertView}</button>`
       : r.krankschein_geloescht ? `<small style="display:block">${t.lvKrankDeleted}</small>`
@@ -10576,10 +10714,11 @@ function krankZeile(r, t, baliTag){
     const stand = r.status==="approved" ? t.lvNoted : (t["st_"+r.status]||r.status);
     return `<div class="lvitem" style="flex-wrap:wrap;margin-left:10px">
       <div class="d"><small style="display:block"><b>${datumKurz(r.from_day)}${r.to_day!==r.from_day?" \u2013 "+datumKurz(r.to_day):""}</b> &middot; ${Number(r.days)} ${Number(r.days)===1?t.lvDay:t.lvDays}</small>
-        ${gesehen}${noted}${notiz}${brief}</div>
+        ${ging?`<small style="display:block">${escHtml(krankGingText(t,ging))}</small>`:""}${gesehen}${noted}${notiz}${ging&&!r.krankschein_pfad?"":brief}</div>
       <span class="lvst ${escHtml(r.status)}">${stand}</span></div>`; }
 async function ladeKrank(){
   const kasten=$("#lv-krank"); if(!kasten || !istLeitung()) return;
+  const werKrank=me().id;
   const t=L(); let liste=[];
   if(!krankJahr) krankJahr=parseInt(heuteISO().slice(0,4),10);
   const jahr=krankJahr;
@@ -10590,7 +10729,8 @@ async function ladeKrank(){
   kasten.style.opacity=".45";
   try{
   liste = await sbGet("rpc/krankmeldungen?p_jahr="+jahr);
-  if(krankJahr!==jahr) return;   /* inzwischen weitergeblaettert */
+  const insch={}; try{ (await sbGet("rpc/krank_in_schicht?p_von="+jahr+"-01-01&p_bis="+jahr+"-12-31")||[]).forEach(x=>{ insch[x.antrag]=x; }); }catch(e){}   /* 212 */
+  if(krankJahr!==jahr || !me() || me().id!==werKrank) return;   /* inzwischen weitergeblaettert oder jemand anderes am Geraet */
   kasten.style.opacity="";
   /* standTag liefert schon den Bali-Tag als Text (Bruno 125, Fund 1) */
   const baliTag = ts => ts ? standTag(ts) : null;
@@ -10601,8 +10741,9 @@ async function ladeKrank(){
     g.rows.push(r); g.n++; g.tage+=Number(r.days)||0;
   }
   gruppen.sort((a,b)=>b.tage-a.tage || String(a.name).localeCompare(String(b.name)));
-  const zeile = r => krankZeile(r, t, baliTag);
-  const summe = g => `${g.n} ${g.n===1?t.lvKrankReport:t.lvKrankReports} \u00b7 ${+g.tage.toFixed(1)} ${t.lvKrankSickDays}`;
+  const zeile = r => krankZeile(r, t, baliTag, insch[r.id]);
+  const gings = g => g.rows.filter(r=>insch[r.id]&&r.status!=="cancelled").length;
+  const summe = g => `${gings(g)?t.koGing.replace("{n}",gings(g))+" \u00b7 ":""}${g.n} ${g.n===1?t.lvKrankReport:t.lvKrankReports} \u00b7 ${+g.tage.toFixed(1)} ${t.lvKrankSickDays}`;
   kasten.innerHTML = gruppen.length ? gruppen.map(g=>`<div class="lvitem"><div class="d"><b>${escHtml(g.name)}</b>
       <small style="display:block">${summe(g)}${g.dept?" &middot; "+escHtml(g.dept):""}</small></div>
       <span class="lvst">${+g.tage.toFixed(1)}</span></div>${g.rows.map(zeile).join("")}`).join("")
@@ -10882,12 +11023,13 @@ async function blattHolen(){
 /* Krank aus Versehen statt Urlaub (Hendra 23.10.): zuruecknehmen, nicht
    ablehnen. Der Server erlaubt Ablehnen bei Krank weiterhin nicht. */
 let chefSendet=false;   /* Doppeltipp-Sperre fuer Hendras Knoepfe (Bruno 23a, Fund 7) */
-async function krankZuruecknehmen(id){
-  const t=L(); if(chefSendet) return; if(!confirm(t.lvSickDelAsk)) return;
+const krankGingText=(t,x)=>(x.ging?t.skGing:t.skGingOffen).replace("{a}",x.kam).replace("{b}",x.ging||"");
+async function krankZuruecknehmen(id, schicht){
+  const t=L(); if(chefSendet){ try{ alert(t.attBusy) }catch(_){} return; } if(!confirm(schicht?t.skNeinFrage:t.lvSickDelAsk)) return;
   chefSendet=true;
   const zeile=document.querySelector(`[data-antrag="${id}"]`); if(zeile) zeile.style.opacity=".4";
-  try{ await sbSend("rpc/urlaub_zuruecknehmen", {p_antrag:id, p_grund:"entered by mistake (removed by manager)"}); }
-  catch(e){ chefSendet=false; if(zeile) zeile.style.opacity="1"; try{ alert(t.lvSaveFail) }catch(_){} return; }   /* Bruno 23a, Fund 1: nicht "nichts verloren" sagen */
+  try{ if(schicht) await sbSend("rpc/krank_ablehnen", {p_antrag:id}); else await sbSend("rpc/urlaub_zuruecknehmen", {p_antrag:id, p_grund:"entered by mistake (removed by manager)"}); }
+  catch(e){ chefSendet=false; if(zeile) zeile.style.opacity="1"; if(schicht){ await entscheidungGescheitert(id); return; } try{ alert(t.lvSaveFail) }catch(_){} return; }   /* Bruno 23a, Fund 1: nicht "nichts verloren" sagen */
   chefSendet=false;
   await ladeOffene().catch(()=>{}); await ladeTeamUrlaub().catch(()=>{});
 }
@@ -10895,7 +11037,7 @@ async function krankZuruecknehmen(id){
 async function datumAendern(id){
   const t=L(); const von=document.querySelector(`[data-evon="${id}"]`), bis=document.querySelector(`[data-ebis="${id}"]`);
   if(!von||!bis||!von.value||!bis.value||bis.value<von.value){ try{ alert(t.lvChangeBad) }catch(_){} return; }
-  if(chefSendet) return; chefSendet=true;
+  if(chefSendet){ try{ alert(t.attBusy) }catch(_){} return; } chefSendet=true;
   const zeile=document.querySelector(`[data-antrag="${id}"]`); if(zeile) zeile.style.opacity=".4";
   try{ await sbSend("rpc/urlaub_aendern", {p_antrag:id, p_von:von.value, p_bis:bis.value}); }
   catch(e){ chefSendet=false; if(zeile) zeile.style.opacity="1";
@@ -10908,21 +11050,25 @@ async function datumAendern(id){
 }
 
 async function entscheide(id, ja){
-  const zeile=document.querySelector(`[data-antrag="${id}"]`);
+  if(chefSendet){ if(chefSendet!==id) try{ alert(L().attBusy) }catch(_){} return; } chefSendet=id;   /* derselbe Antrag: Doppeltipp, still. Anderer: sagen. Bruno 22b L1: ein Tipp, eine Entscheidung */
+  const t=L(), zeile=document.querySelector(`[data-antrag="${id}"]`);
   if(zeile) zeile.style.opacity=".4";
-  try{
-    await sbSend("rpc/urlaub_entscheiden", {p_antrag:id, p_ja:ja, p_notiz:null});
-    await ladeOffene();
-    await ladeUrlaub();
-  }catch(e){
+  try{ await sbSend("rpc/urlaub_entscheiden", {p_antrag:id, p_ja:ja, p_notiz:null}); }
+  catch(e){
+    chefSendet=false; if(zeile) zeile.style.opacity="1";
     /* Nina 23.10.: "Ohne letter kein noted." Der Server sagt letter_missing,
        der Bildschirm sagt es in Worten. */
-    if(/letter_missing/.test(String(e&&e.message||e))){ if(zeile) zeile.style.opacity="1"; try{ alert(L().lvCertMissing) }catch(_){} return; }
-    /* Fehlgeschlagen heisst hier fast immer: jemand anders war schneller.
-       Also nicht meckern, sondern neu laden und den echten Stand zeigen. */
-    if(zeile) zeile.style.opacity="1";
-    await ladeOffene();
+    if(/letter_missing/.test(String(e&&e.message||e))){ try{ alert(t.lvCertMissing) }catch(_){} return; }
+    await entscheidungGescheitert(id); return;
   }
+  chefSendet=false;
+  await ladeOffene().catch(()=>{}); await ladeUrlaub().catch(()=>{});
+}
+/* Bruno 22b L1: Frueher lud die App hier nur still neu, Hendra hielt den Urlaub fuer genehmigt. Jetzt steht immer da, was los ist:
+   Antrag nicht mehr in der frischen Liste = jemand war schneller. Sonst: nicht gespeichert. */
+async function entscheidungGescheitert(id){
+  const t=L(); let liste=null; try{ liste=await ladeOffene(); }catch(_){}
+  try{ alert(Array.isArray(liste) && !liste.some(r=>r.id===id) ? t.lvSchon : t.lvSaveFail) }catch(_){}
 }
 
 /* Nina 16.12.2026: Namen antippen -> alle Tage im Arbeitsjahr (ab persoenlichem Startdatum, 209). Daten aus dem
@@ -11485,6 +11631,8 @@ function tagesgrenze(){
     S.done=[]; S.blocked={}; S.steps={}; S.nope={};
     for(const k in LAUF) delete LAUF[k];
     save();
+    /* Bruno 22b F8: die offene Liste zeigte noch die Haken von gestern, wurde nie fertig */
+    setTimeout(()=>{ try{ if(here()==="s-sop" && cur!==null) openSop(cur, curKind, true); }catch(e){} }, 0);
   }
   if(S.hakenTag !== heute){ S.hakenTag = heute; save();
     /* Neuer Tag, neue Schicht: Zwischenspeicher von gestern zaehlt nicht mehr. */
@@ -11499,7 +11647,7 @@ function tagesgrenze(){
     const heute = heuteISO();
     if(tag!==heute){ S.started=null; S.startedAt=null; save();
       /* Bruno 02h Fund 1: App ueber Nacht offen. Ohne das fehlte morgens "Start my day", und "End of shift" blieb stehen. */
-      try{ zeigeStartLeiste() }catch(e){} }
+      try{ zeigeStartLeiste(); if(here()==="s-frueh" && $("#fr-ok").hidden) fruehVorbei(); }catch(e){} }
   }
 }
 function grenzenSetzen(){
@@ -11756,8 +11904,9 @@ async function wiederVerbinden(){
     if(me() && online && tokenGueltig() && !document.hidden){
       const h=here();
       if(h==="s-leave" && istLeitung() && !document.querySelector("#lv-offen [id^='lvedit-']:not([hidden])")){ ladeOffene().catch(()=>{}); }
-      if(h==="s-brief"){ ladeMeineAufgaben().catch(()=>{}); if(istLeitung()) ladeAbwesend(false).catch(()=>{}); }
-      if(h==="s-review"){ ladeAufgabenUebersicht().catch(()=>{}); }
+      const kommentar=!!document.querySelector("#"+h+" [id^='tknote-']:not([hidden])");   /* Bruno 22b F6: nie ein offenes Kommentarfeld wegzeichnen */
+      if(h==="s-brief"){ if(!kommentar) ladeMeineAufgaben().catch(()=>{}); if(istLeitung()) ladeAbwesend(false).catch(()=>{}); }
+      if(h==="s-review" && !kommentar){ ladeAufgabenUebersicht().catch(()=>{}); }
       if(h==="s-attend" && !document.querySelector("#att-list [id^='attedit-']:not([hidden])")){ ladeAnwesenheit(true).catch(()=>{}); }
       if(h==="s-reports"){ ladeTagesberichte("#tb-list2", 14).catch(()=>{}); }
       if(h==="s-attmonth"){ ladeAnwesenheitMonat().catch(()=>{}); }
@@ -12002,6 +12151,7 @@ function geteiltUmschalten(){
    SOP-Lauf (Bruno-Fund 1, schwer). Leert die lokalen Zustaende und den
    Lauf-Cache. */
 function sitzungZuruecksetzen(){
+  attLauf++;   /* Elke 212: eine spaete Antwort fuellt die geleerte Liste nicht wieder */
   try{ tkAllesFestmachen(); }catch(e){}   /* 27b H2: letzte Chance, bevor die Sitzung wechselt */
   hoeFuer=null;
   /* Bruno 02.12.2026 (02d, Fund 1, alt): Der Stempel der Vorperson geht nie an die Naechste. Sonst tippt sie
@@ -12089,7 +12239,7 @@ function sitzungZuruecksetzen(){
 }
 function vergissGeraet(){
   try{ umsatzWeg(); localStorage.removeItem("ck_stuck"); localStorage.removeItem("tg-shift"); localStorage.removeItem("tg-geteilt"); GETEILT={d:null,m:{}}; zeigeSchicht(null);
-    ["lv-offen","lv-news","lv-tabelle","att-list","tb-list","tb-list2","aw-list","rs-list"].forEach(id=>{ const el=$("#"+id); if(el) el.innerHTML=""; }); }catch(e){}
+    ["lv-offen","lv-news","lv-tabelle","lv-krank","att-list","tb-list","tb-list2","aw-list","rs-list"].forEach(id=>{ const el=$("#"+id); if(el) el.innerHTML=""; }); }catch(e){}
   neueAnmeldung();   /* alles, was noch unterwegs ist, gilt ab jetzt nicht mehr */
   pinMaskeAngeboten = false; S.tokenFuer = null;
   /* Aufgaben-Zwischenspeicher mit abmelden, damit am geteilten Tresen-Handy
@@ -12485,6 +12635,7 @@ function renderActions(){
 let NAV=[];
 function here(){const s=$(".screen.on"); return s?s.id:null}
 function back(){
+  if(here()==="s-frueh"){ if(!$("#fr-ok").hidden){ fruehFertig(); return; } fruehWer=null; go("s-brief", false); return; }   /* 212 */
   if(here()==="s-hoende"){ if(hoeSendet) return; hoeWeiter(); return; }   /* Bruno 27b N: nicht waehrend des Sendens */   /* 27b: schon ausgestempelt, Zurueck heisst "ohne Notiz" */
   if(!NAV.length) return;
   const ziel = NAV.pop();
@@ -12553,12 +12704,19 @@ async function invWach(an){
 }
 /* Nach Sperren/Wechseln gibt der Browser die Sperre frei: auf s-inv neu anfordern. */
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && document.querySelector("#s-inv.on")) invWach(true); });
+let schirmSeit=0;
+/* Bruno 22b F1/F12: Der zweite Tipp eines Doppeltipps beantwortete die Frage, die gerade erst aufging (Minusstunden, Stimmung "okay"). */
+document.addEventListener("click", e=>{ if(performance.now()-schirmSeit<500 && e.target.closest && e.target.closest(".screen")){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 function go(id, push){
   if(id==="s-mood" && !moodOffen) id="s-clock";
   /* 27b H1: die Uebergabe-Frage nach dem Schichtende kommt nie in den Verlauf */
   if(here()==="s-hoende" && id!=="s-hoende"){ hoeFuer=null; push=false; }
+  if(here()==="s-frueh" && id!=="s-frueh"){ fruehWer=null; push=false; }   /* 212: kommt nie in den Verlauf */
   if(here()==="s-mood" && id!=="s-mood"){ $$("#s-mood .mood").forEach(b=>b.classList.remove("on")); moodOffen=false; push=false; }
   const from=here();
+  if(from!==id && [id,from].some(x=>x==="s-frueh"||x==="s-mood"||x==="s-hoende")) schirmSeit=performance.now();
+  /* Bruno 22b F10: Von der fertigen Liste nach Hause heisst zurueck, nicht vorwaerts. Sonst fuehrt der Zurueck-Pfeil auf die tote Liste. */
+  if(id==="s-brief" && from==="s-sop"){ push=false; const h=NAV.indexOf("s-brief"); if(h>=0) NAV.length=h; }
   /* Die Namensliste ist der Anfang. Von dort wird der Verlauf geleert,
      sonst wandert man beim Zurueckgehen durch den ganzen letzten Tag. */
   if(id==="s-login"){ NAV=[]; }
@@ -12793,6 +12951,56 @@ function zeigeStartLeiste(){
    (offline-sicher). Danach S.started leeren, damit morgen frisch
    eingecheckt wird. 27a: als eigene Funktion, weil das Schichtende am
    Empfang erst ueber die Uebergabe-Frage (s-hoende) kommt. */
+/* 212: Schichtende von heute, wenn es noch mehr als 5 Minuten hin ist (sonst null). Flexible Zeit (Dilla, Hendra), Leitung,
+   kein Plan oder Vorfuehrung: keine Frage. */
+let fruehWer=null;
+function baliZeit(){ return new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Asia/Makassar"}); }
+function fruehBis(){
+  const m=me(), sh=schichtHeute(); if(!m || demoAktiv() || (m.lead && !m.mgr) || !sh || !sh.starts_at || !sh.ends_at || sh.ends_at<sh.starts_at) return null;
+  try{ if(JSON.parse(localStorage.getItem("tg-shift")||"{}").flex) return null; }catch(e){}
+  try{ if(localStorage.getItem("tg-krank")===m.id+"|"+heuteISO()) return null; }catch(e){}   /* heute schon krank gemeldet */
+  const min=x=>Number(x.slice(0,2))*60+Number(x.slice(3,5));
+  return min(baliZeit()) < min(sh.ends_at)-5 ? sh.ends_at.slice(0,5) : null;
+}
+function fruehFragen(ende){ fruehWer=me().id; $("#fr-frage").hidden=false; $("#fr-ok").hidden=true; $("#fr-s").textContent=L().frS.replace("{e}",ende); $("#fr-s").dataset.e=ende; go("s-frueh", false); }
+function fruehKrank(){
+  if(!(fruehWer && me() && me().id===fruehWer)) return;
+  try{ tagesgrenze() }catch(_){}
+  if(!S.started){ fruehVorbei(); return; }
+  try{ if(!confirm(L().frSicher)) return; }catch(_){ return; }
+  fruehNotiz=uebergabeFrage();   /* Bruno 22b F2: VOR dem Ausstempeln, sonst ist der getippte Text weg */
+  schichtAusstempeln();
+  melde("krank", {von:heuteISO(), tage:1, cert:null});
+  $("#fr-frage").hidden=true; $("#fr-ok").hidden=false;
+  /* Hilde 22b: nie "Hendra gets a message", solange die Meldung noch auf dem Handy liegt. Elke: schliesst sich selbst. */
+  const seit=Date.now(), wer=fruehWer;
+  const stand=()=>{ if(here()!=="s-frueh" || $("#fr-ok").hidden || fruehWer!==wer) return;
+    const wartet=POST.some(x=>x.art==="krank"), o=$("#fr-oks"), txt=(wartet && Date.now()-seit>2500) ? L().frOkOff : L().frOkS;
+    if(o && o.textContent!==txt) o.textContent=txt;
+    if(Date.now()-seit>(wartet?30000:12000)){ fruehFertig(); return; }
+    setTimeout(stand,700); };
+  stand();
+}
+let fruehNotiz=false;
+/* Bruno 22b F3: Frage ueber Nacht offen. Nie tote Knoepfe, zurueck zur Uebersicht mit "Start my day". */
+function fruehVorbei(){ fruehWer=null; if(here()==="s-frueh") go("s-brief", false); zeigeStartLeiste(); try{ $("#start-leiste").scrollIntoView({block:"center"}) }catch(_){} }
+function fruehFertig(){
+  const m=me(), wer=fruehWer; fruehWer=null;
+  if(m && m.id===wer && fruehNotiz){ fruehNotiz=false; hoeFuer=m.id; go("s-hoende", false); return; }
+  go("s-clock", false);
+}
+/* Soll nach dem Ausstempeln die Uebergabe-Frage kommen? Wenn ja, ist das Feld danach vorbereitet. */
+function uebergabeFrage(){
+  const m=me(), schonNotiz = m && hoMeinHeute.wer===m.id && hoMeinHeute.tag===heuteISO();
+  if(!m || !istEmpfang() || demoAktiv() || schonNotiz) return false;
+  const ta=$("#hoe-text"), alt=$("#ho-text"), msg=$("#hoe-msg");
+  if(ta){ const v=(alt && alt.value.trim()) ? alt.value : ""; ta.value=v; ta.placeholder=L().hoPh;
+    /* Bruno 27b N2: lief Save im Feld schon einmal, dieselbe Kennung weiterverwenden */
+    if(v && alt.dataset.hoid && alt.dataset.hotext===v.trim().slice(0,1500)){ ta.dataset.hoid=alt.dataset.hoid; ta.dataset.hotext=alt.dataset.hotext; }
+    else { delete ta.dataset.hotext; delete ta.dataset.hoid; } }
+  if(msg){ msg.hidden=true; msg.textContent=""; }
+  return true;
+}
 function schichtAusstempeln(){
     tkAllesFestmachen();
     wegBeenden();   /* noch weg? Dann endet die Abwesenheit mit dem Feierabend */
@@ -12865,7 +13073,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#mode")){ if(NUR_DUNKEL) return;
     setMode(document.documentElement.getAttribute("data-mode")==="dark"?"light":"dark");return}
   const l=e.target.closest("[data-lang]");
-  if(l){S.lang=l.dataset.lang;save();tr(); try{ if(here()==="s-leave"){ zeichneUrlaub(lvListe); urlaubRechnen(); efRechnen(); if(istLeitung() && !document.querySelector("[data-lvtagebox]:not([hidden])")) ladeTeamUrlaub().catch(()=>{}); } else if(here()==="s-attmonth"){ amFreiZeigen(); if(amEnde==="?") amFreiLesen(); else ladeAnwesenheitMonat().catch(()=>{}); } else if(here()==="s-bestell") zeichneBsNeu(); else if(here()==="s-bestliste") ladeBsListe().catch(()=>{}); else if(here()==="s-pfall"){ const ps=$("#pf-such"); if(ps) ps.placeholder=L().pfSearchPh; zeichnePfListe(); } else if(here()==="s-pfakte") zeichnePfAkte(); else if(here()==="s-pfneu"){ pfFormLesen(); zeichnePfNeu(); } }catch(_){} return}
+  if(l){S.lang=l.dataset.lang;save();tr(); try{ if(here()==="s-frueh"){ const x=$("#fr-s"); if(x&&x.dataset.e) x.textContent=L().frS.replace("{e}",x.dataset.e); } else if(here()==="s-leave"){ zeichneUrlaub(lvListe); urlaubRechnen(); efRechnen(); if(istLeitung() && !document.querySelector("[data-lvtagebox]:not([hidden])")) ladeTeamUrlaub().catch(()=>{}); } else if(here()==="s-attmonth"){ amFreiZeigen(); if(amEnde==="?") amFreiLesen(); else ladeAnwesenheitMonat().catch(()=>{}); } else if(here()==="s-bestell") zeichneBsNeu(); else if(here()==="s-bestliste") ladeBsListe().catch(()=>{}); else if(here()==="s-pfall"){ const ps=$("#pf-such"); if(ps) ps.placeholder=L().pfSearchPh; zeichnePfListe(); } else if(here()==="s-pfakte") zeichnePfAkte(); else if(here()==="s-pfneu"){ pfFormLesen(); zeichnePfNeu(); } }catch(_){} return}
   if(e.target.closest("#sharedtoggle")){ geteiltUmschalten(); return }
   if(e.target.closest("#entw-login")){ entwPin(false).catch(()=>{}); return }
   if(e.target.closest("#entw-neu")){ entwPin(true).catch(()=>{}); return }
@@ -13108,7 +13316,7 @@ document.addEventListener("click",e=>{
         PINGEZEIGT[pr.dataset.pin] = pin;
         alert(t.pinResetNew.split("%s").join(name).replace("%p", pin));
       })
-      .catch(()=>{ pr.textContent = "!" })
+      .catch(()=>{ pr.textContent = "!"; try{ alert(L().lvSaveFail) }catch(_){} })
       .finally(()=>{ delete pr.dataset.laeuft });
     return;
   }
@@ -13124,13 +13332,15 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#lv-csv")){ blattHolen().catch(()=>{}); return }
   if(e.target.closest("#lv-text-btn")){ lvTextZeigen(); return }
   const ja=e.target.closest("[data-ja]");   if(ja){  entscheide(ja.dataset.ja, true);   return }
-  const sw=e.target.closest("[data-sickweg]"); if(sw){ krankZuruecknehmen(sw.dataset.sickweg); return }
+  const sw=e.target.closest("[data-sickweg]"); if(sw){ krankZuruecknehmen(sw.dataset.sickweg, !!sw.dataset.schicht); return }
   const dt=e.target.closest("[data-datum]"); if(dt){ const ed=$("#lvedit-"+dt.dataset.datum); if(ed) ed.hidden=!ed.hidden; return }
   const es=e.target.closest("[data-esave]"); if(es){ datumAendern(es.dataset.esave); return }
   const ak=e.target.closest("[data-attedit]"); if(ak){ const ed=$("#attedit-"+ak.dataset.attedit); if(ed) ed.hidden=!ed.hidden; return }
   const as=e.target.closest("[data-attsave]"); if(as){ anwesenheitSpeichern(as.dataset.attsave, as.dataset.atag); return }
   const wd=e.target.closest("[data-wegdel]"); if(wd){ wegLoeschen(wd.dataset.wegdel, wd); return; }
   const ad=e.target.closest("[data-attdel]"); if(ad){ const row=ad.closest(".lvitem"), b=row&&row.querySelector("b"); anwesenheitLoeschen(ad.dataset.attdel, b?b.textContent:"", ad.dataset.atag); return }
+  { const a=e.target.closest("[data-amsort]"); if(a){ amSortieren(a.dataset.amsort); return }
+    const b=e.target.closest("[data-ko]"); if(b){ const x=document.querySelector(`[data-kobox="${CSS.escape(b.dataset.ko)}"]`); if(x){ x.hidden=!x.hidden; b.setAttribute("aria-expanded",!x.hidden); } return } }
   if(e.target.closest("#krank-prev")){ krankJahr=(krankJahr||parseInt(heuteISO().slice(0,4),10))-1; ladeKrank().catch(()=>{}); return }
   if(e.target.closest("#krank-next")){ krankJahr=(krankJahr||parseInt(heuteISO().slice(0,4),10))+1; ladeKrank().catch(()=>{}); return }
   { const aa=e.target.closest("[data-amart]"); if(aa){ amArtSetzen(aa.dataset.amart); return } }
@@ -13198,25 +13408,23 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#hoe-save")){ hoeSpeichern(); return; }
   if(e.target.closest("#btn-weg")){ wegStarten(); return; }
   if(e.target.closest("#btn-weg-ende")){ wegBeenden(); return; }
-  if(e.target.closest("#btn-endday")){
-    if(wegJetzt()){ try{ if(!confirm(L().wegEndeFrage)) return; }catch(_){ return; } }
+  if(e.target.closest("#fr-krank")){ fruehKrank(); return; }
+  if(e.target.closest("#fr-nein")){ fruehWer=null; go("s-brief", false); return; }
+  if(e.target.closest("#fr-fertig")){ fruehFertig(); return; }
+  if(e.target.closest("#btn-endday") || e.target.closest("#fr-anders")){
+    const ausFrueh=!!e.target.closest("#fr-anders");
+    if(ausFrueh && !(fruehWer && me() && me().id===fruehWer)) return;
+    if(!ausFrueh && wegJetzt()){ try{ if(!confirm(L().wegEndeFrage)) return; }catch(_){ return; } }
     /* Ohne Stempel von heute kein "End of shift": das schriebe Kommen = Gehen, also 0 Stunden. */
     try{ tagesgrenze() }catch(_){}
-    if(!S.started){ zeigeStartLeiste(); try{ $("#start-leiste").scrollIntoView({block:"center"}) }catch(_){} return; }
+    if(!S.started){ fruehVorbei(); return; }
+    if(!ausFrueh){ const ende=fruehBis(); if(ende){ fruehFragen(ende); return; } }
+    fruehWer=null;
     /* 27a (Paket A, Bruno 27b H1/M3): ERST ausstempeln, dann am Empfang nach der Uebergabe-Notiz
        fragen (wenn heute noch keine von dieser Person da ist). Wer die Frage liegen laesst, ist
        trotzdem ausgestempelt. Ein angefangener Text aus dem Feld wird mitgenommen, samt Kennung. */
     const m=me();
-    const schonNotiz = m && hoMeinHeute.wer===m.id && hoMeinHeute.tag===heuteISO();
-    const fragen = !!m && istEmpfang() && !demoAktiv() && !schonNotiz;
-    if(fragen){
-      const ta=$("#hoe-text"), alt=$("#ho-text"), msg=$("#hoe-msg");
-      if(ta){ const v=(alt && alt.value.trim()) ? alt.value : ""; ta.value=v; ta.placeholder=L().hoPh;
-        /* Bruno 27b N2: lief Save im Feld schon einmal, dieselbe Kennung weiterverwenden */
-        if(v && alt.dataset.hoid && alt.dataset.hotext===v.trim().slice(0,1500)){ ta.dataset.hoid=alt.dataset.hoid; ta.dataset.hotext=alt.dataset.hotext; }
-        else { delete ta.dataset.hotext; delete ta.dataset.hoid; } }
-      if(msg){ msg.hidden=true; msg.textContent=""; }
-    }
+    const fragen = uebergabeFrage();
     schichtAusstempeln();
     if(fragen){ hoeFuer=m.id; go("s-hoende"); return; }
     hoeWeiter(); return;
@@ -13294,6 +13502,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest(".nopebox")) return;
 
   const st=e.target.closest(".step");
+  if(st || e.target.closest("#sop-done")){ const alt=S.hakenTag; try{ tagesgrenze() }catch(_){} if(S.hakenTag!==alt) return; }   /* Bruno 22b F8: erster Tipp am neuen Tag zeigt die leere Liste */
   if(st && performance.now()-sopOffenAm<600) return;   /* Bruno 07g: monotone Uhr, 600 ms */
   if(st){
     /* 142 (Bruno Fund 1): Bei einer von der Kollegin erledigten geteilten
