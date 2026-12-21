@@ -1740,12 +1740,24 @@
     <section class="screen" id="s-attmonth">
       <button class="back" data-go="s-brief">&#8249; <span data-t="back"></span></button>
       <h1 data-t="amH"></h1>
-      <div class="rvfix" style="align-items:center;gap:8px;margin-top:6px">
-        <button class="pinrst" id="am-prev" style="min-width:44px">&#8249;</button>
-        <b id="am-monat" style="flex:1;text-align:center"></b>
-        <button class="pinrst" id="am-next" style="min-width:44px">&#8250;</button>
+      <!-- 210 (Hendra + Nina 21.12.2026): Lohn laeuft vom 21. bis 20., dazu freie Tage. -->
+      <div class="rvfix" id="am-art" role="group" style="gap:8px;margin-top:10px;align-items:stretch">
+        <button class="reason" data-amart="monat" style="flex:1;width:auto;min-height:48px;margin:0;padding:8px;text-align:center" data-t="amArtMonat"></button>
+        <button class="reason" data-amart="lohn" style="flex:1;width:auto;min-height:48px;margin:0;padding:8px;text-align:center" data-t="amArtLohn"></button>
+        <button class="reason" data-amart="frei" style="flex:1;width:auto;min-height:48px;margin:0;padding:8px;text-align:center" data-t="amArtFrei"></button>
       </div>
-      <p class="sub" data-t="amHint"></p>
+      <div id="am-frei" hidden style="margin-top:10px">
+        <div class="rvfix" style="gap:8px">
+          <label style="flex:1;min-width:0"><small data-t="amVon"></small><input class="lvin" type="date" id="am-von"></label>
+          <label style="flex:1;min-width:0"><small data-t="amBis"></small><input class="lvin" type="date" id="am-bis"></label>
+        </div>
+        <p class="lverr bad" id="am-frei-msg"></p>
+      </div>
+      <div class="rvfix" id="am-blaettern" style="align-items:center;gap:8px;margin-top:6px">
+        <button class="pinrst" id="am-prev" aria-label="Back" style="min-width:48px;min-height:44px">&#8249;</button>
+        <b id="am-monat" style="flex:1;text-align:center"></b>
+        <button class="pinrst" id="am-next" aria-label="Next" style="min-width:48px;min-height:44px">&#8250;</button>
+      </div>
       <div id="am-list" style="margin-top:10px"></div>
       <!-- 167 (Nina 20.11.2026): "einen Download der Liste ... so wie beim leave Bereich,
            damit wir eine Gesamtuebersicht haben". Dieselben Zahlen wie oben, fuer den
@@ -1757,6 +1769,7 @@
         <button class="pinrst" id="am-page" style="margin-top:10px">&#128196; <span data-t="lvPage"></span></button>
         <p class="lverr" id="am-csv-msg"></p>
       </div>
+      <p class="sub" data-t="amHint" style="margin-top:14px"></p>
     </section>
 
     <section class="screen" id="s-roster">
@@ -2898,10 +2911,12 @@ const T={
   efTooFarSick:"Sick days can start at most 30 days from today.", efTooFarLeave:"Leave can start at most 1 year from today.",
   efOwn:"For yourself, use \u201cReport sick\u201d or \u201cRequest leave\u201d below.",
   efNoPerson:"This person is no longer active in the app.",
-  amSheetTxt:"Download the list of everyone for the month shown, or open it as a page to print or save as PDF.",
-  amGetWait:"The month overview is still loading. Try again in a moment.",
-  amGetCheck:"Look for it in Downloads or in the Files app.", amGetErr:"The month overview could not be loaded. Go back, open it again, then try again.", amPopup:"The page did not open. Your phone may block new pages. Use \u201cDownload the list\u201d instead.",
-  amH:"Month overview", amTileS:"Late arrivals, overtime, missing check-ins", amHint:"Compared with the roster. Hours count from 15 minutes before shift start to 15 minutes after shift end. Later than that is overtime, earlier does not count. On days over 6 hours, 1 hour lunch break is not counted (except Security). Late = more than 5 minutes after the real start, which is 15 minutes before the shift (for a 09:00 shift: be there by 08:45, after 08:50 counts as late). Hendra is in charge, this is your second pair of eyes.",
+  amArtMonat:"Month", amArtLohn:"21st \u2013 20th", amArtFrei:"Choose dates", amVon:"From", amBis:"To", amNoneZr:"No check-ins on these dates.",
+  amFreiLeer:"Choose both dates.", amFreiDreh:"The end date is before the start date.", amFreiLang:"Choose 3 months or less.",
+  amSheetTxt:"Download the list of everyone for the dates shown, or open it as a page to print or save as PDF.",
+  amGetWait:"The hours overview is still loading. Try again in a moment.",
+  amGetCheck:"Look for it in Downloads or in the Files app.", amGetErr:"The hours overview could not be loaded. Go back, open it again, then try again.", amPopup:"The page did not open. Your phone may block new pages. Use \u201cDownload the list\u201d instead.",
+  amH:"Hours overview", amTileS:"Hours for payroll, late arrivals, overtime", amHint:"Compared with the roster. Hours count from 15 minutes before shift start to 15 minutes after shift end. Later than that is overtime, earlier does not count. On days over 6 hours, 1 hour lunch break is not counted (except Security). Late = more than 5 minutes after the real start, which is 15 minutes before the shift (for a 09:00 shift: be there by 08:45, after 08:50 counts as late). Hendra is in charge, this is your second pair of eyes.",
   amDay:"day", amDays:"days", amLate:"late", amFlex:"Flexible time: only the total hours count", amOnTime:"always on time", amOver:"overtime", amNoStampDay:"day without check-in", amNoStamp:"days without check-in", amNoOutDay:"day without check-out", amNoOut:"days without check-out",
   amNoPlanDay:"day without roster", amNoPlan:"days without roster", amNoPlanInfo:"no roster for these days, nothing to compare", amNotCounted:"not counted (before shift)", amNone:"No check-ins in this month yet.", lvSaveFail:"NOT saved. No connection or the server said no. Please try again.",
   lvChangeOverlap:"These dates overlap another request of this person.", blTooBig:"The file is too big (max 10 MB).", lvCertPending:"A doctor's letter is still waiting to be uploaded. It will go out as soon as there is a connection.",
@@ -3428,12 +3443,14 @@ const T={
   efTooFarSick:"Hari sakit paling lambat mulai 30 hari dari hari ini.", efTooFarLeave:"Cuti paling lambat mulai 1 tahun dari hari ini.",
   efOwn:"Untuk diri sendiri, pakai \u201cLapor sakit\u201d atau \u201cAjukan cuti\u201d di bawah.",
   efNoPerson:"Orang ini sudah tidak terdaftar di aplikasi.",
-  amSheetTxt:"Unduh daftar semua orang untuk bulan yang ditampilkan, atau buka sebagai halaman untuk dicetak atau disimpan sebagai PDF.",
-  amGetWait:"Ringkasan bulan masih dimuat. Coba lagi sebentar lagi.",
-  amGetCheck:"Cari di Unduhan atau di aplikasi File.", amGetErr:"Ringkasan bulan tidak bisa dimuat. Kembali, buka lagi, lalu coba lagi.", amPopup:"Halaman tidak terbuka. HP Anda mungkin memblokir halaman baru. Pakai \u201cUnduh daftar\u201d saja.",
-  amH:"Ringkasan bulan", amTileS:"Terlambat, lembur, tanpa absen", amHint:"Dibandingkan dengan jadwal. Jam dihitung dari 15 menit sebelum shift mulai sampai 15 menit setelah shift selesai. Lebih dari itu lembur, lebih awal tidak dihitung. Pada hari kerja lebih dari 6 jam, istirahat makan siang 1 jam tidak dihitung (kecuali Security). Terlambat = lebih dari 5 menit setelah mulai kerja sebenarnya, yaitu 15 menit sebelum shift (untuk shift 09:00: hadir paling lambat 08:45, setelah 08:50 dihitung terlambat). Hendra yang bertanggung jawab, ini pandangan kedua.",
+  amArtMonat:"Bulan", amArtLohn:"Tgl 21 \u2013 20", amArtFrei:"Pilih tanggal", amVon:"Dari", amBis:"Sampai", amNoneZr:"Tidak ada absen masuk pada periode ini.",
+  amFreiLeer:"Pilih kedua tanggal.", amFreiDreh:"Tanggal akhir lebih awal dari tanggal mulai.", amFreiLang:"Pilih paling lama 3 bulan.",
+  amSheetTxt:"Unduh daftar semua karyawan untuk tanggal yang ditampilkan, atau buka sebagai halaman untuk dicetak atau disimpan sebagai PDF.",
+  amGetWait:"Ringkasan jam kerja masih dimuat. Coba lagi sebentar lagi.",
+  amGetCheck:"Cari di Unduhan atau di aplikasi File.", amGetErr:"Ringkasan jam kerja tidak bisa dimuat. Kembali, buka lagi, lalu coba lagi.", amPopup:"Halaman tidak terbuka. HP Anda mungkin memblokir halaman baru. Pakai \u201cUnduh daftar\u201d saja.",
+  amH:"Ringkasan jam kerja", amTileS:"Jam kerja untuk gaji, keterlambatan, lembur", amHint:"Dibandingkan dengan jadwal. Jam dihitung dari 15 menit sebelum shift mulai sampai 15 menit setelah shift selesai. Lebih dari itu lembur, lebih awal tidak dihitung. Pada hari kerja lebih dari 6 jam, istirahat makan siang 1 jam tidak dihitung (kecuali Security). Terlambat = lebih dari 5 menit setelah mulai kerja sebenarnya, yaitu 15 menit sebelum shift (untuk shift 09:00: hadir paling lambat 08:45, setelah 08:50 dihitung terlambat). Hendra yang bertanggung jawab, ini pandangan kedua.",
   amDay:"hari", amDays:"hari", amLate:"terlambat", amFlex:"Jam kerja fleksibel: hanya total jam yang dihitung", amOnTime:"selalu tepat waktu", amOver:"lembur", amNoStampDay:"hari tanpa absen masuk", amNoStamp:"hari tanpa absen masuk", amNoOutDay:"hari tanpa absen keluar", amNoOut:"hari tanpa absen keluar",
-  amNoPlanDay:"hari tanpa jadwal", amNoPlan:"hari tanpa jadwal", amNoPlanInfo:"tidak ada jadwal untuk hari-hari ini, tidak bisa dibandingkan", amNotCounted:"tidak dihitung (sebelum shift)", amNone:"Belum ada absen di bulan ini.", lvSaveFail:"BELUM tersimpan. Tidak ada koneksi atau server menolak. Coba lagi.",
+  amNoPlanDay:"hari tanpa jadwal", amNoPlan:"hari tanpa jadwal", amNoPlanInfo:"tidak ada jadwal untuk hari-hari ini, tidak bisa dibandingkan", amNotCounted:"tidak dihitung (sebelum shift)", amNone:"Belum ada absen masuk di bulan ini.", lvSaveFail:"BELUM tersimpan. Tidak ada koneksi atau server menolak. Coba lagi.",
   lvChangeOverlap:"Tanggal ini bertabrakan dengan pengajuan lain orang ini.", blTooBig:"File terlalu besar (maks 10 MB).", lvCertPending:"Surat dokter masih menunggu diunggah. Akan terkirim begitu ada koneksi.",
   pvT:"Terima notifikasi di HP ini?", pvS:"HP Anda memberi tahu saat ada tugas baru untuk Anda, atau saat manajemen menjawab pesan Anda. Hanya itu.", pvSLead:"HP Anda memberi tahu saat ada laporan sakit, permintaan cuti, atau laporan lain dari tim.", pvYes:"Nyalakan", pvNo:"Nanti saja",
   hoeT:"Ada yang perlu diketahui shift berikutnya?", hoeS:"Tulis di sini. Shift berikutnya melihatnya di beranda. Mohon jangan menulis tentang kesehatan rekan kerja.", hoeSave:"Simpan dan akhiri shift", hoeSkip:"Tanpa catatan. Akhiri shift", hoeFail:"BELUM tersimpan. Tidak ada internet. Teks Anda masih di sini. Ketuk Simpan lagi, atau sampaikan langsung ke shift berikutnya.",
@@ -3691,7 +3708,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-17a";
+const APP_VERSION = "2026-12-21a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -4128,26 +4145,60 @@ function ortText(m, lat, lng){
 /* Monatsuebersicht: wer kam zu spaet, wer blieb laenger, wer hat trotz
    Schicht nicht gestempelt. Zahlen gegen den Dienstplan, keine Bewertung. */
 let amMonat=null;
+/* 210: amMonat bleibt der Schluessel der Anzeige (erster Tag). amArt sagt, was er bedeutet:
+   "monat" = Kalendermonat, "lohn" = 21. bis 20. (amMonat ist der 21.), "frei" = amMonat bis amEnde. */
+let amArt="monat", amEnde=null;
+function amBisTag(){ return amArt==="lohn" ? monatPlus(amMonat,1).slice(0,8)+"20" : amArt==="frei" ? amEnde : tagPlus(monatPlus(amMonat,1),-1); }
+function amSchluessel(){ return amArt+"|"+amMonat+"|"+amEnde; }
+function amStart(art, tag){   /* Lohn: bis zum 30. noch der gerade abgeschlossene Zeitraum, danach der laufende */
+  const h=tag||heuteISO();
+  if(art==="monat") return h.slice(0,7)+"-01";
+  const v=tagPlus(h,-10), m=v.slice(0,7)+"-01";
+  return (Number(v.slice(8,10))>=21 ? m : monatPlus(m,-1)).slice(0,8)+"21";
+}
+function amSpanne(von, bis, id){ const f=(d,y)=>new Date(d+"T00:00:00Z").toLocaleDateString(id?"id-ID":"en-GB",{day:"numeric",month:"short",...(y?{year:"numeric"}:{}),timeZone:"UTC"});
+  return f(von, von.slice(0,4)!==bis.slice(0,4))+" \u2013 "+f(bis,true); }
+function amArtSetzen(art){
+  if(art===amArt) return;
+  if(art==="frei"){ const v=amMonat||amStart("monat"), b=amBisTag(); amArt="frei"; amMonat=v; amEnde=b; }
+  else { amArt=art; amEnde=null; amMonat=amStart(art); }
+  amFreiZeigen(); ladeAnwesenheitMonat().catch(()=>{});
+}
+function amFreiZeigen(){
+  document.querySelectorAll("#am-art [data-amart]").forEach(b=>{ const an=b.dataset.amart===amArt; b.classList.toggle("on",an); b.setAttribute("aria-pressed",an); });
+  const f=$("#am-frei"), bl=$("#am-blaettern"), v=$("#am-von"), b=$("#am-bis"), m=$("#am-frei-msg");
+  if(f) f.hidden=amArt!=="frei"; ["#am-prev","#am-next"].forEach(x=>{ const k=$(x); if(k) k.style.visibility=amArt==="frei"?"hidden":""; });
+  if(m) m.textContent=""; if(amArt==="frei"){ if(v) v.value=amMonat; if(b) b.value=amEnde; }
+}
+function amFreiLesen(){
+  const v=($("#am-von")||{}).value, b=($("#am-bis")||{}).value, m=$("#am-frei-msg"), t=L(); if(amArt!=="frei" || !m) return;
+  const tage=v&&b ? Math.round((Date.parse(b)-Date.parse(v))/864e5) : NaN;
+  const f = !v||!b ? t.amFreiLeer : tage<0 ? t.amFreiDreh : tage>91 ? t.amFreiLang : "";
+  m.textContent=f;
+  if(f){ amMonat=amMonat||v; amEnde="?"; amDaten=null; const x=$("#am-list"), mo=$("#am-monat"); if(x) x.innerHTML=""; if(mo) mo.textContent=""; return; }   /* nie alte Zahlen unter neuen Daten */
+  amMonat=v; amEnde=b; ladeAnwesenheitMonat().catch(()=>{});
+}
 function monatPlus(iso, n){ const d=new Date(iso+"T00:00:00Z"); d.setUTCMonth(d.getUTCMonth()+n); return d.toISOString().slice(0,10); }
 function minText(m){ return m>=60 ? Math.floor(m/60)+"h "+(m%60)+"m" : m+"m"; }
 async function ladeAnwesenheitMonat(){
   const t=L(); const box=$("#am-list"), mo=$("#am-monat"); if(!box) return;
-  if(!amMonat) amMonat=heuteISO().slice(0,7)+"-01";
-  const monat=amMonat;
-  if(mo) mo.textContent=new Date(monat+"T00:00:00Z").toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{month:"long",year:"numeric",timeZone:"UTC"});
+  if(amEnde==="?") return;   /* Bruno 21a: Datum fehlt oder passt nicht, der 30-s-Takt darf nicht fragen */
+  if(!amMonat) amMonat=amStart(amArt);
+  const monat=amMonat, key=amSchluessel(), bis=amBisTag(), zr="p_von="+monat+"&p_bis="+bis;
+  if(mo) mo.textContent=amArt!=="monat" ? amSpanne(monat,bis,S.lang==="id") : new Date(monat+"T00:00:00Z").toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{month:"long",year:"numeric",timeZone:"UTC"});
   box.innerHTML="";
   amDaten=null;
   { const am=$("#am-csv-msg"); if(am){ am.textContent=""; am.className="lverr"; } }
-  let rows; try{ rows=await sbGet("rpc/anwesenheit_monat?p_monat="+monat); }
-  catch(e){ if(amMonat!==monat) return; amDaten={monat, fehler:true, rows:[]}; const code=parseInt(e&&e.message,10); box.innerHTML=`<p class="lverr">${code>=400?t.rsErr.replace("{code}",code):t.rsOffline}</p>`; return; }
-  if(amMonat!==monat) return;
+  let rows; try{ rows=await sbGet(amArt==="monat" ? "rpc/anwesenheit_monat?p_monat="+monat : "rpc/anwesenheit_zeitraum?"+zr); }
+  catch(e){ if(amSchluessel()!==key) return; amDaten={key, monat, bis, art:amArt, fehler:true, rows:[]}; const code=parseInt(e&&e.message,10); box.innerHTML=`<p class="lverr">${code>=400?t.rsErr.replace("{code}",code):t.rsOffline}</p>`; return; }
+  if(amSchluessel()!==key) return;
   /* 160 (Dennis/Nina 19.11.): Hendra und Dilla haben flexible Zeit, nur die Gesamtzeit zaehlt.
      Fehlt die Funktion (alte DB), bleibt alles wie bisher. */
   let flex=new Set();
   try{ const f=await mitZeitlimit(sbGet("rpc/flexible_personen"), 8000); flex=new Set((f||[]).map(x=>typeof x==="string"?x:(x && (x.flexible_personen||x.id)))); }catch(e){}
-  const weg={}; try{ const w=await mitZeitlimit(sbGet("rpc/weg_monat?p_monat="+monat), 8000); (Array.isArray(w)?w:[]).forEach(x=>{ weg[x.person_id]=x; }); }catch(e){}   /* 201 */
-  if(amMonat!==monat) return;
-  amDaten={monat, rows:rows||[], flex, stand:new Date()};
+  const weg={}; try{ const w=await mitZeitlimit(sbGet(amArt==="monat" ? "rpc/weg_monat?p_monat="+monat : "rpc/weg_zeitraum?"+zr), 8000); (Array.isArray(w)?w:[]).forEach(x=>{ weg[x.person_id]=x; }); }catch(e){}   /* 201 */
+  if(amSchluessel()!==key) return;
+  amDaten={key, monat, bis, art:amArt, rows:rows||[], flex, stand:new Date()};
   const mitDaten=(rows||[]).filter(r=>r.tage>0||r.ohne_stempel>0);
   const tagWort=(n,eins,viele)=>n+" "+(n===1?eins:viele);
   box.innerHTML = mitDaten.length ? mitDaten.map(r=>{
@@ -4173,7 +4224,7 @@ async function ladeAnwesenheitMonat(){
       <small style="display:block">${z1.join(" \u00b7 ")}</small>
       ${z2.length?`<small style="display:block">${z2.join(" \u00b7 ")}</small>`:""}</div>
       <span class="lvst ${r.zu_spaet?"requested":""}">${r.zu_spaet||0}</span></div>`; }).join("")
-    : `<p class="lverr">${t.amNone}</p>`;
+    : `<p class="lverr">${amArt==="monat"?t.amNone:t.amNoneZr}</p>`;
 }
 /* 167: Monatsuebersicht als Datei und als Seite (Nina 20.11.2026). Genau die Zahlen,
    die der Bildschirm fuer diesen Monat geladen hat, fuer alle Personen (auch die ohne
@@ -4193,6 +4244,7 @@ function amZeilen(){
     };
   });
 }
+function amTitel(d){ return d.art==="monat" ? "Hours overview "+amMonatText(d.monat) : "Working hours "+d.monat+" to "+d.bis; }
 function amMonatText(m){ return new Date(m+"T00:00:00Z").toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}); }
 const AM_KOPF=["Employee","Department","Days checked in","Hours","Late (times)","Late (minutes)",
   "Overtime (minutes)","Early, not counted (minutes)","Shift but no check-in (days)",
@@ -4206,18 +4258,19 @@ async function amHolen(){
   if(TESTLAUF || demoAktiv()){ sage(t.lvGetDemo); return; }
   if(amSendet) return;
   const z=amZeilen();
-  if(!amDaten || amDaten.monat!==amMonat){ sage(t.amGetWait); return; }
+  if(amEnde==="?"){ sage(($("#am-frei-msg")||{}).textContent||t.amFreiLeer,"bad"); return; }
+  if(!amDaten || amDaten.key!==amSchluessel()){ sage(t.amGetWait); return; }
   if(amDaten.fehler){ sage(t.amGetErr,"bad"); return; }
-  if(!z || !z.length){ sage(t.amNone,"bad"); return; }
+  if(!z || !z.length){ sage(amDaten.art==="monat"?t.amNone:t.amNoneZr,"bad"); return; }
   amSendet=true; if(knopf) knopf.disabled=true;
   const monat=amDaten.monat;
   try{
     const q=v=>{ const s=v===null||v===undefined?"":String(v); return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
-    const zeilen=[q("Month overview "+amMonatText(monat)+" (created "+standTag(amDaten.stand)+")"), AM_KOPF.map(q).join(";")];
+    const zeilen=[q(amTitel(amDaten)+" (created "+standTag(amDaten.stand)+")"), AM_KOPF.map(q).join(";")];
     z.forEach(r=>zeilen.push(amWerte(r).map(q).join(";")));
     const text=zeilen.join("\r\n");
     const blob=new Blob(["﻿"+text],{type:"text/csv;charset=utf-8"});
-    const datei="THE-GERMAN-month-"+monat.slice(0,7)+".csv";
+    const datei=amDaten.art==="monat" ? "THE-GERMAN-month-"+monat.slice(0,7)+".csv" : "THE-GERMAN-hours-"+monat+"-to-"+amDaten.bis+".csv";
     try{
       const f=new File([blob],datei,{type:"text/csv"});
       if(navigator.canShare && navigator.canShare({files:[f]})){
@@ -4237,15 +4290,16 @@ function amAlsSeite(){
   const t=L(), msg=$("#am-csv-msg");
   if(!istLeitung()) return;
   if(TESTLAUF || demoAktiv()){ if(msg){ msg.textContent=t.lvGetDemo; msg.className="lverr"; } return; }
-  if(!amDaten || amDaten.monat!==amMonat){ if(msg){ msg.textContent=t.amGetWait; msg.className="lverr"; } return; }
+  if(amEnde==="?"){ if(msg){ msg.textContent=($("#am-frei-msg")||{}).textContent||t.amFreiLeer; msg.className="lverr bad"; } return; }
+  if(!amDaten || amDaten.key!==amSchluessel()){ if(msg){ msg.textContent=t.amGetWait; msg.className="lverr"; } return; }
   if(amDaten.fehler){ if(msg){ msg.textContent=t.amGetErr; msg.className="lverr bad"; } return; }
   const z=amZeilen()||[];
   const esc=x=>escHtml(x==null?"":x);
   const kopf=AM_KOPF.map(h=>`<th>${esc(h)}</th>`).join("");
   const zeilen=z.map(r=>`<tr>${amWerte(r).map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("");
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Month ${esc(amDaten.monat.slice(0,7))}</title>
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(amTitel(amDaten))}</title>
     <style>body{font:14px/1.4 -apple-system,Helvetica,Arial;padding:16px;color:#222}h2{margin:18px 0 8px}p{color:#555}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:5px 7px;text-align:left;font-size:12px}th{background:#f2f2f2}@media print{button{display:none}}</style></head>
-    <body><button onclick="print()">Print / Save as PDF</button><h2>${esc(t.amH)} · ${esc(amMonatText(amDaten.monat))}</h2>
+    <body><button onclick="print()">Print / Save as PDF</button><h2>${esc(amTitel(amDaten))}</h2>
     <p>${esc(t.amHint)}</p><p>Created ${esc(standTag(amDaten.stand))}</p>
     <table><tr>${kopf}</tr>${zeilen}</table></body></html>`;
   const url=URL.createObjectURL(new Blob([html],{type:"text/html"}));
@@ -11845,6 +11899,7 @@ function sitzungZuruecksetzen(){
   try{ umLeeren(); }catch(e){}   /* 172 (Elke N6): Statistik nie im Speicher fuer die naechste Person */
   /* Bruno 172 R2 M5: Urlaubsstand der Vorperson nie fuer die Naechste (Kachel, Ring, "too many"). */
   try{ const lt=$("#lv-tabelle"); if(lt) lt.innerHTML=""; LVBLATT=null; }catch(e){}   /* Bruno 17a: Team-Liste und Details nie fuer die naechste Person */
+  try{ amDaten=null; amMonat=null; amEnde=null; amArt="monat"; const al=$("#am-list"); if(al) al.innerHTML=""; }catch(e){}   /* Bruno 21a: amMonat leer = eine spaete Antwort passt nicht mehr */
   try{ lvStand=null; lvStaende=[]; const lb=$("#lv-badge"); if(lb) lb.textContent="\u2014";
        /* Bruno 172 R3 M5-Rest: auch Ring, Zahlen und Antragsliste der Vorperson weg (geteiltes Handy ohne Netz). */
        for(const k of ["#lv-free","#lv-sub","#lv-year"]){ const e=$(k); if(e) e.textContent=""; }
@@ -12476,7 +12531,7 @@ function go(id, push){
   if(id==="s-roster"){ rsVon=null; ladeRoster().catch(()=>{}); const ao=$("#am-open"); if(ao) ao.hidden=!istLeitung(); dpDarfPruefen().catch(()=>{}); }
   if(id==="s-dpedit"){ dpBreitWar=dpBreit(); if(!dpBreit()){ DP_M=null; dpWoche=null; } dpLaden().catch(()=>{}); }
   if(id!=="s-dpedit"){ const sh=$("#dp-sheet"); if(sh) sh.hidden=true; dpPinsel=null; }
-  if(id==="s-attmonth"){ amMonat=null; ladeAnwesenheitMonat().catch(()=>{}); }
+  if(id==="s-attmonth"){ amMonat=null; if(amArt==="frei") amArt="monat"; amEnde=null; amFreiZeigen(); ladeAnwesenheitMonat().catch(()=>{}); }
   if(id==="s-away"){ ladeAbwesend(true).catch(()=>{}); }
   if(id!=="s-away"){ awKrankListe=null; awKrankJahr=null; }   /* Bruno K4: Krankmeldungen nur solange der Bildschirm offen ist */
   if(id==="s-report"){ zeichneTagesbericht().catch(()=>{}); }
@@ -12697,7 +12752,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#mode")){ if(NUR_DUNKEL) return;
     setMode(document.documentElement.getAttribute("data-mode")==="dark"?"light":"dark");return}
   const l=e.target.closest("[data-lang]");
-  if(l){S.lang=l.dataset.lang;save();tr(); try{ if(here()==="s-bestell") zeichneBsNeu(); else if(here()==="s-bestliste") ladeBsListe().catch(()=>{}); else if(here()==="s-pfall"){ const ps=$("#pf-such"); if(ps) ps.placeholder=L().pfSearchPh; zeichnePfListe(); } else if(here()==="s-pfakte") zeichnePfAkte(); else if(here()==="s-pfneu"){ pfFormLesen(); zeichnePfNeu(); } }catch(_){} return}
+  if(l){S.lang=l.dataset.lang;save();tr(); try{ if(here()==="s-attmonth"){ amFreiZeigen(); if(amEnde==="?") amFreiLesen(); else ladeAnwesenheitMonat().catch(()=>{}); } else if(here()==="s-bestell") zeichneBsNeu(); else if(here()==="s-bestliste") ladeBsListe().catch(()=>{}); else if(here()==="s-pfall"){ const ps=$("#pf-such"); if(ps) ps.placeholder=L().pfSearchPh; zeichnePfListe(); } else if(here()==="s-pfakte") zeichnePfAkte(); else if(here()==="s-pfneu"){ pfFormLesen(); zeichnePfNeu(); } }catch(_){} return}
   if(e.target.closest("#sharedtoggle")){ geteiltUmschalten(); return }
   if(e.target.closest("#entw-login")){ entwPin(false).catch(()=>{}); return }
   if(e.target.closest("#entw-neu")){ entwPin(true).catch(()=>{}); return }
@@ -12962,8 +13017,9 @@ document.addEventListener("click",e=>{
   const ad=e.target.closest("[data-attdel]"); if(ad){ const row=ad.closest(".lvitem"), b=row&&row.querySelector("b"); anwesenheitLoeschen(ad.dataset.attdel, b?b.textContent:"", ad.dataset.atag); return }
   if(e.target.closest("#krank-prev")){ krankJahr=(krankJahr||parseInt(heuteISO().slice(0,4),10))-1; ladeKrank().catch(()=>{}); return }
   if(e.target.closest("#krank-next")){ krankJahr=(krankJahr||parseInt(heuteISO().slice(0,4),10))+1; ladeKrank().catch(()=>{}); return }
-  if(e.target.closest("#am-prev")){ amMonat=monatPlus(amMonat||heuteISO().slice(0,7)+"-01",-1); ladeAnwesenheitMonat().catch(()=>{}); return }
-  if(e.target.closest("#am-next")){ amMonat=monatPlus(amMonat||heuteISO().slice(0,7)+"-01",1); ladeAnwesenheitMonat().catch(()=>{}); return }
+  { const aa=e.target.closest("[data-amart]"); if(aa){ amArtSetzen(aa.dataset.amart); return } }
+  if(e.target.closest("#am-prev")){ amMonat=monatPlus(amMonat||amStart(amArt),-1); ladeAnwesenheitMonat().catch(()=>{}); return }
+  if(e.target.closest("#am-next")){ amMonat=monatPlus(amMonat||amStart(amArt),1); ladeAnwesenheitMonat().catch(()=>{}); return }
   if(e.target.closest("#am-csv")){ amHolen().catch(()=>{}); return }
   if(e.target.closest("#am-page")){ amAlsSeite(); return }
   if(e.target.closest("#um-csv")){ umHolen().catch(()=>{}); return }
@@ -13187,6 +13243,7 @@ document.addEventListener("click",e=>{
     renderActions(); renderGroups(); return}
 });
 
+["am-von","am-bis"].forEach(x=>{ const k=document.getElementById(x); if(k) k.addEventListener("change", amFreiLesen); });   /* 210 */
 { const um=document.getElementById("um-monat"); if(um) um.addEventListener("change", umTageListe); }
 /* 177 Inventur: Filter zeichnen sofort neu, eine Zahl wird beim Verlassen des Feldes gespeichert. */
 { const s=document.getElementById("inv-suche"); if(s) s.addEventListener("input", invZeichnen);
