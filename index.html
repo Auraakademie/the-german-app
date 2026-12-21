@@ -430,6 +430,7 @@
   .src{display:inline-block;margin-top:9px;font-size:9.5px;letter-spacing:.1em;
        text-transform:uppercase;border:1px solid var(--hair);border-radius:99px;
        padding:3px 7px;color:var(--ink-3)}
+  #s-brief.nurlager > :not(.datum):not(h1):not(.sub):not(#demoswitch):not(#start-leiste):not(#push-vor):not(#ank-box):not(#ank-frueher):not(#bs-send):not(#bs-open):not(#inv-open):not(#we-open):not(#push-on):not(#push-hint):not(#dk-open):not(#roster-open):not(#btn-endday):not(#nichtich2){display:none!important}
   .src.live{border-color:var(--hair-gold);color:var(--gold-ink)}
 
   .hak{padding:14px 15px;margin-bottom:8px}
@@ -3803,7 +3804,7 @@ function save(){
 
 let cur=null, curKind="task", curRoom=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const APP_VERSION = "2026-12-24a";
+const APP_VERSION = "2026-12-25a";
 const R=2*Math.PI*33;
 const L=()=>T[S.lang];
 altlastPositionen();
@@ -6013,6 +6014,7 @@ function krankAbgelehnt(e, err){
   const t=L(), grund=invServerText(err)||"", mitBrief=!!(e.daten && e.daten.cert);
   const satz=(t.lvSickWhy[grund]||t.lvSickNo)+(mitBrief ? " "+t.lvSickCert : "");
   if(mitBrief) certWeg(e.daten.cert).catch(()=>{});
+  if(here()==="s-frueh"){ const o=$("#fr-oks"); if(o){ o.dataset.nein=satz; o.textContent=satz; } }
   const sm=$("#sk-msg");
   if(sm && here()==="s-leave"){ sm.className="lverr bad"; sm.textContent=satz; }
   else setTimeout(()=>{ try{ alert(satz) }catch(_){} }, 0);
@@ -8097,7 +8099,12 @@ async function ladeMoodListe(){
    beim Personal unter den Tageslisten (Marke #anker-unten), bei Leitung und Hendra
    an ihrem bisherigen Platz oben (Marke #anker-oben). Sichtbarkeit und Inhalt
    bestimmen weiter zeigeInventur() und zeigeTagescheck(). */
+/* 217 (Nina): Der Pharmacist sieht nur Stempeln, Bestellungen und Lager. Was Nina oder Hendra ihm ausdruecklich schicken
+   (Ankuendigung, Unterlage), bleibt sichtbar, und der Dienstplan, sonst weiss er nicht, wann er kommt (Bruno F2). Alles andere blendet das CSS aus (.nurlager), go() laesst ihn nicht hin. */
+const nurLager = () => !!(me() && me().dep==="pharmacy" && !me().lead && !me().mgr);
+const NURLAGER_DARF = new Set(["s-login","s-pin","s-clock","s-brief","s-frueh","s-bestell","s-bestliste","s-inv","s-weneu","s-ankalle","s-docs","s-roster"]);
 function startAnordnen(){
+  { const sb=$("#s-brief"); if(sb) sb.classList.toggle("nurlager", nurLager()); }
   const oben = !!(me() && (me().lead || me().mgr));
   const marke = $(oben ? "#anker-oben" : "#anker-unten"); if(!marke) return;
   /* Reihenfolge bleibt Inventur, dann Tagescheck. Ein zweiter Aufruf aendert nichts. */
@@ -12817,6 +12824,7 @@ let schirmSeit=0;
 document.addEventListener("click", e=>{ if(performance.now()-schirmSeit<500 && e.target.closest && e.target.closest(".screen")){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 function go(id, push){
   if(id==="s-mood" && !moodOffen) id="s-clock";
+  if(nurLager() && !NURLAGER_DARF.has(id)){ if(id==="s-mood") moodOffen=false; id = (id==="s-mood"||id==="s-hoende") ? "s-clock" : "s-brief"; }
   /* 27b H1: die Uebergabe-Frage nach dem Schichtende kommt nie in den Verlauf */
   if(here()==="s-hoende" && id!=="s-hoende"){ hoeFuer=null; push=false; }
   if(here()==="s-frueh" && id!=="s-frueh"){ fruehWer=null; push=false; }   /* 212: kommt nie in den Verlauf */
@@ -13079,11 +13087,11 @@ function fruehKrank(){
   fruehNotiz=uebergabeFrage();   /* Bruno 22b F2: VOR dem Ausstempeln, sonst ist der getippte Text weg */
   schichtAusstempeln();
   melde("krank", {von:heuteISO(), tage:1, cert:null});
-  $("#fr-frage").hidden=true; $("#fr-ok").hidden=false;
+  $("#fr-frage").hidden=true; $("#fr-ok").hidden=false; { const o=$("#fr-oks"); if(o) delete o.dataset.nein; }
   /* Hilde 22b: nie "Hendra gets a message", solange die Meldung noch auf dem Handy liegt. Elke: schliesst sich selbst. */
   const seit=Date.now(), wer=fruehWer;
   const stand=()=>{ if(here()!=="s-frueh" || $("#fr-ok").hidden || fruehWer!==wer) return;
-    const wartet=POST.some(x=>x.art==="krank"), o=$("#fr-oks"), txt=(wartet && Date.now()-seit>2500) ? L().frOkOff : L().frOkS;
+    const wartet=POST.some(x=>x.art==="krank"), o=$("#fr-oks"), txt=(o && o.dataset.nein) ? o.dataset.nein : (wartet && Date.now()-seit>2500) ? L().frOkOff : L().frOkS;
     if(o && o.textContent!==txt) o.textContent=txt;
     if(Date.now()-seit>(wartet?30000:12000)){ fruehFertig(); return; }
     setTimeout(stand,700); };
